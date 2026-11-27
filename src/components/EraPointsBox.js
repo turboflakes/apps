@@ -82,7 +82,7 @@ export default function EraPointsBox() {
             title={
               <Box sx={{ p: 1 }}>
                 <Typography variant="caption">
-                  Era points are the sum of relay chain points (authored blocks and backing) and system chain collation points (Asset Hub, People and Bulletin), over all sessions of the era so far.
+                  Era points are the sum of Relay chain points (authored blocks and backing) and system chain collation points (Asset Hub, People and Bulletin), over all sessions of the era so far.
                 </Typography>
               </Box>
             }
