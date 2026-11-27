@@ -220,8 +220,8 @@ export default function ValCollationSlotBox({ address, chainKey, name }) {
                   variant="caption"
                   color="textSecondary"
                 >
-                  Low Grade F: <b>{missedBlocks.format()} missed blocks</b> of{" "}
-                  {collator.eb.format()} expected
+                  Low Grade F:{" "}
+                  <b>{Math.round(mcr * 10000) / 100}% of blocks missed</b>
                 </Typography>
               </Box>
             }
