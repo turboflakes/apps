@@ -113,31 +113,34 @@ export default function ValChainPointsChart({ address }) {
     bu: useChainOpenSlot(address, "bu", skip),
   };
 
-  const data = [];
-  if (validator?.is_auth && !isUndefined(validator.auth)) {
-    data.push({
-      name: "Relay",
-      points: Math.max(validator.auth.ep - validator.auth.sp, 0),
-      detail: "Backing and authored block points",
-      fill: theme.palette.neutrals[300],
-    });
-  }
-  CHAINS.forEach(([chainKey, name]) => {
-    const { paraId, pt, pb } = open[chainKey];
-    const stats = validator?.collation_stats?.[paraId];
-    if (!isUndefined(stats)) {
-      data.push({
-        name,
-        points: stats.pt + pt,
-        detail: `${(stats.pb + pb).format()} authored blocks in ${stats.os.format()} owned slots`,
-        fill: theme.palette.neutrals[200],
-      });
-    }
-  });
-
-  if (!data.length) {
+  if (isUndefined(validator)) {
     return null;
   }
+
+  // all the chains are always listed, with no points if there is no data
+  const data = [
+    {
+      name: "Relay",
+      points:
+        validator.is_auth && !isUndefined(validator.auth)
+          ? Math.max(validator.auth.ep - validator.auth.sp, 0)
+          : 0,
+      detail: "Backing and authored block points",
+      fill: theme.palette.neutrals[300],
+    },
+    ...CHAINS.map(([chainKey, name]) => {
+      const { paraId, pt, pb } = open[chainKey];
+      const stats = validator.collation_stats?.[paraId];
+      return {
+        name,
+        points: !isUndefined(stats) ? stats.pt + pt : 0,
+        detail: !isUndefined(stats)
+          ? `${(stats.pb + pb).format()} authored blocks in ${stats.os.format()} owned slots`
+          : "No collation in this session",
+        fill: theme.palette.neutrals[200],
+      };
+    }),
+  ];
 
   return (
     <Paper
