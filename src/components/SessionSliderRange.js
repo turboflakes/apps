@@ -106,9 +106,17 @@ export default function SessionSliderRange({showCaption, isFetching, sessions, r
     }
   }
 
+  const eraBySession = {};
+  historySessions.forEach(s => {
+    if (!isUndefined(s)) {
+      eraBySession[s.six] = s.eix;
+    }
+  });
+
   let marks = historySessions.filter(s => !isUndefined(s)).map(session => {
 
-    if (session.esix === 1) {
+    const previousEra = eraBySession[session.six - 1];
+    if (!isUndefined(previousEra) && previousEra !== session.eix) {
       return {
         value: session.six,
         label: session.eix.format()

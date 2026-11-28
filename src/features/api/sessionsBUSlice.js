@@ -86,7 +86,7 @@ export const selectEraPreviousPointsBySessionBU = (state, sessionId) => {
     return undefined;
   }
   const sessionIds = [];
-  for (let i = 1; i < session.esix; i++) {
+  for (let i = 1; i <= session.esix; i++) {
     sessionIds.push(session.six - i);
   }
   const points = selectTotalPointsBySessionsBU(state, sessionIds);
@@ -126,7 +126,7 @@ export const selectEraPreviousBlocksBySessionBU = (state, sessionId) => {
     return undefined;
   }
   const sessionIds = [];
-  for (let i = 1; i < session.esix; i++) {
+  for (let i = 1; i <= session.esix; i++) {
     sessionIds.push(session.six - i);
   }
   const blocks = selectTotalBlocksBySessionsBU(state, sessionIds);
