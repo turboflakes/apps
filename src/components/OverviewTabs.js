@@ -21,8 +21,9 @@ import { useGetValidatorsQuery } from "../features/api/validatorsSlice";
 
 import {
   pageChanged,
+  chainKeyChanged,
   selectMode,
-  selectCollatorsChain,
+  selectChainKey,
   selectIsHistoryMode,
   selectMaxHistorySessions,
 } from "../features/layout/layoutSlice";
@@ -50,7 +51,7 @@ export default function OverviewTabs({ sessionIndex, tab }) {
   const dispatch = useDispatch();
   const selectedChain = useSelector(selectChain);
   const selectedMode = useSelector(selectMode);
-  const collatorsChain = useSelector(selectCollatorsChain);
+  const chainKey = useSelector(selectChainKey);
   const isHistoryMode = useSelector(selectIsHistoryMode);
   const maxHistorySessions = useSelector(selectMaxHistorySessions);
 
@@ -66,6 +67,9 @@ export default function OverviewTabs({ sessionIndex, tab }) {
   );
 
   const handleChange = (event, newValue) => {
+    if (tabPages[newValue] === "collators" && chainKey === "rc") {
+      dispatch(chainKeyChanged("ah"));
+    }
     dispatch(pageChanged(tabPages[newValue]));
     navigate(`/${tabPages[newValue]}`);
   };
@@ -187,7 +191,7 @@ export default function OverviewTabs({ sessionIndex, tab }) {
       {isHistoryMode && tab === 1 ? (
         <Box sx={{ my: 2 }}>
           <CollatorsHistoryTimeline
-            chainKey={collatorsChain}
+            chainKey={chainKey}
             maxSessions={maxHistorySessions}
           />
         </Box>

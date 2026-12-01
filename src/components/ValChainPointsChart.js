@@ -17,9 +17,11 @@ import {
   ResponsiveContainer,
   Rectangle,
 } from "recharts";
-import { selectSessionCurrent } from "../features/api/sessionsSlice";
+import {
+  selectSessionCurrent,
+} from "../features/api/sessionsSlice";
+import { useGetSlotCurrentQuery, selectSlotCurrentByChain } from "../features/api/slotsSlice";
 import { selectValidatorBySessionAndAddress } from "../features/api/validatorsSlice";
-import { selectCollationSlotBySessionAndPid } from "../features/api/collationSlotsSlice";
 import {
   useGetCollatorsQuery,
   selectCollatorsByChainAndSession,
@@ -27,6 +29,8 @@ import {
 } from "../features/api/collatorsSlice";
 import { selectChain } from "../features/chain/chainSlice";
 import { isCollationAvailable } from "../constants";
+import { elapsedDisplay } from "../util/display";
+import { useSessionElapsed } from "./SessionElapsed";
 
 const CHAINS = [
   ["ah", "Asset Hub"],
@@ -59,20 +63,21 @@ const renderTooltip = (props, theme) => {
         <Typography component="div" variant="caption" color="inherit">
           <b>Total points: {data.points.format()}</b>
         </Typography>
+        {data.missed > 0 ? (
+          <Typography component="div" variant="caption" color="inherit">
+            <span style={{ marginRight: "8px", color: data.missedFill }}>●</span>
+            {data.missed.format()} points missed
+          </Typography>
+        ) : null}
       </Box>
     );
   }
   return null;
 };
 
-// Para id of the system chain and the points and blocks of the slot the address
-// currently owns in it (0 if it does not own the slot)
-function useChainOpenSlot(address, chainKey, skip) {
-  const currentSession = useSelector(selectSessionCurrent);
-  useGetCollatorsQuery(
-    { chain_key: chainKey, stats: true, slot: true },
-    { skip },
-  );
+export function useChainOpenSlot(address, chainKey, skip) {
+  useGetCollatorsQuery({ chain_key: chainKey, stats: true }, { skip });
+  useGetSlotCurrentQuery({ chain_key: chainKey }, { skip });
   const summary = useSelector((state) =>
     selectCollatorsSummaryLatest(state, chainKey),
   );
@@ -80,22 +85,21 @@ function useChainOpenSlot(address, chainKey, skip) {
     selectCollatorsByChainAndSession(state, chainKey, summary?.session),
   );
   const slot = useSelector((state) =>
-    selectCollationSlotBySessionAndPid(
-      state,
-      currentSession,
-      summary?.para_id,
-    ),
+    selectSlotCurrentByChain(state, chainKey),
   );
   const collator = collators.find((c) => c.address === address);
   const isOwner =
     !skip &&
     !isUndefined(slot) &&
     !isUndefined(collator) &&
-    slot.cix === collator.cix;
+    slot.address === address;
   return {
     paraId: summary?.para_id,
     pt: isOwner ? slot.pt : 0,
-    pb: isOwner ? slot.pb : 0,
+    pb: isOwner ? (slot.ab?.length ?? 0) : 0,
+    isOwner,
+    pointsPerBlock:
+      summary?.stats?.pb > 0 ? summary.stats.pt / summary.stats.pb : undefined,
   };
 }
 
@@ -107,6 +111,7 @@ export default function ValChainPointsChart({ address }) {
   const validator = useSelector((state) =>
     selectValidatorBySessionAndAddress(state, currentSession, address),
   );
+  const elapsed = useSessionElapsed("rc", currentSession);
   const open = {
     ah: useChainOpenSlot(address, "ah", skip),
     pp: useChainOpenSlot(address, "pp", skip),
@@ -126,16 +131,28 @@ export default function ValChainPointsChart({ address }) {
           ? Math.max(validator.auth.ep - validator.auth.sp, 0)
           : 0,
       detail: "Backing and authored block points",
-      fill: theme.palette.neutrals[300],
+      fill: theme.palette.neutrals[200],
     },
     ...CHAINS.map(([chainKey, name]) => {
-      const { paraId, pt, pb } = open[chainKey];
+      const { paraId, pt, pointsPerBlock } = open[chainKey];
       const stats = validator.collation_stats?.[paraId];
+      const expected =
+        !isUndefined(stats) && !isUndefined(pointsPerBlock)
+          ? Math.round(stats.eb * pointsPerBlock)
+          : 0;
+      const missed = !isUndefined(stats)
+        ? Math.max(expected - stats.pt, 0)
+        : 0;
       return {
         name,
+        missed,
+        expected,
+        missedFill: theme.palette.semantics.red,
         points: !isUndefined(stats) ? stats.pt + pt : 0,
         detail: !isUndefined(stats)
-          ? `${(stats.pb + pb).format()} authored blocks in ${stats.os.format()} owned slots`
+          ? stats.eb > 0
+            ? `${stats.pb.format()} blocks authored (${Math.round((stats.pb * 10000) / stats.eb) / 100}%)`
+            : `${stats.pb.format()} blocks authored`
           : "No collation in this session",
         fill: theme.palette.neutrals[200],
       };
@@ -154,10 +171,12 @@ export default function ValChainPointsChart({ address }) {
         boxShadow: "rgba(149, 157, 165, 0.2) 0px 8px 24px",
       }}
     >
-      <Box>
+      <Box sx={{ px: 1 }}>
         <Typography variant="h6">Points per service</Typography>
         <Typography variant="subtitle2">
-          {`Since session ${currentSession.format()} started`}
+          {`Since the Relay session ${currentSession.format()}${
+            !isUndefined(elapsed) ? ` started (~${elapsedDisplay(elapsed)} ago)` : ""
+          }`}
         </Typography>
       </Box>
       <ResponsiveContainer width="100%">
@@ -180,16 +199,33 @@ export default function ValChainPointsChart({ address }) {
             style={{ fontSize: "0.8rem", whiteSpace: "nowrap" }}
             dataKey="name"
             type="category"
+            tickLine={false}
             width={96}
             axisLine={{ stroke: "#C8C9CC", strokeWidth: 1 }}
           />
           <Bar
             dataKey="points"
+            stackId="points"
+            barSize={12}
+            shape={(props) => (
+              <Rectangle
+                {...props}
+                radius={props.payload.missed > 0 ? 0 : [0, 8, 8, 0]}
+              />
+            )}
+          >
+            {data.map((entry) => (
+              <Cell key={entry.name} fill={entry.fill} />
+            ))}
+          </Bar>
+          <Bar
+            dataKey="missed"
+            stackId="points"
             barSize={12}
             shape={<Rectangle radius={[0, 8, 8, 0]} />}
           >
             {data.map((entry) => (
-              <Cell key={entry.name} fill={entry.fill} />
+              <Cell key={entry.name} fill={theme.palette.semantics.red} />
             ))}
           </Bar>
           <Tooltip

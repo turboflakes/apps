@@ -22,15 +22,15 @@ import ValDisputesBox from './ValDisputesBox';
 import ValDisputesHistoryBox from './ValDisputesHistoryBox';
 import ValStateBox from './ValStateBox';
 import ValParaInclusionBox from './ValParaInclusionBox';
-import ValCollationBox from './ValCollationBox';
-import ValCollationSlotBox from './ValCollationSlotBox';
-import ValChainPointsChart from './ValChainPointsChart';
+import ModeSwitch from './ModeSwitch';
+import ValCollationHeader from './ValCollationHeader';
 import Spinner from './Spinner';
 import {
   selectSessionByIndex,
   selectSessionCurrent,
 } from '../features/api/sessionsSlice';
 import {
+  selectMode,
   selectIsLiveMode,
   selectMaxHistorySessions,
   selectMaxHistoryEras
@@ -45,6 +45,7 @@ export default function ValHeaderBox({address, sessionIndex}) {
   const maxHistoryEras = useSelector(selectMaxHistoryEras);
   const currentSession = useSelector(selectSessionCurrent);
   const isLiveMode = useSelector(selectIsLiveMode);
+  const selectedMode = useSelector(selectMode);
   const session = useSelector(state => selectSessionByIndex(state, currentSession))
   const validator = useSelector(state => selectValidatorBySessionAndAddress(state, sessionIndex, address));
   const disputesTotal = validator.para?.disputes?.length;
@@ -145,59 +146,25 @@ export default function ValHeaderBox({address, sessionIndex}) {
                       null
                   ) }
               </Grid>
-
             </Grid>
           </Box>
         </Grid>
-
-        {validator.is_collator ? (
-          <React.Fragment>
-            <Grid item xs={12}>
-              <SectionDivider sx={{ mt: 1 }} />
-            </Grid>
-            <Grid item xs={12} md={5}>
-              {isLiveMode ? (
-                <Grid container spacing={2}>
-                  {[
-                    ["ah", "Asset Hub"],
-                    ["pp", "People"],
-                    ["bu", "Bulletin"],
-                  ].map(([chainKey, name]) => (
-                    <Grid item xs={12} md={4} key={chainKey}>
-                      <ValCollationSlotBox
-                        address={address}
-                        chainKey={chainKey}
-                        name={name}
-                      />
-                    </Grid>
-                  ))}
-                </Grid>
-              ) : null}
-            </Grid>
-            <Grid item xs={12} md={7}>
-              <Grid container spacing={2}>
-                {["blocks", "points", "mcr"].map((metric) => (
-                  <Grid item xs={12} md={3} key={metric}>
-                    <ValCollationBox
-                      address={address}
-                      metric={metric}
-                      maxSessions={isLiveMode ? undefined : maxHistorySessions}
-                    />
-                  </Grid>
-                ))}
-              </Grid>
-            </Grid>
-          </React.Fragment>
-        ) : null}
-
-        {validator.is_collator && isLiveMode ? (
-          <Grid item xs={12} md={5}>
-            <ValChainPointsChart address={address} />
-          </Grid>
-        ) : null}
-
         <Grid item xs={12}>
           <SectionDivider sx={{ mt: 1 }} />
+        </Grid>
+        {validator.is_collator ? (<ValCollationHeader
+            address={address}
+            isLiveMode={isLiveMode}
+            maxSessions={maxHistorySessions}
+        />) : null}
+        {validator.is_collator ? (<Grid item xs={12}>
+            <SectionDivider sx={{ mt: 1 }} />
+          </Grid>
+        ) : null}
+        <Grid item xs={12}>
+          <Box sx={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
+            <ModeSwitch mode={selectedMode} />
+          </Box>
         </Grid>
       </Grid>
 		</Box>

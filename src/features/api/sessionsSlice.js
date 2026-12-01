@@ -128,12 +128,14 @@ export const extendedApi = apiSlice.injectEndpoints({
           const { data } = await queryFulfilled;
           // sessions of a system chain have no relay chain subscriptions
           if (["ah", "pp", "bu"].includes(params.chain_key)) {
-            if (params.index === "current") {
+            // NOTE: `esix` of a system chain session starts at 0, so it is the
+            // number of previous sessions of the era
+            if (params.index === "current" && data.esix > 0) {
               // Fetch previous sessions stats for the current era
               dispatch(
                 extendedApi.endpoints.getSessions.initiate({
                   chain_key: params.chain_key,
-                  number_last_sessions: data.esix - 1,
+                  number_last_sessions: data.esix,
                   stats: true,
                 }),
               );

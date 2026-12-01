@@ -4,6 +4,7 @@ import {
   socketBlockReceived,
   socketBlocksReceived } from './blocksSlice'
 import { socketCollatorsReceived } from './collatorsSlice'
+import { socketSlotReceived } from './slotsSlice'
 import {
   selectSessionCurrent,
   socketSessionReceived } from './sessionsSlice'
@@ -91,6 +92,10 @@ const initWebsocket = (store) => {
               ...message.result,
               relay_six: selectSessionCurrent(store.getState())
             }))
+            break
+          }
+          case 'slot': {
+            store.dispatch(socketSlotReceived(message.result))
             break
           }
           case 'validator': {

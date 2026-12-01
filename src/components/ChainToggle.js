@@ -8,8 +8,8 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faLink } from "@fortawesome/free-solid-svg-icons";
 import { selectCollatorsSummaryLatest } from "../features/api/collatorsSlice";
 import {
-  selectCollatorsChain,
-  collatorsChainChanged,
+  selectChainKey,
+  chainKeyChanged,
   collationHiddenChanged,
   pageChanged,
 } from "../features/layout/layoutSlice";
@@ -19,9 +19,11 @@ import {
 export default function ChainToggle() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const isInsights = useLocation().pathname === "/insights";
+  const { pathname } = useLocation();
+  const isInsightsPage = pathname === "/insights";
+  const isValidatorPage = pathname.startsWith("/validator/");
   // shared with the overview, where the other chain is collapsed
-  const chainKey = useSelector(selectCollatorsChain);
+  const chainKey = useSelector(selectChainKey);
 
   const paraIds = {
     ah: useSelector((state) => selectCollatorsSummaryLatest(state, "ah"))
@@ -41,20 +43,27 @@ export default function ChainToggle() {
   React.useEffect(() => {
     if (!isUndefined(paraChainKey) && appliedPara.current !== para) {
       appliedPara.current = para;
-      dispatch(collatorsChainChanged(paraChainKey));
+      dispatch(chainKeyChanged(paraChainKey));
     }
   }, [dispatch, para, paraChainKey]);
 
   const handleChainChange = (event, value) => {
-    if (value === "rc") {
+    if (value === "rc" && isValidatorPage) {
+      // stays in the validator page, without params
+      dispatch(chainKeyChanged(value));
+      if (searchParams.toString()) {
+        navigate(pathname);
+      }
+    } else if (value === "rc") {
+      dispatch(chainKeyChanged(value));
       const params = new URLSearchParams(searchParams);
       params.delete("para");
       const query = params.toString();
       dispatch(pageChanged("insights"));
       navigate(query ? `/insights?${query}` : "/insights");
     } else if (value !== null) {
-      dispatch(collatorsChainChanged(value));
-      if (isInsights) {
+      dispatch(chainKeyChanged(value));
+      if (isInsightsPage) {
         const params = new URLSearchParams(searchParams);
         if (!isUndefined(paraIds[value])) {
           params.set("para", paraIds[value]);
@@ -72,7 +81,7 @@ export default function ChainToggle() {
 
   return (
     <ToggleButtonGroup
-      value={isInsights ? "rc" : chainKey}
+      value={isInsightsPage ? "rc" : chainKey}
       size="small"
       exclusive
       onChange={handleChainChange}

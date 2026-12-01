@@ -29,7 +29,7 @@ import { selectChain } from '../features/chain/chainSlice';
 import { isCollationAvailable } from '../constants';
 import {
   selectIsLiveMode,
-  selectCollatorsChain,
+  selectChainKey,
   selectCollationHidden,
   collationHiddenChanged,
 } from '../features/layout/layoutSlice'
@@ -43,9 +43,9 @@ export default function OverviewPage({tab}) {
   const isSocketConnected = useSelector(selectIsSocketConnected);
   const isLiveMode = useSelector(selectIsLiveMode);
   const selectedChain = useSelector(selectChain);
-  const collatorsChain = useSelector(selectCollatorsChain);
+  const selectedChainKey = useSelector(selectChainKey);
   const isCollatorsTab = tab === 1;
-  const isNotSelected = (chainKey) => isCollatorsTab && collatorsChain !== chainKey;
+  const isNotSelected = (chainKey) => isCollatorsTab && selectedChainKey !== chainKey;
   // the hidden chains stay mounted, the requests are made by them
   const hiddenIfNotSelected = (chainKey) => isNotSelected(chainKey) ? { display: 'none' } : undefined;
   const collationHidden = useSelector(state => ({
@@ -55,7 +55,7 @@ export default function OverviewPage({tab}) {
   }), shallowEqual);
   const isAllHidden = collationHidden.ah && collationHidden.pp && collationHidden.bu;
   // the button that hides or shows the details lives in the row of the last visible header
-  const buttonChain = isCollatorsTab ? collatorsChain : 'bu';
+  const buttonChain = isCollatorsTab ? selectedChainKey : 'bu';
 
   const hiddenIfNotExpanded = (chainKey) => collationHidden[chainKey] ? { display: 'none' } : undefined;
   const historySession = useSelector(selectSessionHistory);

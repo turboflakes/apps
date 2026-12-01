@@ -9,7 +9,7 @@ import Tooltip from "@mui/material/Tooltip";
 import AlertTooltip from "./Tooltip";
 import { useTheme } from "@mui/material/styles";
 import { selectSessionCurrent } from "../features/api/sessionsSlice";
-import { selectCollationSlotBySessionAndPid } from "../features/api/collationSlotsSlice";
+import { useGetSlotCurrentQuery, selectSlotCurrentByChain } from "../features/api/slotsSlice";
 import {
   useGetCollatorsQuery,
   selectCollatorsByChainAndSession,
@@ -18,7 +18,7 @@ import {
 import { selectChain } from "../features/chain/chainSlice";
 import {
   pageChanged,
-  collatorsChainChanged,
+  chainKeyChanged,
   collationHiddenChanged,
 } from "../features/layout/layoutSlice";
 import { isCollationAvailable, getCollationBlocksPerSlot } from "../constants";
@@ -49,7 +49,7 @@ export default function ValCollationSlotBox({ address, chainKey, name }) {
   const isReady = isCollationAvailable(selectedChain) && !isNaN(currentSession);
   // also subscribes to the updates of the chain
   useGetCollatorsQuery(
-    { chain_key: chainKey, stats: true, slot: true },
+    { chain_key: chainKey, stats: true },
     { skip: !isReady },
   );
   const summary = useSelector((state) =>
@@ -58,13 +58,10 @@ export default function ValCollationSlotBox({ address, chainKey, name }) {
   const collators = useSelector((state) =>
     selectCollatorsByChainAndSession(state, chainKey, summary?.session),
   );
-  // open slot of the chain, tied to the current relay session
+  // open slot of the chain
+  useGetSlotCurrentQuery({ chain_key: chainKey }, { skip: !isReady });
   const slot = useSelector((state) =>
-    selectCollationSlotBySessionAndPid(
-      state,
-      currentSession,
-      summary?.para_id,
-    ),
+    selectSlotCurrentByChain(state, chainKey),
   );
   const avgBlockTime = useAvgBlockTime(chainKey);
   const blocksPerSlot = getCollationBlocksPerSlot(selectedChain, chainKey);
@@ -77,7 +74,7 @@ export default function ValCollationSlotBox({ address, chainKey, name }) {
 
   // opens the collators page with the chain selected
   const handleOnClick = () => {
-    dispatch(collatorsChainChanged(chainKey));
+    dispatch(chainKeyChanged(chainKey));
     dispatch(collationHiddenChanged(false));
     dispatch(pageChanged("collators"));
     const params = new URLSearchParams(searchParams);
@@ -100,7 +97,7 @@ export default function ValCollationSlotBox({ address, chainKey, name }) {
   // the rest of the open slot plus the slots in between
   const seconds =
     !isUndefined(slotsAhead) && !isUndefined(avgBlockTime)
-      ? ((blocksPerSlot - slot.pb) +
+      ? ((blocksPerSlot - (slot.ab?.length ?? 0)) +
           (slotsAhead - 1) * blocksPerSlot) *
         avgBlockTime
       : undefined;
@@ -162,7 +159,7 @@ export default function ValCollationSlotBox({ address, chainKey, name }) {
         </Box>
         <Typography variant="h6" sx={{ whiteSpace: "nowrap" }}>
           {isOwner
-            ? `${slot.pb.format()} of ${blocksPerSlot} blocks`
+            ? `${(slot.ab?.length ?? 0).format()} of ${blocksPerSlot} blocks`
             : !isUndefined(seconds)
               ? `Slot in ~${timeDisplay(seconds)}`
               : "-"}
@@ -170,7 +167,7 @@ export default function ValCollationSlotBox({ address, chainKey, name }) {
         <Tooltip
           title={
             isOwner
-              ? `${slot.pb.format()} of ${blocksPerSlot} blocks produced · ${slot.pt.format()} points`
+              ? `${(slot.ab?.length ?? 0).format()} of ${blocksPerSlot} blocks produced · ${slot.pt.format()} points`
               : `${blocksPerSlot} blocks per slot`
           }
           arrow
@@ -185,7 +182,7 @@ export default function ValCollationSlotBox({ address, chainKey, name }) {
                   borderRadius: "50%",
                   bgcolor: (theme) =>
                     isOwner
-                      ? i < slot.pb
+                      ? i < (slot.ab?.length ?? 0)
                         ? theme.palette.neutrals[300]
                         : theme.palette.neutrals[100]
                       : theme.palette.neutrals[200],

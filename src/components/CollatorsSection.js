@@ -11,19 +11,16 @@ import {
 } from "../features/api/collatorsSlice";
 import { selectChain } from "../features/chain/chainSlice";
 import {
-  selectCollatorsChain,
+  selectChainKey,
   selectCollatorsHistoryRange,
   selectIsHistoryMode,
 } from "../features/layout/layoutSlice";
-import { isCollationAvailable } from "../constants";
-
-const CHAIN_NAMES = { ah: "Asset Hub", pp: "People", bu: "Bulletin" };
+import { isCollationAvailable, getCollationChainName } from "../constants";
 
 export default function CollatorsSection() {
   const selectedChain = useSelector(selectChain);
   const skip = !isCollationAvailable(selectedChain);
-  // shared with the overview, where the other chain is collapsed
-  const chainKey = useSelector(selectCollatorsChain);
+  const chainKey = useSelector(selectChainKey);
 
   // range of sessions selected in history mode
   const isHistoryMode = useSelector(selectIsHistoryMode);
@@ -38,9 +35,9 @@ export default function CollatorsSection() {
 
   // the collators of the current session of each system chain (also
   // subscribes to the updates of each chain)
-  useGetCollatorsQuery({ chain_key: "ah", stats: true, slot: true }, { skip });
-  useGetCollatorsQuery({ chain_key: "pp", stats: true, slot: true }, { skip });
-  useGetCollatorsQuery({ chain_key: "bu", stats: true, slot: true }, { skip });
+  useGetCollatorsQuery({ chain_key: "ah", stats: true }, { skip });
+  useGetCollatorsQuery({ chain_key: "pp", stats: true }, { skip });
+  useGetCollatorsQuery({ chain_key: "bu", stats: true }, { skip });
 
   return (
     <Box sx={{ m: 0 }}>
@@ -49,14 +46,14 @@ export default function CollatorsSection() {
           <Typography variant="h4">Collators</Typography>
           <Typography variant="subtitle">
             {isHistoryMode
-              ? `${CHAIN_NAMES[chainKey]} collators ${
+              ? `${getCollationChainName(selectedChain, chainKey)} collators ${
                   !historyRange
                     ? ""
                     : historyRange[0] === historyRange[1]
                       ? `in session ${historyRange[0].format()}`
                       : `accumulated in sessions ${historyRange[0].format()} to ${historyRange[1].format()}`
                 }`.trim()
-              : `${CHAIN_NAMES[chainKey]} collators in the current session ${summary?.session?.format() ?? ""}`.trim()}
+              : `${getCollationChainName(selectedChain, chainKey)} collators in the current session ${summary?.session?.format() ?? ""}`.trim()}
           </Typography>
         </Box>
         <ChainToggle />

@@ -9,9 +9,9 @@ import {
 } from "../features/api/collatorsSlice";
 import { selectChain } from "../features/chain/chainSlice";
 import {
-  selectCollationHidden,
+  selectIsHistoryMode,
   pageChanged,
-  collatorsChainChanged,
+  chainKeyChanged,
   collationHiddenChanged,
 } from "../features/layout/layoutSlice";
 import { isCollationAvailable } from "../constants";
@@ -19,7 +19,7 @@ import SessionBoxHeader from "./SessionBoxHeader";
 import FinalizedBlockBoxHeader from "./FinalizedBlockBoxHeader";
 import FinalityLagBoxHeader from "./FinalityLagBoxHeader";
 import AvgBlockTimeBoxHeader from "./AvgBlockTimeBoxHeader";
-import CollationGradesBoxHeader from "./CollationGradesBoxHeader";
+import CollationSlotsLaneHeader from "./CollationSlotsLaneHeader";
 
 export default function CollationHeader({ chainKey, name, isCollatorsTab }) {
   const dispatch = useDispatch();
@@ -27,14 +27,15 @@ export default function CollationHeader({ chainKey, name, isCollatorsTab }) {
   const [searchParams] = useSearchParams();
   const selectedChain = useSelector(selectChain);
   const isReady = isCollationAvailable(selectedChain);
-  const hidden = useSelector((state) => selectCollationHidden(state, chainKey));
+
+  const isHistoryMode = useSelector(selectIsHistoryMode);
 
   const summary = useSelector((state) =>
     selectCollatorsSummaryLatest(state, chainKey),
   );
 
   useGetCollatorsQuery(
-    { chain_key: chainKey, kind_counter: true, slot: true, stats: true },
+    { chain_key: chainKey, kind_counter: true, stats: true },
     { skip: !isReady },
   );
 
@@ -43,7 +44,7 @@ export default function CollationHeader({ chainKey, name, isCollatorsTab }) {
   }
 
   const handleOnClick = () => {
-    dispatch(collatorsChainChanged(chainKey));
+    dispatch(chainKeyChanged(chainKey));
     dispatch(collationHiddenChanged(false));
     dispatch(pageChanged("collators"));
     const params = new URLSearchParams(searchParams);
@@ -66,8 +67,9 @@ export default function CollationHeader({ chainKey, name, isCollatorsTab }) {
       }}
     >
       <Typography
-        variant="h6"
         ml={1}
+        mt={1}
+        variant="h6"
         onClick={isCollatorsTab ? undefined : handleOnClick}
         sx={
           isCollatorsTab
@@ -77,16 +79,14 @@ export default function CollationHeader({ chainKey, name, isCollatorsTab }) {
       >
         {name}
       </Typography>
-      {hidden && !isCollatorsTab ? (
-        <CollationGradesBoxHeader chain_key={chainKey} />
-      ) : null}
-      <Box sx={{ ml: 1, flexGrow: 1, display: "flex" }}></Box>
-      {/* right aligned in the collators tab */}
-      {hidden && isCollatorsTab ? (
-        <CollationGradesBoxHeader chain_key={chainKey} />
-      ) : null}
+      <Box sx={{ ml: 1, flexGrow: 1, display: "flex" }}>
+        {isCollatorsTab && !isHistoryMode ? (
+          <CollationSlotsLaneHeader chainKey={chainKey} numberSlots={128} />
+        ) : (
+          <CollationSlotsLaneHeader chainKey={chainKey} numberSlots={32} hideTitle={true} />
+        )}
+      </Box>
       <Box sx={{ display: "flex", alignItems: "center" }}>
-
         {isCollatorsTab ? <SessionBoxHeader chain_key={chainKey} /> : null}
         <FinalizedBlockBoxHeader chain_key={chainKey} />
         <FinalityLagBoxHeader chain_key={chainKey} />

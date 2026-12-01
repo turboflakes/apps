@@ -16,8 +16,7 @@ import {
   selectCollatorsByChainAndSession,
   selectCollatorsSummaryLatest,
 } from "../features/api/collatorsSlice";
-import { selectCollationSlotBySessionAndPid } from "../features/api/collationSlotsSlice";
-import { selectSessionCurrent } from "../features/api/sessionsSlice";
+import { useGetSlotCurrentQuery, selectSlotCurrentByChain } from "../features/api/slotsSlice";
 import { selectAll as selectValProfilesAll } from "../features/api/valProfilesSlice";
 import {
   selectIdentityFilter,
@@ -192,15 +191,13 @@ export default function CollatorsDataGrid({ chainKey }) {
     [isHistoryMode, allCollators, chainKey, historyRange, latestCollators],
   );
 
-  // open slot of the chain, tied to the current relay session
-  const currentSession = useSelector(selectSessionCurrent);
+  useGetSlotCurrentQuery(
+    { chain_key: chainKey },
+    { skip: isHistoryMode || !["ah", "pp", "bu"].includes(chainKey) },
+  );
   // (a closed session of the history has no open slot)
   const liveSlot = useSelector((state) =>
-    selectCollationSlotBySessionAndPid(
-      state,
-      currentSession,
-      summary?.para_id,
-    ),
+    selectSlotCurrentByChain(state, chainKey),
   );
   const slot = isHistoryMode ? undefined : liveSlot;
 
@@ -221,7 +218,7 @@ export default function CollatorsDataGrid({ chainKey }) {
       collators.map((c) => {
         // the collator that owns the open slot also counts it (the slot is
         // not part of the session stats until it is closed)
-        const isOwner = !isUndefined(slot) && c.address === slot.owner;
+        const isOwner = !isUndefined(slot) && c.address === slot.address;
         return {
           ...c,
           id: `${c.chain_key}_${c.address}`,
@@ -230,7 +227,7 @@ export default function CollatorsDataGrid({ chainKey }) {
           // expected - authored, of the closed slots only
           mb: c.eb - c.pb,
           os: isOwner ? c.os + 1 : c.os,
-          pb: isOwner ? c.pb + slot.pb : c.pb,
+          pb: isOwner ? c.pb + (slot.ab?.length ?? 0) : c.pb,
           pt: isOwner ? c.pt + slot.pt : c.pt,
         };
       }),
@@ -316,7 +313,7 @@ export default function CollatorsDataGrid({ chainKey }) {
           },
         }}
         getRowClassName={(params) =>
-          !isUndefined(slot) && params.row.address === slot.owner
+          !isUndefined(slot) && params.row.address === slot.address
             ? "current-slot"
             : ""
         }

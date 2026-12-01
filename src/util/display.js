@@ -174,3 +174,10 @@ export const versionToHex = (version) => {
 export const versionNumberToHex = (n) => {
   return hslToHex(210, 40, versionLightness(n));
 };
+
+// Time as `Xh Ymin` (or `Ymin` when under an hour)
+export const elapsedDisplay = (secs) => {
+  const h = Math.floor(secs / 3600);
+  const m = Math.floor((secs % 3600) / 60);
+  return h > 0 ? `${h}h ${m}min` : `${m}min`;
+};

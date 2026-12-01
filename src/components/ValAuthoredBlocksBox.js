@@ -27,7 +27,7 @@ export default function ValAuthoredBlocksBox({address}) {
 
   const total = validator.auth.ab?.length;
   const lab = validator.auth.lab ?? validator.auth.ab?.[total - 1];
-  const description = !isUndefined(lab) ? `Last # ${lab.format()}` : '';
+  const description = !isUndefined(lab) ? `last #${lab}` : '';
 
   return (
     <Paper sx={{

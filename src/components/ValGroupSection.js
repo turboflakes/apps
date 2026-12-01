@@ -14,7 +14,8 @@ import ValGroupCoreAssignmentBox from './ValGroupCoreAssignmentBox';
 import ValGroupValidityVotesBox from './ValGroupValidityVotesBox';
 import ValGroupMvrBox from './ValGroupMvrBox';
 import ValGroupBackingPointsBox from './ValGroupBackingPointsBox';
-import { 
+import ChainToggle from "./ChainToggle";
+import {
   selectValidatorBySessionAndAddress
 } from '../features/api/validatorsSlice'
  import {
@@ -26,23 +27,16 @@ import {
 } from '../features/chain/chainSlice';
 import {
   selectIsLiveMode,
-  selectIsHistoryMode
 } from '../features/layout/layoutSlice';
-import {
-  selectSessionByIndex,
-} from '../features/api/sessionsSlice';
-// import { stashDisplay } from '../util/display'
 import { isChainSupported, getChainName, getChainLogo } from '../constants'
 
 
-export default function ValGroupBox({address, sessionIndex}) {
+export default function ValGroupSection({address, sessionIndex}) {
   const theme = useTheme();
   const primary = useSelector(state => selectValidatorBySessionAndAddress(state, sessionIndex, address));
   const selectedChain = useSelector(selectChain);
   const selectedAddress = useSelector(selectAddress);
   const isLiveMode = useSelector(selectIsLiveMode);
-  const isHistorMode = useSelector(selectIsHistoryMode);
-  const session = useSelector(state => selectSessionByIndex(state, sessionIndex));
   const groupId = !isUndefined(primary) ? (primary.is_para ? primary.para.group : undefined) : undefined;
   const validators = useSelector(state => selectValidatorsBySessionAndGroupId(state, sessionIndex,  groupId));
 
@@ -59,13 +53,12 @@ export default function ValGroupBox({address, sessionIndex}) {
   filtered.splice(0,0, validators.find(v => v.address === selectedAddress));
 
   const paraId = primary.para.pid;
-  const chainName = paraId ? (isChainSupported(selectedChain, paraId) ? 
+  const chainName = paraId ? (isChainSupported(selectedChain, paraId) ?
     getChainName(selectedChain, paraId) : paraId) : '';
 
   return (
     <Box
       sx={{
-        // p: 2,
         m: 0,
         display: 'flex',
         flexDirection: 'column',
@@ -74,11 +67,14 @@ export default function ValGroupBox({address, sessionIndex}) {
         // borderRadius: 3,
         // boxShadow: 'rgba(149, 157, 165, 0.2) 0px 8px 24px'
       }}
-      >
+    >
+      <Box sx={{ display: "flex", justifyContent: "space-between" }}>
         <Box sx={{ p: 2 }}>
           <Typography variant="h4" >Val. Group {groupId}</Typography>
           <Typography variant="subtitle" sx={{ color: theme.palette.neutrals[300] }}>At session {sessionIndex.format()}</Typography>
         </Box>
+        {primary?.is_collator ? <ChainToggle /> : null}
+      </Box>
         <Grid container spacing={2}>
           <Grid item xs={2}>
             <ValGroupCoreAssignmentBox sessionIndex={sessionIndex} groupId={groupId} />
@@ -93,7 +89,7 @@ export default function ValGroupBox({address, sessionIndex}) {
             <ValGroupBackingPointsBox sessionIndex={sessionIndex} groupId={groupId} />
           </Grid>
           <Grid item xs={4}>
-            {isLiveMode ? 
+            {isLiveMode ?
               <Paper sx={{
                   p: 2,
                   display: 'flex',
@@ -133,7 +129,7 @@ export default function ValGroupBox({address, sessionIndex}) {
               <Grid item xs={12} md={4}>
                 <ValGroupParachainsChart sessionIndex={sessionIndex} groupId={groupId} />
               </Grid>
-            </Grid>            
+            </Grid>
           </Grid>
         </Grid>
     </Box>
