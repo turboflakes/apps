@@ -17,7 +17,7 @@ import ViewColumnIcon from "@mui/icons-material/ViewColumn";
 import { DataGrid } from "@mui/x-data-grid";
 import Identicon from "@polkadot/react-identicon";
 import DetailsIcon from "./DetailsIcon";
-import Tooltip from "./Tooltip";
+// import Tooltip from "./Tooltip";
 import GridIdentityLink from "./GridIdentityLink";
 import IdentityFilter from "./IdentityFilter";
 import InsightsInfoLegend from "./InsightsInfoLegend";
@@ -28,7 +28,7 @@ import {
   selectValidatorsInsightsBySessions,
 } from "../features/api/validatorsSlice";
 import { selectPredictionsByValidator } from "../features/api/predictionsSlice";
-import { PREDICTION_TARGETS } from "./PredictionTargetFilter";
+// import { PREDICTION_TARGETS } from "./PredictionTargetFilter";
 import { selectChain, selectChainInfo } from "../features/chain/chainSlice";
 import {
   selectIdentityFilter,
@@ -44,41 +44,42 @@ import {
 } from "../constants";
 import { chainAddress } from "../util/crypto";
 
-// One circle for each prediction target, filled if the validator is included in
-// that target and with a visible border and white background if not
-function PredictionsCell({ targets, mvr, bur, mcr }) {
-  const theme = useTheme();
-  // filled with the current grade of the validator, if it has one
-  const grade = gradeByRatios(mvr, bur, mcr);
-  const gradeColor =
-    grade !== "-" ? theme.palette.grade[grade] : theme.palette.grey[900];
-  return (
-    <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-      {PREDICTION_TARGETS.map((target) => {
-        const isIncluded = !!targets?.includes(target);
-        return (
-          <Tooltip key={target} title={
-            isIncluded ? `Included in prediction target ${target}` : `Not included in prediction target ${target}`
-          } placement="top" arrow>
-            <Box
-              sx={{
-                boxSizing: "border-box",
-                width: "8px",
-                height: "8px",
-                borderRadius: "50%",
-                border: `1px solid ${
-                  isIncluded ? gradeColor : theme.palette.grey[400]
-                }`,
-                bgcolor: isIncluded ? gradeColor : "#fff",
-                display: "inline-block",
-              }}
-            ></Box>
-          </Tooltip>
-        );
-      })}
-    </Box>
-  );
-}
+// Deprecated
+// // One circle for each prediction target, filled if the validator is included in
+// // that target and with a visible border and white background if not
+// function PredictionsCell({ targets, mvr, bur, mcr }) {
+//   const theme = useTheme();
+//   // filled with the current grade of the validator, if it has one
+//   const grade = gradeByRatios(mvr, bur, mcr);
+//   const gradeColor =
+//     grade !== "-" ? theme.palette.grade[grade] : theme.palette.grey[900];
+//   return (
+//     <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+//       {PREDICTION_TARGETS.map((target) => {
+//         const isIncluded = !!targets?.includes(target);
+//         return (
+//           <Tooltip key={target} title={
+//             isIncluded ? `Included in prediction target ${target}` : `Not included in prediction target ${target}`
+//           } placement="top" arrow>
+//             <Box
+//               sx={{
+//                 boxSizing: "border-box",
+//                 width: "8px",
+//                 height: "8px",
+//                 borderRadius: "50%",
+//                 border: `1px solid ${
+//                   isIncluded ? gradeColor : theme.palette.grey[400]
+//                 }`,
+//                 bgcolor: isIncluded ? gradeColor : "#fff",
+//                 display: "inline-block",
+//               }}
+//             ></Box>
+//           </Tooltip>
+//         );
+//       })}
+//     </Box>
+//   );
+// }
 
 // preset groups of columns, toggled together
 const COLUMN_GROUPS = [
@@ -87,7 +88,7 @@ const COLUMN_GROUPS = [
     fields: ["grade","mvr", "bar", "mcr", "score"],
   },
   { label: "Stake", fields: ["own_stake", "commission"] },
-  { label: "Predictions", fields: ["predictions"] },
+  // { label: "Predictions", fields: ["predictions"] },
   { label: "Version", fields: ["node_version"] },
   { label: "Authority", fields: ["authored_blocks", "authored_pts"] },
   {
@@ -228,25 +229,25 @@ const defineColumns = (theme, chain, chainInfo) => {
           ? `${commissionDisplayNumber(params.row.commission)}%`
           : null,
     },
-    {
-      field: "predictions",
-      headerName: "Prediction",
-      width: 96,
-      headerAlign: "right",
-      align: "right",
-      sortable: true,
-      disableColumnMenu: true,
-      // sorted by the number of prediction targets available
-      valueGetter: (params) => params.row.predictions?.length ?? 0,
-      renderCell: (params) => (
-        <PredictionsCell
-          targets={params.row.predictions}
-          mvr={params.row.mvr}
-          bur={params.row.bur}
-          mcr={params.row.mcr}
-        />
-      ),
-    },
+    // {
+    //   field: "predictions",
+    //   headerName: "Prediction",
+    //   width: 96,
+    //   headerAlign: "right",
+    //   align: "right",
+    //   sortable: true,
+    //   disableColumnMenu: true,
+    //   // sorted by the number of prediction targets available
+    //   valueGetter: (params) => params.row.predictions?.length ?? 0,
+    //   renderCell: (params) => (
+    //     <PredictionsCell
+    //       targets={params.row.predictions}
+    //       mvr={params.row.mvr}
+    //       bur={params.row.bur}
+    //       mcr={params.row.mcr}
+    //     />
+    //   ),
+    // },
     {
       field: "node_version",
       headerName: "Version",
