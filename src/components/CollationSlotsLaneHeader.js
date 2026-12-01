@@ -171,6 +171,8 @@ export default function CollationSlotsLaneHeader({ chainKey, numberSlots = 16, h
           minWidth: 0,
           borderRadius: "1px",
           bgcolor: slot ? colorOf(slot) : theme.palette.neutrals[100],
+          borderLeft:
+            ix === start ? `2px solid ${theme.palette.neutrals[300]}` : undefined,
         }}
       />
     );
@@ -216,7 +218,6 @@ export default function CollationSlotsLaneHeader({ chainKey, numberSlots = 16, h
     >
       <Box
         sx={{
-          mx: 2,
           flexGrow: 1,
           minWidth: 0,
           display: "flex",
@@ -235,17 +236,6 @@ export default function CollationSlotsLaneHeader({ chainKey, numberSlots = 16, h
             variant="caption1" sx={{ whiteSpace: "nowrap" }}>
             {!hideTitle ?  "latest slots" : ""}
           </Typography>
-          {!hideCurrentLabel ? (<Typography
-            variant="caption1"
-            sx={{ whiteSpace: "nowrap", textAlign: "right" }}
-          >
-            <OwnerName
-              address={current?.address}
-              chainKey={chainKey}
-              session={current?.session}
-              len={12}
-            />{ " ⤵"}
-          </Typography>) : null}
         </Box>
         <Box
           sx={{
@@ -258,6 +248,17 @@ export default function CollationSlotsLaneHeader({ chainKey, numberSlots = 16, h
         >
           {cells}
         </Box>
+        {!hideCurrentLabel ? (<Typography
+          variant="caption1"
+          sx={{ whiteSpace: "nowrap", textAlign: "right" }}
+        >
+          <OwnerName
+            address={current?.address}
+            chainKey={chainKey}
+            session={current?.session}
+            len={12}
+          />{ " ⤴"}
+        </Typography>) : null}
       </Box>
     </Box>
   );

@@ -41,39 +41,25 @@ const FINALIZED_SELECTORS = {
 export default function FinalityLagBoxHeader({ dark, chain_key = "rc" }) {
   const theme = useTheme();
   const chainParams = chain_key !== "rc" ? { chain_key } : {};
-  const { isSuccess: isBestSuccess, isFetching: isBestFetching } =
-    useGetBlockQuery(
-      { blockId: "best", ...chainParams },
-      { refetchOnMountOrArgChange: true },
-    );
-  const { isSuccess: isFinalizedSuccess, isFetching: isFinalizedFetching } =
-    useGetBlockQuery(
-      { blockId: "finalized", stats: true, ...chainParams },
-      { refetchOnMountOrArgChange: true },
-    );
+  const { isFetching: isBestFetching } = useGetBlockQuery(
+    { blockId: "best", ...chainParams },
+    { refetchOnMountOrArgChange: true },
+  );
+  const { isFetching: isFinalizedFetching } = useGetBlockQuery(
+    { blockId: "finalized", stats: true, ...chainParams },
+    { refetchOnMountOrArgChange: true },
+  );
   const best = useSelector(BEST_SELECTORS[chain_key]);
   const finalized = useSelector(FINALIZED_SELECTORS[chain_key]);
 
-  if (
+  const isLoading =
     isBestFetching ||
     isFinalizedFetching ||
     isUndefined(best) ||
-    isUndefined(finalized)
-  ) {
-    return (
-      <Skeleton
-        variant="rounded"
-        sx={{
-          minWidth: 64,
-          height: 8,
-          bgcolor: theme.palette.grey[100],
-          borderRadius: 3,
-        }}
-      />
-    );
-  }
-
-  const lag = Math.max(0, best.block_number - finalized.block_number);
+    isUndefined(finalized);
+  const lag = isLoading
+    ? undefined
+    : Math.max(0, best.block_number - finalized.block_number);
 
   return (
     <Box
@@ -105,10 +91,19 @@ export default function FinalityLagBoxHeader({ dark, chain_key = "rc" }) {
             dark ? theme.palette.text.secondary : theme.palette.text.primary
           }
         >
-          {isBestSuccess && isFinalizedSuccess ? (
-            <React.Fragment>{`${lag.format()}`}</React.Fragment>
+          {isLoading ? (
+            <Skeleton
+              variant="rounded"
+              sx={{
+                display: "inline-block",
+                width: 64,
+                height: 8,
+                bgcolor: theme.palette.grey[100],
+                borderRadius: 3,
+              }}
+            />
           ) : (
-            "-"
+            lag.format()
           )}
         </Typography>
       </Box>

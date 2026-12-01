@@ -65,6 +65,7 @@ export default function OverviewPage({tab}) {
   const hideButton = (
     <IconButton
       size="medium"
+      sx={{ alignSelf: 'flex-start' }}
       onClick={() => dispatch(collationHiddenChanged(!isAllHidden))}
       aria-label={isAllHidden ? 'show details' : 'hide details'}
     >
@@ -117,10 +118,10 @@ export default function OverviewPage({tab}) {
             </Grid>
             {/* Asset Hub */}
             <Grid item xs={12} md={isCollatorsTab ? 12 : 4} sx={{ position: 'relative', ...hiddenIfNotSelected("ah") }}>
-              <Grid container spacing={2}>
+              <Grid container spacing={1}>
                 <Grid item xs={12}>
                   {/* the button lives in the row of the last visible header */}
-                  <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                  <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
                     <Box sx={{ flexGrow: 1 }}>
                       <CollationHeader chainKey="ah" name="Asset Hub" isCollatorsTab={isCollatorsTab} />
                     </Box>
@@ -149,10 +150,10 @@ export default function OverviewPage({tab}) {
             </Grid>
             {/* People */}
             <Grid item xs={12} md={isCollatorsTab ? 12 : 4} sx={hiddenIfNotSelected("pp")}>
-              <Grid container spacing={2}>
+              <Grid container spacing={1}>
                 <Grid item xs={12}>
                   {/* the button lives in the row of the last visible header */}
-                  <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                  <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
                     <Box sx={{ flexGrow: 1 }}>
                       <CollationHeader chainKey="pp" name="People" isCollatorsTab={isCollatorsTab} />
                     </Box>
@@ -181,10 +182,10 @@ export default function OverviewPage({tab}) {
             </Grid>
             {/* Bulletin */}
             <Grid item xs={12} md={isCollatorsTab ? 12 : 4} sx={hiddenIfNotSelected("bu")}>
-              <Grid container spacing={2}>
+              <Grid container spacing={1}>
                 <Grid item xs={12}>
                   {/* the button lives in the row of the last visible header */}
-                  <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                  <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
                     <Box sx={{ flexGrow: 1 }}>
                       <CollationHeader chainKey="bu" name="Bulletin" isCollatorsTab={isCollatorsTab} />
                     </Box>
@@ -216,7 +217,6 @@ export default function OverviewPage({tab}) {
 
         <Grid item xs={12}>
           <Divider sx={{
-            mt: 1,
             opacity: 0.25,
             height: '1px',
             borderTop: '0px solid rgba(0, 0, 0, 0.08)',

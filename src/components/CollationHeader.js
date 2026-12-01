@@ -55,43 +55,54 @@ export default function CollationHeader({ chainKey, name, isCollatorsTab }) {
     navigate(query ? `/collators?${query}` : "/collators");
   };
 
+  // the lane is shorter (fewer slots) when there are fewer boxes to its right
+  const isLaneFullWidth = !(isCollatorsTab && !isHistoryMode);
+
+  const title = (
+    <Typography
+      ml={2}
+      variant="h6"
+      onClick={isCollatorsTab ? undefined : handleOnClick}
+      sx={{
+        alignSelf: "flex-start",
+        ...(isCollatorsTab
+          ? {}
+          : { cursor: "pointer", "&:hover": { textDecoration: "underline" } }),
+      }}
+    >
+      {name}
+    </Typography>
+  );
+  const lane = isLaneFullWidth ? (
+    <CollationSlotsLaneHeader chainKey={chainKey} numberSlots={48} hideTitle={true} />
+  ) : (
+    <CollationSlotsLaneHeader chainKey={chainKey} numberSlots={128} hideTitle={true} />
+  );
+  const boxes = (
+    <Box sx={{ display: "flex", alignItems: "center" }}>
+      {isCollatorsTab ? <SessionBoxHeader chain_key={chainKey} /> : null}
+      <FinalizedBlockBoxHeader chain_key={chainKey} />
+      <FinalityLagBoxHeader chain_key={chainKey} />
+      {isCollatorsTab ? <AvgBlockTimeBoxHeader chain_key={chainKey} /> : null}
+    </Box>
+  );
+
+  // the slots lane is below the name, in the same row of the boxes
   return (
     <Box
       sx={{
-        display: "flex",
-        justifyContent: "space-between",
+        display: "grid",
+        gridTemplateColumns: "minmax(0, 1fr) auto",
         alignItems: "center",
         width: "100%",
-        height: 40,
         mb: 0,
       }}
     >
-      <Typography
-        ml={1}
-        mt={1}
-        variant="h6"
-        onClick={isCollatorsTab ? undefined : handleOnClick}
-        sx={
-          isCollatorsTab
-            ? undefined
-            : { cursor: "pointer", "&:hover": { textDecoration: "underline" } }
-        }
-      >
-        {name}
-      </Typography>
-      <Box sx={{ ml: 1, flexGrow: 1, display: "flex" }}>
-        {isCollatorsTab && !isHistoryMode ? (
-          <CollationSlotsLaneHeader chainKey={chainKey} numberSlots={128} />
-        ) : (
-          <CollationSlotsLaneHeader chainKey={chainKey} numberSlots={32} hideTitle={true} />
-        )}
+      <Box sx={{ gridColumn: 1, gridRow: 1, display: "flex" }}>{title}</Box>
+      <Box sx={{ gridColumn: 1, gridRow: 2, minWidth: 0, display: "flex" }}>
+        {lane}
       </Box>
-      <Box sx={{ display: "flex", alignItems: "center" }}>
-        {isCollatorsTab ? <SessionBoxHeader chain_key={chainKey} /> : null}
-        <FinalizedBlockBoxHeader chain_key={chainKey} />
-        <FinalityLagBoxHeader chain_key={chainKey} />
-        {isCollatorsTab ? <AvgBlockTimeBoxHeader chain_key={chainKey} /> : null}
-      </Box>
+      <Box sx={{ gridColumn: 2, gridRow: 2 }}>{boxes}</Box>
     </Box>
   );
 }

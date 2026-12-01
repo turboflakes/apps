@@ -28,7 +28,7 @@ const SELECTORS = {
 
 export default function FinalizedBlockBoxHeader({ dark, chain_key = "rc" }) {
   const theme = useTheme();
-  const { isSuccess, isFetching } = useGetBlockQuery(
+  const { isFetching } = useGetBlockQuery(
     {
       blockId: "finalized",
       stats: true,
@@ -39,19 +39,7 @@ export default function FinalizedBlockBoxHeader({ dark, chain_key = "rc" }) {
 
   const finalized = useSelector(SELECTORS[chain_key]);
 
-  if (isFetching || isUndefined(finalized)) {
-    return (
-      <Skeleton
-        variant="rounded"
-        sx={{
-          minWidth: 64,
-          height: 8,
-          bgcolor: theme.palette.grey[100],
-          borderRadius: 3,
-        }}
-      />
-    );
-  }
+  const isLoading = isFetching || isUndefined(finalized);
 
   return (
     <Box
@@ -82,12 +70,19 @@ export default function FinalizedBlockBoxHeader({ dark, chain_key = "rc" }) {
             dark ? theme.palette.text.secondary : theme.palette.text.primary
           }
         >
-          {isSuccess ? (
-            <React.Fragment>
-              {`${finalized.block_number.format()}`}
-            </React.Fragment>
+          {isLoading ? (
+            <Skeleton
+              variant="rounded"
+              sx={{
+                display: "inline-block",
+                width: 64,
+                height: 8,
+                bgcolor: theme.palette.grey[100],
+                borderRadius: 3,
+              }}
+            />
           ) : (
-            "-"
+            finalized.block_number.format()
           )}
         </Typography>
       </Box>

@@ -59,20 +59,6 @@ export default function SessionBoxHeader({ dark, chain_key = "rc" }) {
   });
   const six = session?.six;
 
-  if (isUndefined(six)) {
-    return (
-      <Skeleton
-        variant="rounded"
-        sx={{
-          minWidth: 64,
-          height: 8,
-          bgcolor: theme.palette.grey[100],
-          borderRadius: 3,
-        }}
-      />
-    );
-  }
-
   return (
     <Box
       sx={{
@@ -101,7 +87,20 @@ export default function SessionBoxHeader({ dark, chain_key = "rc" }) {
             dark ? theme.palette.text.secondary : theme.palette.text.primary
           }
         >
-          {six.format()}
+          {isUndefined(six) ? (
+            <Skeleton
+              variant="rounded"
+              sx={{
+                display: "inline-block",
+                width: 64,
+                height: 8,
+                bgcolor: theme.palette.grey[100],
+                borderRadius: 3,
+              }}
+            />
+          ) : (
+            six.format()
+          )}
         </Typography>
       </Box>
     </Box>
