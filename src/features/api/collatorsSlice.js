@@ -10,6 +10,10 @@ import maxBy from "lodash/maxBy";
 import apiSlice from "./apiSlice";
 import { socketActions } from "./socketSlice";
 import { calculateMCR } from "../../util/math";
+import {
+  selectCollatorsHistoryRange,
+  selectIsHistoryMode,
+} from "../layout/layoutSlice";
 
 export const extendedApi = apiSlice.injectEndpoints({
   tagTypes: ["Collators"],
@@ -178,6 +182,61 @@ export const selectCollatorsNumberByChain = (state, chainKey) => {
   const summary = selectCollatorsSummaryLatest(state, chainKey);
   return isUndefined(summary) ? undefined : summary.stats?.nc;
 };
+
+// Sums the values of the collators of the sessions of a range
+// (`[from, to]`) of the system chain (`chainKey`). The kind is the one of the
+// latest session of the collator.
+const sumCollatorsByRange = (all, chainKey, range) => {
+  if (!range) {
+    return [];
+  }
+  const byAddress = {};
+  all
+    .filter(
+      (c) =>
+        c.chain_key === chainKey &&
+        c.session >= range[0] &&
+        c.session <= range[1],
+    )
+    .sort((a, b) => a.session - b.session)
+    .forEach((c) => {
+      const acc = byAddress[c.address] ?? {
+        chain_key: c.chain_key,
+        address: c.address,
+        os: 0,
+        eb: 0,
+        pb: 0,
+        pt: 0,
+        ms: 0,
+      };
+      byAddress[c.address] = {
+        ...acc,
+        kind: c.kind,
+        os: acc.os + (c.os ?? 0),
+        eb: acc.eb + (c.eb ?? 0),
+        pb: acc.pb + (c.pb ?? 0),
+        pt: acc.pt + (c.pt ?? 0),
+        ms: acc.ms + (c.ms ?? 0),
+      };
+    });
+  return Object.values(byAddress);
+};
+
+// Collators of the system chain (`chainKey`) in its latest session, or the
+// ones accumulated in the sessions of the range selected in history mode
+export const selectChainCollators = createSelector(
+  [
+    selectCollatorsAll,
+    (_, chainKey) => chainKey,
+    (state) => selectIsHistoryMode(state),
+    (state, chainKey) => selectCollatorsHistoryRange(state, chainKey),
+    (state, chainKey) => selectCollatorsSummaryLatest(state, chainKey)?.session,
+  ],
+  (all, chainKey, isHistoryMode, range, session) =>
+    isHistoryMode
+      ? sumCollatorsByRange(all, chainKey, range)
+      : all.filter((c) => c.chain_key === chainKey && c.session === session),
+);
 
 const CHAIN_KEYS = ["ah", "pp", "bu"];
 
