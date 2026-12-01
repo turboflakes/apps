@@ -11,6 +11,7 @@ import ListItemText from "@mui/material/ListItemText";
 import IconButton from "@mui/material/IconButton";
 import PieChartIcon from "@mui/icons-material/PieChart";
 import ListIcon from "@mui/icons-material/List";
+import SwapHorizIcon from "@mui/icons-material/SwapHoriz";
 import { useTheme } from "@mui/material/styles";
 import CommissionChart from "./CommissionChart";
 import { selectValidatorsInsightsBySessions } from "../features/api/validatorsSlice";
@@ -21,7 +22,7 @@ import {
 import { selectSessionHistoryRangeIds } from "../features/api/sessionsSlice";
 import { commissionDisplayNumber, ratioToHex } from "../util/display";
 
-export default function CommissionBox({ sessionIndex, isHistoryMode }) {
+export default function CommissionBox({ sessionIndex, isHistoryMode, onSwitch }) {
   const theme = useTheme();
   const [showPie, setShowPie] = React.useState(true);
   const identityFilter = useSelector(selectIdentityFilter);
@@ -87,15 +88,10 @@ export default function CommissionBox({ sessionIndex, isHistoryMode }) {
     <Paper
       sx={{
         position: "relative",
-        // m: 2,
-        // p: 2,
         display: "flex",
         flexDirection: "column",
-        // justifyContent: 'center',
-        // alignItems: 'center',
         width: "100%",
-        // width: 352,
-        height: 352,
+        height: 320,
         borderRadius: 3,
         boxShadow: "rgba(149, 157, 165, 0.2) 0px 8px 24px",
       }}
@@ -175,7 +171,12 @@ export default function CommissionBox({ sessionIndex, isHistoryMode }) {
         </Box>
       </Box>
       {/* top right corner of the box */}
-      <Box sx={{ position: "absolute", top: 8, right: 8 }}>
+      <Box sx={{ position: "absolute", top: 8, right: 8, display: "flex" }}>
+        {onSwitch && (
+          <IconButton aria-label="switch-chart" onClick={onSwitch}>
+            <SwapHorizIcon fontSize="small" />
+          </IconButton>
+        )}
         <IconButton aria-label="grade-details" onClick={handleView}>
           {!showPie ? (
             <PieChartIcon fontSize="small" />

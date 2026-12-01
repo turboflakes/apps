@@ -7,13 +7,14 @@ import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import FormGroup from "@mui/material/FormGroup";
 import FormControlLabel from "@mui/material/FormControlLabel";
-// import FormHelperText from '@mui/material/FormHelperText';
 import Switch from "@mui/material/Switch";
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
 import Checkbox from "@mui/material/Checkbox";
 import IconButton from "@mui/material/IconButton";
 import ViewColumnIcon from "@mui/icons-material/ViewColumn";
+import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
+import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import { DataGrid } from "@mui/x-data-grid";
 import Identicon from "@polkadot/react-identicon";
 import DetailsIcon from "./DetailsIcon";
@@ -463,7 +464,12 @@ const defineColumns = (theme, chain, chainInfo) => {
   ];
 };
 
-export default function ValidatorsDataGrid({ sessionIndex, skip }) {
+export default function ValidatorsDataGrid({
+  sessionIndex,
+  skip,
+  chartsHidden,
+  onToggleCharts,
+}) {
   const theme = useTheme();
   const selectedChain = useSelector(selectChain);
   const identityFilter = useSelector(selectIdentityFilter);
@@ -475,7 +481,6 @@ export default function ValidatorsDataGrid({ sessionIndex, skip }) {
       role: "authority",
       summary: true,
       profile: true,
-      preds: true,
       discovery: true,
     },
     { refetchOnMountOrArgChange: true, skip },
@@ -572,7 +577,7 @@ export default function ValidatorsDataGrid({ sessionIndex, skip }) {
     setOnlyMetanodes(event.target.checked);
   };
 
-  const pageSize = selectedChain === "polkadot" ? 17 : 24;
+  const pageSize = 16;
 
   return (
     <Box
@@ -692,6 +697,19 @@ export default function ValidatorsDataGrid({ sessionIndex, skip }) {
           >
             <ViewColumnIcon fontSize="small" />
           </IconButton>
+          {onToggleCharts && (
+            <IconButton
+              aria-label={chartsHidden ? "show charts" : "hide charts"}
+              title={chartsHidden ? "Show charts" : "Hide charts"}
+              onClick={onToggleCharts}
+            >
+              {chartsHidden ? (
+                <ChevronLeftIcon fontSize="small" />
+              ) : (
+                <ChevronRightIcon fontSize="small" />
+              )}
+            </IconButton>
+          )}
         </Box>
         <Menu
           anchorEl={columnsAnchor}

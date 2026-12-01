@@ -12,6 +12,7 @@ import ListItemText from "@mui/material/ListItemText";
 import IconButton from "@mui/material/IconButton";
 import PieChartIcon from "@mui/icons-material/PieChart";
 import ListIcon from "@mui/icons-material/List";
+import SwapHorizIcon from "@mui/icons-material/SwapHoriz";
 import { useTheme } from "@mui/material/styles";
 import OwnStakeChart from "./OwnStakeChart";
 import { selectValidatorsInsightsBySessions } from "../features/api/validatorsSlice";
@@ -24,7 +25,7 @@ import { selectChain, selectChainInfo } from "../features/chain/chainSlice";
 import { stakeDisplayNumber, stakeDisplay, ratioToHex } from "../util/display";
 import { getStepUnits, getStepMultiplier } from "../constants";
 
-export default function OwnStakeBox({ sessionIndex, isHistoryMode }) {
+export default function OwnStakeBox({ sessionIndex, isHistoryMode, onSwitch }) {
   const theme = useTheme();
   const { pathname } = useLocation();
   const [showPie, setShowPie] = React.useState(true);
@@ -99,7 +100,6 @@ export default function OwnStakeBox({ sessionIndex, isHistoryMode }) {
     );
 
   const total = data.map((d) => d.value).reduce((a, b) => a + b, 0);
-  const tokenSymbol = chainInfo?.tokenSymbol ? chainInfo.tokenSymbol[0] : "";
   const stepUnit = getStepUnits(selectedChain);
   const stepMult = getStepMultiplier(selectedChain);
 
@@ -107,15 +107,10 @@ export default function OwnStakeBox({ sessionIndex, isHistoryMode }) {
     <Paper
       sx={{
         position: "relative",
-        // m: 2,
-        // p: 2,
         display: "flex",
         flexDirection: "column",
-        // justifyContent: 'center',
-        // alignItems: 'center',
         width: "100%",
-        // width: 352,
-        height: 352,
+        height: 320,
         borderRadius: 3,
         boxShadow: "rgba(149, 157, 165, 0.2) 0px 8px 24px",
       }}
@@ -135,7 +130,7 @@ export default function OwnStakeBox({ sessionIndex, isHistoryMode }) {
               sx={{ mr: 1, overflow: "hidden", textOverflow: "ellipsis" }}
               title="Distribution by self stake"
             >
-              {`Distribution by self stake (${tokenSymbol})`}
+              {`Distribution by self stake`}
             </Typography>
           </Box>
         </Box>
@@ -195,7 +190,12 @@ export default function OwnStakeBox({ sessionIndex, isHistoryMode }) {
         </Box>
       </Box>
       {/* top right corner of the box */}
-      <Box sx={{ position: "absolute", top: 8, right: 8 }}>
+      <Box sx={{ position: "absolute", top: 8, right: 8, display: "flex" }}>
+        {onSwitch && (
+          <IconButton aria-label="switch-chart" onClick={onSwitch}>
+            <SwapHorizIcon fontSize="small" />
+          </IconButton>
+        )}
         <IconButton aria-label="grade-details" onClick={handleView}>
           {!showPie ? (
             <PieChartIcon fontSize="small" />
