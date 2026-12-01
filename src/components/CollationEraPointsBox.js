@@ -5,8 +5,8 @@ import Paper from "@mui/material/Paper";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import { selectCollatorsSummaryLatest } from "../features/api/collatorsSlice";
+import { useGetSlotCurrentQuery, selectSlotCurrentByChain } from "../features/api/slotsSlice";
 import { selectCollationStatsBySessionAndPid } from "../features/api/collationStatsSlice";
-import { selectCollationSlotBySessionAndPid } from "../features/api/collationSlotsSlice";
 import {
   selectSessionByIndexAH,
   selectEraPreviousPointsBySessionAH,
@@ -22,7 +22,7 @@ import {
   selectEraPreviousPointsBySessionBU,
   selectEraPreviousBlocksBySessionBU,
 } from "../features/api/sessionsBUSlice";
-import { selectSessionCurrent } from "../features/api/sessionsSlice";
+import { useGetSessionByIndexQuery } from "../features/api/sessionsSlice";
 import { selectChain } from "../features/chain/chainSlice";
 import { isCollationAvailable } from "../constants";
 import CollationEmptyBox from "./CollationEmptyBox";
@@ -63,14 +63,13 @@ export default function CollationEraPointsBox({ chainKey, name }) {
       chainKey,
     ),
   );
-  // open slot of the chain, tied to the current relay session
-  const currentSession = useSelector(selectSessionCurrent);
-  const slot = useSelector((state) =>
-    selectCollationSlotBySessionAndPid(
-      state,
-      currentSession,
-      summary?.para_id,
-    ),
+  // open slot of the chain
+  useGetSlotCurrentQuery({ chain_key: chainKey }, { skip: !isReady });
+  const slot = useSelector((state) => selectSlotCurrentByChain(state, chainKey));
+
+  useGetSessionByIndexQuery(
+    { index: "current", stats: true, chain_key: chainKey },
+    { skip: !isReady },
   );
   const previousPoints = useSelector((state) =>
     selectPreviousPoints[chainKey]?.(state, summary?.session),
@@ -126,7 +125,7 @@ export default function CollationEraPointsBox({ chainKey, name }) {
           variant="subtitle2" color="textSecondary"
           sx={{ whiteSpace: "nowrap", lineHeight: 0.875 }}
         >
-          {`from ${(previousBlocks + stats.pb + (slot?.pb ?? 0)).format()} blocks since era ${era?.format() ?? "-"} started`}
+          {`from ${(previousBlocks + stats.pb + (slot?.ab?.length ?? 0)).format()} blocks since era ${era?.format() ?? "-"} started`}
         </Typography>
       </Box>
     </Paper>

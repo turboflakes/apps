@@ -7,7 +7,7 @@ import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import Tooltip from "@mui/material/Tooltip";
 import { selectSessionCurrent } from "../features/api/sessionsSlice";
-import { selectCollationSlotBySessionAndPid } from "../features/api/collationSlotsSlice";
+import { useGetSlotCurrentQuery, selectSlotCurrentByChain } from "../features/api/slotsSlice";
 import {
   selectCollatorsByChainAndSession,
   selectCollatorsSummaryLatest,
@@ -18,17 +18,20 @@ import {
   selectValProfileByAddress,
   useGetValidatorProfileByAddressQuery,
 } from "../features/api/valProfilesSlice";
-import { isCollationAvailable, getNetworkSS58Format } from "../constants";
+import {
+  isCollationAvailable,
+  getCollationBlocksPerSlot,
+  getNetworkSS58Format,
+} from "../constants";
 import { nameDisplay, nameDisplayMiddle, stashDisplay } from "../util/display";
 import { chainAddress } from "../util/crypto";
 import CollationEmptyBox from "./CollationEmptyBox";
-
-const BLOCKS_PER_SLOT = 12;
 
 export default function CollationSlotBox({ chainKey, name }) {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const selectedChain = useSelector(selectChain);
+  const blocksPerSlot = getCollationBlocksPerSlot(selectedChain, chainKey);
   const currentSession = useSelector(selectSessionCurrent);
   const isReady = isCollationAvailable(selectedChain) && !isNaN(currentSession);
 
@@ -36,22 +39,19 @@ export default function CollationSlotBox({ chainKey, name }) {
   const summary = useSelector((state) =>
     selectCollatorsSummaryLatest(state, chainKey),
   );
-  // open slot of the chain, tied to the current relay session
+  // open slot of the chain
+  useGetSlotCurrentQuery({ chain_key: chainKey }, { skip: !isReady });
   const slot = useSelector((state) =>
-    selectCollationSlotBySessionAndPid(
-      state,
-      currentSession,
-      summary?.para_id,
-    ),
+    selectSlotCurrentByChain(state, chainKey),
   );
 
   // identity of the collator that owns the slot (set only for metanodes or
   // collators that have a validator profile)
-  useGetValidatorProfileByAddressQuery(slot?.owner, {
+  useGetValidatorProfileByAddressQuery(slot?.address, {
     skip: isUndefined(slot),
   });
   const profile = useSelector((state) =>
-    selectValProfileByAddress(state, slot?.owner),
+    selectValProfileByAddress(state, slot?.address),
   );
 
   const collators = useSelector((state) =>
@@ -72,7 +72,7 @@ export default function CollationSlotBox({ chainKey, name }) {
   );
 
   const isMetanode =
-    collators.find((c) => c.address === slot?.owner)?.kind === "v";
+    collators.find((c) => c.address === slot?.address)?.kind === "v";
 
   const isNextMetanode =
     collators.find((c) => c.address === nextOwner)?.kind === "v";
@@ -89,7 +89,7 @@ export default function CollationSlotBox({ chainKey, name }) {
     );
   }
 
-  const owner = chainAddress(slot.owner, getNetworkSS58Format(selectedChain));
+  const owner = chainAddress(slot.address, getNetworkSS58Format(selectedChain));
 
   return (
     <Paper
@@ -119,7 +119,7 @@ export default function CollationSlotBox({ chainKey, name }) {
         </Typography>
         <Typography
           variant="h6"
-          onClick={isMetanode ? () => handleAddressClick(slot.owner) : undefined}
+          onClick={isMetanode ? () => handleAddressClick(slot.address) : undefined}
           sx={
             isMetanode
               ? { cursor: "pointer", "&:hover": { textDecoration: "underline" } }
@@ -132,18 +132,18 @@ export default function CollationSlotBox({ chainKey, name }) {
         </Typography>
         <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <Tooltip
-            title={`${slot.pb.format()} of ${BLOCKS_PER_SLOT} blocks produced · ${slot.pt.format()} points`}
+            title={`${(slot.ab?.length ?? 0).format()} of ${blocksPerSlot} blocks produced · ${slot.pt.format()} points`}
             arrow
           >
             <Box sx={{ display: "flex", gap: "4px", alignItems: "center" }}>
-              {Array.from({ length: BLOCKS_PER_SLOT }, (_, i) => (
+              {Array.from({ length: blocksPerSlot }, (_, i) => (
                 <Box
                   key={i}
                   sx={{
                     width: 8,
                     height: 8,
                     borderRadius: "50%",
-                    bgcolor: (theme) => i < slot.pb ? theme.palette.neutrals[300] : theme.palette.neutrals[100],
+                    bgcolor: (theme) => i < (slot.ab?.length ?? 0) ? theme.palette.neutrals[300] : theme.palette.neutrals[100],
                   }}
                 />
               ))}

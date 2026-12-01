@@ -1,4 +1,3 @@
-import { grey } from "@mui/material/colors";
 import { createTheme, responsiveFontSizes } from "@mui/material/styles";
 
 // https://material-ui.com/customization/default-theme/?expend-path=$.palette
@@ -327,9 +326,43 @@ let theme = createTheme({
         borderWidth: 0,
       },
     },
+    MuiDataGrid: {
+      styleOverrides: {
+        root: {
+          "& .MuiDataGrid-columnHeader:focus, & .MuiDataGrid-columnHeader:focus-within":
+            { outline: "none" },
+          "& .MuiDataGrid-cell:focus, & .MuiDataGrid-cell:focus-within": {
+            outline: "none",
+          },
+        },
+      },
+    },
     MuiSelect: {
-      icon: {
-        color: "inherit",
+      defaultProps: {
+        MenuProps: {
+          sx: {
+            "& .MuiMenuItem-root": {
+              fontSize: "0.875rem",
+              "&.Mui-selected, &.Mui-selected:hover, &.Mui-focusVisible": {
+                backgroundColor: "transparent",
+              },
+              "&.Mui-selected:hover, &:hover": {
+                backgroundColor: "action.hover",
+              },
+              "& .MuiTouchRipple-root": { display: "none" },
+            },
+          },
+        },
+      },
+      styleOverrides: {
+        select: {
+          fontSize: "0.875rem",
+          // no background when the select gets the focus
+          "&:focus": { backgroundColor: "transparent" },
+        },
+        icon: {
+          color: "inherit",
+        },
       },
     },
     MuiSlider: {

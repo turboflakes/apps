@@ -12,12 +12,14 @@ import blocksPPSlice from "../features/api/blocksPPSlice";
 import blocksBUSlice from "../features/api/blocksBUSlice";
 import sessionsSlice from "../features/api/sessionsSlice";
 import collationStatsSlice from "../features/api/collationStatsSlice";
-import collationSlotsSlice from "../features/api/collationSlotsSlice";
 import sessionsAHSlice from "../features/api/sessionsAHSlice";
 import sessionsPPSlice from "../features/api/sessionsPPSlice";
 import sessionsBUSlice from "../features/api/sessionsBUSlice";
 import collationKindSlice from "../features/api/collationKindSlice";
 import collatorsSlice from "../features/api/collatorsSlice";
+import slotsAHSlice from "../features/api/slotsAHSlice";
+import slotsPPSlice from "../features/api/slotsPPSlice";
+import slotsBUSlice from "../features/api/slotsBUSlice";
 import predictionsSlice from "../features/api/predictionsSlice";
 import validatorsSlice from "../features/api/validatorsSlice";
 import authoritiesSlice from "../features/api/authoritiesSlice";
@@ -44,12 +46,14 @@ export const store = configureStore({
     blocks_bu: blocksBUSlice.reducer,
     sessions: sessionsSlice.reducer,
     collation_stats: collationStatsSlice.reducer,
-    collation_slots: collationSlotsSlice.reducer,
     sessions_ah: sessionsAHSlice.reducer,
     sessions_pp: sessionsPPSlice.reducer,
     sessions_bu: sessionsBUSlice.reducer,
     collation_kind: collationKindSlice.reducer,
     collators: collatorsSlice.reducer,
+    slots_ah: slotsAHSlice.reducer,
+    slots_pp: slotsPPSlice.reducer,
+    slots_bu: slotsBUSlice.reducer,
     predictions: predictionsSlice.reducer,
     validators: validatorsSlice.reducer,
     val_profiles: valProfilesSlice.reducer,

@@ -9,10 +9,6 @@ export default function AvgBlockTimeBoxHeader({ dark, chain_key = "rc" }) {
   const theme = useTheme();
   const avgBlockTime = useAvgBlockTime(chain_key);
 
-  if (isUndefined(avgBlockTime)) {
-    return null;
-  }
-
   return (
     <Box
       sx={{
@@ -42,7 +38,7 @@ export default function AvgBlockTimeBoxHeader({ dark, chain_key = "rc" }) {
             dark ? theme.palette.text.secondary : theme.palette.text.primary
           }
         >
-          <AvgBlockTime chainKey={chain_key} />
+          {!isUndefined(avgBlockTime) ? <AvgBlockTime chainKey={chain_key} /> : "-"}
         </Typography>
       </Box>
     </Box>

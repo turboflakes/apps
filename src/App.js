@@ -1,5 +1,5 @@
 import React from "react";
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch, useStore } from "react-redux";
 import {
   HashRouter as Router,
   Routes,
@@ -31,10 +31,25 @@ import NomiDashboardPage from "./components/nomi/DashboardPage";
 import withTheme from "./theme/withTheme";
 import { selectApp } from "./features/app/appSlice";
 import { selectChain } from "./features/chain/chainSlice";
+import {
+  selectChainKey,
+  chainKeyChanged,
+} from "./features/layout/layoutSlice";
 import { useGetPkgQuery } from "./features/api/apiSlice";
 import { isNetworkSupported, isCollationAvailable } from "./constants";
 import onetSVG from "./assets/onet.svg";
 import nomiSVG from "./assets/nomi.svg";
+
+function CollatorsRoute() {
+  const dispatch = useDispatch();
+  const store = useStore();
+  React.useLayoutEffect(() => {
+    if (selectChainKey(store.getState()) === "rc") {
+      dispatch(chainKeyChanged("ah"));
+    }
+  }, [dispatch, store]);
+  return <OverviewPage tab={1} />;
+}
 
 function useWeb3Api(chain) {
   const [api, setApi] = React.useState();
@@ -176,7 +191,7 @@ const App = () => {
               <Route path="val-groups" element={<OverviewPage tab={3} />} />
               <Route path="val-waiting" element={<OverviewPage tab={4} />} />
               {isCollationAvailable(selectedChain) ? (
-                <Route path="collators" element={<OverviewPage tab={1} />} />
+                <Route path="collators" element={<CollatorsRoute />} />
               ) : null}
               {selectedChain === "polkadot" ? (
                 <Route

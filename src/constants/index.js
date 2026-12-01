@@ -183,12 +183,15 @@ const networkSettings = {
     chains: prodParasWestend,
     validators: [],
     isCollationAvailable: true,
+    collationBlocksPerSlot: { ah: 12, pp: 12, bu: 4 },
+    collationChainName: { ah: "Asset Hub", pp: "People", bu: "Bulletin" },
     isDNAvailable: false,
     isTestNetwork: true,
     stepUnits: 10,
     stepMultiplier: 1,
   },
 };
+
 export const getNetworks = () => Object.keys(networkSettings);
 export const getNetworkName = (network) => networkSettings[network].name;
 export const getNetworkHost = (network) => networkSettings[network].endpoint;
@@ -275,6 +278,12 @@ export const isDNAvailable = (network) =>
 
 export const isCollationAvailable = (network) =>
   networkSettings[network].isCollationAvailable;
+
+export const getCollationBlocksPerSlot = (network, chainKey) =>
+  networkSettings[network].collationBlocksPerSlot?.[chainKey];
+
+export const getCollationChainName = (network, chainKey) =>
+  networkSettings[network].collationChainName?.[chainKey];
 
 export const isTestNetwork = (network) =>
   networkSettings[network].isTestNetwork;

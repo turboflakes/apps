@@ -11,16 +11,24 @@ const initializePage = () => {
   return page
 }
 
+const initialPage = initializePage();
+// the router is a hash router: `#/collators` or `#/collators?para=1004`
+const isCollatorsUrl = /^#\/collators([/?]|$)/.test(document.location.hash);
+
 const initialState = {
-  page: initializePage(),
+  page: initialPage,
   mode: 'Live',
   maxHistoryEras: 16,
   identityFilter: '',
   subsetFilter: '',
   // columns hidden by the user in the insights grids: { [field]: false }
   insightsColumnVisibilityModel: {},
-  // system chain selected in the collators page, the others are hidden
-  collatorsChain: 'ah',
+  // the collators page has no relay chain, so when it
+  // is loaded (e.g. refreshed) it starts in Asset Hub
+  chainKey: isCollatorsUrl ? 'ah' : 'rc',
+  // the collation is shown per relay chain session (true) or per system chain
+  // session (false)
+  perRelaySession: true,
   // collation details hidden by the user, by system chain
   collationHidden: { ah: true, pp: true, bu: true },
   // range [from, to] of system chain sessions selected in the collators page
@@ -50,8 +58,11 @@ const layoutSlice = createSlice({
     insightsColumnVisibilityModelChanged: (state, action) => {
       state.insightsColumnVisibilityModel = action.payload;
     },
-    collatorsChainChanged: (state, action) => {
-      state.collatorsChain = action.payload;
+    chainKeyChanged: (state, action) => {
+      state.chainKey = action.payload;
+    },
+    perRelaySessionChanged: (state, action) => {
+      state.perRelaySession = action.payload;
     },
     collatorsHistoryRangeChanged: (state, action) => {
       const { chainKey, range } = action.payload;
@@ -76,7 +87,8 @@ export const selectMaxHistoryEras = (state) => state.layout.maxHistoryEras;
 export const selectMaxHistorySessions = (state) => state.layout.maxHistoryEras * 6;
 export const selectIdentityFilter = (state) => state.layout.identityFilter;
 export const selectSubsetFilter = (state) => state.layout.subsetFilter;
-export const selectCollatorsChain = (state) => state.layout.collatorsChain;
+export const selectChainKey = (state) => state.layout.chainKey;
+export const selectPerRelaySession = (state) => state.layout.perRelaySession;
 export const selectCollatorsHistoryRange = (state, chainKey) =>
   state.layout.collatorsHistoryRange[chainKey];
 export const selectCollationHidden = (state, chainKey) => state.layout.collationHidden[chainKey];
@@ -90,7 +102,8 @@ export const {
   identityFilterChanged,
   subsetFilterChanged,
   insightsColumnVisibilityModelChanged,
-  collatorsChainChanged,
+  chainKeyChanged,
+  perRelaySessionChanged,
   collatorsHistoryRangeChanged,
   collationHiddenChanged
  } = layoutSlice.actions;

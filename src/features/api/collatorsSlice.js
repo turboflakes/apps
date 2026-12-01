@@ -9,7 +9,7 @@ import isUndefined from "lodash/isUndefined";
 import maxBy from "lodash/maxBy";
 import apiSlice from "./apiSlice";
 import { socketActions } from "./socketSlice";
-import { selectSessionCurrent } from "./sessionsSlice";
+import { calculateMCR } from "../../util/math";
 
 export const extendedApi = apiSlice.injectEndpoints({
   tagTypes: ["Collators"],
@@ -20,7 +20,6 @@ export const extendedApi = apiSlice.injectEndpoints({
         chain_key,
         session,
         stats,
-        slot,
         kind_counter,
         block_numbers,
         missed_slots,
@@ -31,14 +30,13 @@ export const extendedApi = apiSlice.injectEndpoints({
           chain_key,
           session,
           stats,
-          slot,
           kind_counter,
           block_numbers,
           missed_slots,
-        },
+          },
       }),
       providesTags: (result, error, arg) => [{ type: "Collators", id: arg }],
-      async onQueryStarted(params, { dispatch, getState, queryFulfilled }) {
+      async onQueryStarted(params, { dispatch }) {
         // subscribe the current session of the system chain (the server
         // ignores duplicated subscriptions)
         const chainKey = params.chain_key ?? params.chain;
@@ -46,45 +44,51 @@ export const extendedApi = apiSlice.injectEndpoints({
           !isUndefined(chainKey) &&
           (isUndefined(params.session) || params.session === "current")
         ) {
-          // with `slot` both subscriptions are queued
-          (params.slot
-            ? [[chainKey], [chainKey, "slot"]]
-            : [[chainKey]]
-          ).forEach((subscription) =>
-            dispatch(
-              socketActions.messageQueued(
-                JSON.stringify({
-                  method: "subscribe_collators",
-                  params: subscription,
-                }),
-              ),
+          dispatch(
+            socketActions.messageQueued(
+              JSON.stringify({
+                method: "subscribe_collators",
+                params: [chainKey],
+              }),
             ),
           );
-          // the stats and the open slot of the current session are also
-          // loaded from the response (when requested), as if they were
-          // pushed, tied to the current relay session. Without `slot` the
-          // response has no slot and it would remove the one in the state.
-          try {
-            const { data } = await queryFulfilled;
-            if (!params.slot) {
-              return;
-            }
-            dispatch(
-              socketCollatorsReceived({
-                ...data,
-                relay_six: selectSessionCurrent(getState()),
-              }),
-            );
-          } catch (err) {
-            // the request failed, nothing to load
-          }
         }
+      },
+    }),
+    getCollator: builder.query({
+      query: ({
+        address,
+        chain_key,
+        session,
+        block_numbers,
+        missed_slots,
+        slots,
+      }) => ({
+        url: `/collators/${address}`,
+        params: { chain_key, session, block_numbers, missed_slots, slots },
+      }),
+      // subscribes the collator of the current session of the system chain
+      // when requested and unsubscribes when the cached request is removed
+      async onCacheEntryAdded(
+        { address, chain_key, session },
+        { dispatch, cacheEntryRemoved },
+      ) {
+        if (isUndefined(chain_key) || !(isUndefined(session) || session === "current")) {
+          return;
+        }
+        const message = (method) =>
+          socketActions.messageQueued(
+            JSON.stringify({ method, params: [chain_key, address] }),
+          );
+        dispatch(message("subscribe_collator"));
+        await cacheEntryRemoved;
+        dispatch(message("unsubscribe_collator"));
       },
     }),
   }),
 });
 
-export const { useGetCollatorsQuery } = extendedApi;
+export const { useGetCollatorsQuery, useGetCollatorQuery } = extendedApi;
 
 export const socketCollatorsReceived = createAction(
   "collators/collatorsReceived",
@@ -113,13 +117,12 @@ const collatorsSlice = createSlice({
     builder.addMatcher(matchCollatorsReceived, (state, action) => {
       // `payload` is the response itself or the one pushed by the websocket
       // eslint-disable-next-line no-unused-vars
-      // the open slot is kept apart in the collation slots slice
       // the kind counter is kept apart in the collation kind slice
-      const { data, relay_six, slot, kind_counter, ...summary } =
+      const { data, relay_six, kind_counter, ...summary } =
         action.payload;
       const { chain_key, session } = summary;
-      // summaries are replaced as a whole
       state.summaries[`${chain_key}_${session}`] = {
+        ...state.summaries[`${chain_key}_${session}`],
         ...summary,
         _ts: +new Date(),
       };
@@ -174,4 +177,38 @@ export const selectCollatorsSummaryLatest = (state, chainKey) =>
 export const selectCollatorsNumberByChain = (state, chainKey) => {
   const summary = selectCollatorsSummaryLatest(state, chainKey);
   return isUndefined(summary) ? undefined : summary.stats?.nc;
+};
+
+const CHAIN_KEYS = ["ah", "pp", "bu"];
+
+// Collators of the latest session of a system chain
+const selectCollatorsLatestByChain = (state, chainKey) =>
+  selectCollatorsByChainAndSession(
+    state,
+    chainKey,
+    selectCollatorsSummaryLatest(state, chainKey)?.session,
+  );
+
+// Last block authored by the address in a system chain (undefined if none)
+export const selectLastAuthoredBlockByChainAndAddress = (
+  state,
+  chainKey,
+  address,
+) =>
+  selectCollatorsLatestByChain(state, chainKey).find(
+    (c) => c.address === address,
+  )?.lab;
+
+// Average MCR of the collators of the system chains where the address is a
+// collator (0 if there are none)
+export const selectAverageMcrByAddress = (state, address) => {
+  const mcrs = CHAIN_KEYS.flatMap((chainKey) => {
+    const collators = selectCollatorsLatestByChain(state, chainKey);
+    return collators.some((c) => c.address === address)
+      ? collators
+          .map((c) => calculateMCR(c.eb, c.pb))
+          .filter((mcr) => !isUndefined(mcr))
+      : [];
+  });
+  return mcrs.length ? mcrs.reduce((a, b) => a + b, 0) / mcrs.length : 0;
 };

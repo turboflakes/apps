@@ -1,15 +1,24 @@
 import * as React from "react";
-import { useSelector } from "react-redux";
+import { useSelector, shallowEqual } from "react-redux";
 import { useTheme } from "@mui/material/styles";
 import isUndefined from "lodash/isUndefined";
 import Paper from "@mui/material/Paper";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
-import { selectValidatorBySessionAndAddress } from "../features/api/validatorsSlice";
+import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
+import Tooltip from "./Tooltip";
+import {
+  useGetValidatorsQuery,
+  selectValidatorBySessionAndAddress,
+  selectCollationSummaryByAddressAndSessions,
+} from "../features/api/validatorsSlice";
 import {
   selectSessionByIndex,
   selectSessionCurrent,
+  buildSessionIdsArrayHelper,
 } from "../features/api/sessionsSlice";
+import { selectChain } from "../features/chain/chainSlice";
+import { isCollationAvailable } from "../constants";
 
 export default function ValEraPointsBox({ address }) {
   const theme = useTheme();
@@ -21,6 +30,31 @@ export default function ValEraPointsBox({ address }) {
     selectSessionByIndex(state, currentSession),
   );
 
+  const selectedChain = useSelector(selectChain);
+
+  const isCollation =
+    isCollationAvailable(selectedChain) && !!validator?.is_collator;
+  const previousSessions = Math.max((session?.esix ?? 1) - 1, 0);
+  const { isFetching } = useGetValidatorsQuery(
+    {
+      address,
+      number_last_sessions: previousSessions,
+      summary: true,
+      stats: false,
+      fetch_peers: true,
+    },
+    { skip: !isCollation || previousSessions < 1 },
+  );
+  const eraSessionIds = [
+    ...buildSessionIdsArrayHelper(currentSession - 1, previousSessions),
+    currentSession,
+  ];
+  const collation = useSelector(
+    (state) =>
+      selectCollationSummaryByAddressAndSessions(state, address, eraSessionIds),
+    shallowEqual,
+  );
+
   if (isUndefined(validator) || isUndefined(session)) {
     return null;
   }
@@ -29,13 +63,19 @@ export default function ValEraPointsBox({ address }) {
     return null;
   }
 
-  const total = validator.auth.ep;
+  // unknown while the collation of the era is not loaded
+  const total = isCollation
+    ? isFetching || isUndefined(collation) || isUndefined(validator.auth.ep)
+      ? undefined
+      : validator.auth.ep + collation.pt
+    : validator.auth.ep;
 
   return (
     <Paper
       sx={{
         p: 2,
         display: "flex",
+        position: "relative",
         // flexDirection: 'column',
         justifyContent: "space-between",
         alignItems: "center",
@@ -73,6 +113,28 @@ export default function ValEraPointsBox({ address }) {
           {`since era ${session.eix.format()} started`}
         </Typography>
       </Box>
+      {/* top right corner of the box */}
+      {isCollation && (
+        <Box sx={{ position: "absolute", top: 16, right: 16, display: "flex" }}>
+          <Tooltip
+            disableFocusListener
+            placement="bottom"
+            componentsProps={{ tooltip: { sx: { maxWidth: 480 } } }}
+            title={
+              <Box sx={{ p: 1 }}>
+                <Typography variant="caption">
+                  Era points are the sum of Relay chain points (authored blocks and backing) and system chain collation points (Asset Hub, People and Bulletin), over all sessions of the era so far.
+                </Typography>
+              </Box>
+            }
+          >
+            <InfoOutlinedIcon
+              fontSize="small"
+              sx={{ color: theme.palette.common.white }}
+            />
+          </Tooltip>
+        </Box>
+      )}
     </Paper>
   );
 }

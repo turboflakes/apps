@@ -8,11 +8,12 @@ import isUndefined from "lodash/isUndefined";
 import {
   extendedApi,
   selectSessionByIndex,
+  selectSessionCurrent,
   socketSessionReceived,
   socketSessionsReceived,
 } from "./sessionsSlice";
 import { socketCollatorsReceived } from "./collatorsSlice";
-import { selectCollationSlotsPointsBySession } from "./collationSlotsSlice";
+import { selectOpenSlotsPoints } from "./slotsSlice";
 
 // Collation stats are tied to the session of the chain that reports them
 // (`chain_key` + `six`) and are stored per system chain (`pid`), e.g.
@@ -119,7 +120,11 @@ export const selectEraCollationPointsBySession = (state, sessionId) => {
   if (isUndefined(session)) {
     return undefined;
   }
-  let total = selectCollationSlotsPointsBySession(state, session.six);
+  // only the current session has open slots
+  let total =
+    session.six === selectSessionCurrent(state)
+      ? selectOpenSlotsPoints(state)
+      : 0;
   for (let i = 0; i < session.esix; i++) {
     const points = selectCollationPointsBySession(state, session.six - i);
     if (isUndefined(points)) {

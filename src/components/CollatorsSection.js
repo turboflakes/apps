@@ -1,34 +1,26 @@
 import * as React from "react";
-import { useSelector, useDispatch } from "react-redux";
+import { useSelector } from "react-redux";
 import Box from "@mui/material/Box";
 import Paper from "@mui/material/Paper";
 import Typography from "@mui/material/Typography";
-import ToggleButton from "@mui/material/ToggleButton";
-import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faLink } from "@fortawesome/free-solid-svg-icons";
 import CollatorsDataGrid from "./CollatorsDataGrid";
+import ChainToggle from "./ChainToggle";
 import {
   useGetCollatorsQuery,
   selectCollatorsSummaryLatest,
 } from "../features/api/collatorsSlice";
 import { selectChain } from "../features/chain/chainSlice";
 import {
-  selectCollatorsChain,
+  selectChainKey,
   selectCollatorsHistoryRange,
   selectIsHistoryMode,
-  collatorsChainChanged,
 } from "../features/layout/layoutSlice";
-import { isCollationAvailable } from "../constants";
-
-const CHAIN_NAMES = { ah: "Asset Hub", pp: "People", bu: "Bulletin" };
+import { isCollationAvailable, getCollationChainName } from "../constants";
 
 export default function CollatorsSection() {
   const selectedChain = useSelector(selectChain);
   const skip = !isCollationAvailable(selectedChain);
-  const dispatch = useDispatch();
-  // shared with the overview, where the other chain is collapsed
-  const chainKey = useSelector(selectCollatorsChain);
+  const chainKey = useSelector(selectChainKey);
 
   // range of sessions selected in history mode
   const isHistoryMode = useSelector(selectIsHistoryMode);
@@ -41,18 +33,11 @@ export default function CollatorsSection() {
     selectCollatorsSummaryLatest(state, chainKey),
   );
 
-  // one of the chains is always selected
-  const handleChainChange = (event, value) => {
-    if (value !== null) {
-      dispatch(collatorsChainChanged(value));
-    }
-  };
-
   // the collators of the current session of each system chain (also
   // subscribes to the updates of each chain)
-  useGetCollatorsQuery({ chain_key: "ah", stats: true, slot: true }, { skip });
-  useGetCollatorsQuery({ chain_key: "pp", stats: true, slot: true }, { skip });
-  useGetCollatorsQuery({ chain_key: "bu", stats: true, slot: true }, { skip });
+  useGetCollatorsQuery({ chain_key: "ah", stats: true }, { skip });
+  useGetCollatorsQuery({ chain_key: "pp", stats: true }, { skip });
+  useGetCollatorsQuery({ chain_key: "bu", stats: true }, { skip });
 
   return (
     <Box sx={{ m: 0 }}>
@@ -61,80 +46,17 @@ export default function CollatorsSection() {
           <Typography variant="h4">Collators</Typography>
           <Typography variant="subtitle">
             {isHistoryMode
-              ? `${CHAIN_NAMES[chainKey]} collators ${
+              ? `${getCollationChainName(selectedChain, chainKey)} collators ${
                   !historyRange
                     ? ""
                     : historyRange[0] === historyRange[1]
                       ? `in session ${historyRange[0].format()}`
                       : `accumulated in sessions ${historyRange[0].format()} to ${historyRange[1].format()}`
                 }`.trim()
-              : `${CHAIN_NAMES[chainKey]} collators in the current session ${summary?.session?.format() ?? ""}`.trim()}
+              : `${getCollationChainName(selectedChain, chainKey)} collators in the current session ${summary?.session?.format() ?? ""}`.trim()}
           </Typography>
         </Box>
-        <ToggleButtonGroup
-          value={chainKey}
-          size="small"
-          exclusive
-          onChange={handleChainChange}
-          sx={{ display: "flex", alignItems: "center" }}
-        >
-          <ToggleButton
-            value="ah"
-            aria-label="Asset Hub"
-            disableRipple
-            disableFocusRipple
-            sx={{
-              px: 2,
-              mr: 1,
-              border: 0,
-              "&.Mui-selected": { borderRadius: 16 },
-              "&.MuiToggleButtonGroup-grouped:not(:last-of-type)": {
-                borderRadius: 16,
-              },
-            }}
-          >
-            Asset Hub
-            <FontAwesomeIcon icon={faLink} style={{ marginLeft: 8 }} />
-          </ToggleButton>
-          <ToggleButton
-            value="pp"
-            aria-label="People"
-            disableRipple
-            disableFocusRipple
-            sx={{
-              px: 2,
-              mr: 1,
-              border: 0,
-              "&.Mui-selected": { borderRadius: 16 },
-              "&.MuiToggleButtonGroup-grouped:not(:first-of-type)": {
-                borderRadius: 16,
-              },
-              "&.MuiToggleButtonGroup-grouped:not(:last-of-type)": {
-                borderRadius: 16,
-              },
-            }}
-          >
-            People
-            <FontAwesomeIcon icon={faLink} style={{ marginLeft: 8 }} />
-          </ToggleButton>
-          <ToggleButton
-            value="bu"
-            aria-label="Bulletin"
-            disableRipple
-            disableFocusRipple
-            sx={{
-              px: 2,
-              border: 0,
-              "&.Mui-selected": { borderRadius: 16 },
-              "&.MuiToggleButtonGroup-grouped:not(:first-of-type)": {
-                borderRadius: 16,
-              },
-            }}
-          >
-            Bulletin
-            <FontAwesomeIcon icon={faLink} style={{ marginLeft: 8 }} />
-          </ToggleButton>
-        </ToggleButtonGroup>
+        <ChainToggle />
       </Box>
       <Paper
         sx={{

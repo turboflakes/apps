@@ -14,7 +14,7 @@ import {
 } from "../features/api/collatorsSlice";
 import {
   pageChanged,
-  collatorsChainChanged,
+  chainKeyChanged,
 } from "../features/layout/layoutSlice";
 import { gradeByRatios } from "../util/grade";
 import { calculateMCR } from "../util/math";
@@ -69,7 +69,7 @@ export default function CollationAuthoritiesBox({ chainKey, name }) {
   const { i, p, v } = kind;
 
   const handleOnClick = () => {
-    dispatch(collatorsChainChanged(chainKey));
+    dispatch(chainKeyChanged(chainKey));
     dispatch(pageChanged("collators"));
     navigate("/collators", { state: { onlyLowGrades: true } });
   };

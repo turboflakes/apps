@@ -8,9 +8,10 @@ import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import ValidatorSessionHistoryTimelineChart from './ValidatorSessionHistoryTimelineChart';
 import ValHeaderBox from './ValHeaderBox';
-import ValBodyBox from './ValBodyBox';
-import ModeSwitch from './ModeSwitch';
+import ValBodySection from './ValBodySection';
+import ValCollatorSection from './ValCollatorSection';
 import onetSVG from '../assets/onet.svg';
+import { selectChainKey } from "../features/layout/layoutSlice";
 import { isValidAddress, addressSS58 } from '../util/crypto'
 import {
   selectAddress,
@@ -23,7 +24,6 @@ import {
 import {
   selectIsLiveMode,
   selectIsHistoryMode,
-  selectMode,
   selectMaxHistorySessions
 } from '../features/layout/layoutSlice';
 import {
@@ -42,7 +42,6 @@ export default function ValidatorPage() {
 	const theme = useTheme();
   const { stash } = useParams();
   const dispatch = useDispatch();
-  const selectedMode = useSelector(selectMode);
   const isSocketConnected = useSelector(selectIsSocketConnected);
   const selectedAddress = useSelector(selectAddress);
   const historySession = useSelector(selectSessionHistory);
@@ -54,12 +53,13 @@ export default function ValidatorPage() {
   const {isSuccess, isError} = useGetValidatorByAddressQuery({address: stash, session: sessionIndex, summary: true, stats: true, discovery: true});
   const {isError: isProfileError} = useGetValidatorProfileByAddressQuery(stash)
   const validator = useSelector(state => selectValidatorBySessionAndAddress(state, sessionIndex, addressSS58(stash)))
+  const chainKey = useSelector(selectChainKey);
 
   React.useEffect(() => {
     if (isValidAddress(stash) && addressSS58(stash) !== selectedAddress) {
       dispatch(addressChanged(addressSS58(stash)));
     }
-  }, [stash, selectedAddress]);
+  }, [dispatch, stash, selectedAddress]);
 
   if (!isSocketConnected) {
     // TODO websocket/network disconnected page
@@ -102,21 +102,20 @@ export default function ValidatorPage() {
             }}><Spinner size={32}/></Box>}
         </Grid>
 
-        <Grid item xs={12}>
-          {isSuccess ?
-            <Box sx={{display: 'flex', justifyContent: 'flex-end'}}>
-              <ModeSwitch mode={selectedMode} />
-            </Box> : null}
-        </Grid>
+        {isSuccess && isLiveMode && validator?.is_collator &&
+         ["ah", "pp", "bu"].includes(chainKey) ?
+          <Grid item xs={12}>
+            <ValCollatorSection address={selectedAddress} />
+          </Grid> : null}
 
         {isHistoryMode ?
           <Grid item xs={12}>
             <ValidatorSessionHistoryTimelineChart address={selectedAddress} maxSessions={maxHistorySessions} />
           </Grid> : null }
 
-        {isSuccess ?
+        {isSuccess && ["rc"].includes(chainKey) ?
           <Grid item xs={12}>
-            <ValBodyBox address={selectedAddress} sessionIndex={sessionIndex} />
+            <ValBodySection address={selectedAddress} sessionIndex={sessionIndex} />
           </Grid> : null}
 
       </Grid>
