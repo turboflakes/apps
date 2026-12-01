@@ -1,7 +1,7 @@
 {
   "files": {
     "main.css": "/static/css/main.4ce4222e.css",
-    "main.js": "/static/js/main.9b3b1252.js",
+    "main.js": "/static/js/main.0d052489.js",
     "static/js/27.22257555.chunk.js": "/static/js/27.22257555.chunk.js",
     "static/media/onet.svg": "/static/media/onet.939204028101409068e0d9f94ad911d2.svg",
     "static/media/moonriver.svg": "/static/media/moonriver.0d6c0ca22e4f0531f208781460392c87.svg",
@@ -139,6 +139,7 @@
     "static/media/grade_c_plus.webp": "/static/media/grade_c_plus.d1818b71d50a3dbb68bc.webp",
     "static/media/grade_c.webp": "/static/media/grade_c.ddad16682af2d969d452.webp",
     "static/media/grade_f.webp": "/static/media/grade_f.ab36f8d7fefc860656f2.webp",
+    "static/media/metanode.webp": "/static/media/metanode.7b8e65e745426a196b63.webp",
     "static/media/math.svg": "/static/media/math.19212234cfaec388ea6f339d0cea9df9.svg",
     "static/media/chainx.svg": "/static/media/chainx.1c9f2ab4c7c5039cdab55381d5e2b467.svg",
     "static/media/equilibrium.svg": "/static/media/equilibrium.4b23cdc820fdde4f6eba18b5f4148fe4.svg",
@@ -181,6 +182,7 @@
     "static/media/KUSAMA_6.svg": "/static/media/KUSAMA_6.57b625b8d40168245eb6fd49811e38c4.svg",
     "static/media/oli.svg": "/static/media/oli.8ddc1b4209101d158a7f01a8d14c912a.svg",
     "static/media/assetHubKusama.svg": "/static/media/assetHubKusama.1f348a41f32973b54c3e2589d671b640.svg",
+    "static/media/bulletin.svg": "/static/media/bulletin.47d081bc608e08fed1389880f493b0db.svg",
     "static/media/singlavender.svg": "/static/media/singlavender.dddf03fd5657e9baddafd6d212af736f.svg",
     "static/media/pontem.svg": "/static/media/pontem.54ca4b5c2db835909e41520c8ee38492.svg",
     "static/media/efinity.svg": "/static/media/efinity.8c3196614d0486e3ce8d9d9017e99dc0.svg",
@@ -264,6 +266,6 @@
   },
   "entrypoints": [
     "static/css/main.4ce4222e.css",
-    "static/js/main.9b3b1252.js"
+    "static/js/main.0d052489.js"
   ]
 }
