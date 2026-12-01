@@ -39,9 +39,9 @@ const renderTooltip = (props) => {
         }}
       >
         <Typography component="div" variant="caption" color="inherit">
-          <b>Block {data.block_number.format()}</b>
+          <b>Block #{data.block_number}</b>
         </Typography>
-        <Typography component="div" variant="caption" color="inherit">
+        <Typography component="div" variant="caption" color="inherit" paragraph>
           {data.pt.format()} points in total
         </Typography>
         <Typography component="div" variant="caption" color="inherit">
@@ -55,14 +55,18 @@ const renderTooltip = (props) => {
 
 export default function ValidatorsCumulativePointsChart({ sessionIndex }) {
   const theme = useTheme();
-  useGetBlocksQuery(
+  const { currentData } = useGetBlocksQuery(
     { session: sessionIndex, stats: true },
     { skip: isUndefined(sessionIndex) || isNaN(sessionIndex) },
   );
-  const blocks = useSelector(
+  const firstBlock = currentData?.data?.[0]?.block_number;
+  const sessionBlocks = useSelector(
     (state) => selectBlocksBySession(state, sessionIndex),
     shallowEqual,
   );
+  const blocks = isUndefined(firstBlock)
+    ? []
+    : sessionBlocks.filter((b) => b.block_number >= firstBlock);
 
   const data = blocks
     .filter((b) => !isUndefined(b.stats))
