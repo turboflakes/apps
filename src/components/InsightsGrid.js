@@ -7,6 +7,7 @@ import ChainToggle from "./ChainToggle";
 import Typography from "@mui/material/Typography";
 import ValidatorsInsights from "./ValidatorsInsights";
 import ValidatorsHistoryInsights from "./ValidatorsHistoryInsights";
+import ValidatorsCumulativePointsChart from "./ValidatorsCumulativePointsChart";
 import CommissionBox from "./CommissionBox";
 import OwnStakeBox from "./OwnStakeBox";
 import NodeVersionBox from "./NodeVersionBox";
@@ -51,17 +52,43 @@ export default function InsightsGrid() {
   const isOwnStakeBoxVisible = columnVisibilityModel.own_stake !== false;
   const isCommissionBoxVisible =
     selectedChain !== "polkadot" && columnVisibilityModel.commission !== false;
-  // the grid takes the full width if there is no box to show
-  const hasBoxes =
+  const [chartsHidden, setChartsHidden] = React.useState(false);
+  const hasCharts =
     isGradesBoxVisible ||
     isVersionBoxVisible ||
     isOwnStakeBoxVisible ||
     isCommissionBoxVisible;
+  const showCharts = hasCharts && !chartsHidden;
   const sessionIndex = isLiveMode
     ? currentSession
     : !!historySession
       ? historySession
       : currentSession;
+
+  // the distribution boxes that follow the columns are shown one at a time
+  const [distribution, setDistribution] = React.useState("version");
+  const distributions = [
+    isVersionBoxVisible && "version",
+    isOwnStakeBoxVisible && "own_stake",
+    isCommissionBoxVisible && "commission",
+  ].filter(Boolean);
+  const shownDistribution = distributions.includes(distribution)
+    ? distribution
+    : distributions[0];
+  const distributionProps = {
+    sessionIndex,
+    isHistoryMode,
+    onSwitch:
+      distributions.length > 1
+        ? () =>
+            setDistribution(
+              distributions[
+                (distributions.indexOf(shownDistribution) + 1) %
+                  distributions.length
+              ],
+            )
+        : undefined,
+  };
 
   React.useEffect(() => {
     if (stash && stash !== selectedAddress) {
@@ -97,19 +124,29 @@ export default function InsightsGrid() {
       </Box>
       <Grid container spacing={2}>
         {isLiveMode ? (
-          <Grid item xs={hasBoxes ? 10 : 12}>
+          <Grid item xs={showCharts ? 10 : 12}>
             <ValidatorsInsights
               sessionIndex={sessionIndex}
               skip={isNaN(sessionIndex)}
+              chartsHidden={chartsHidden}
+              onToggleCharts={
+                hasCharts ? () => setChartsHidden(!chartsHidden) : undefined
+              }
             />
           </Grid>
         ) : null}
         {isHistoryMode ? (
-          <Grid item xs={hasBoxes ? 10 : 12}>
-            <ValidatorsHistoryInsights skip={isNaN(sessionIndex)} />
+          <Grid item xs={showCharts ? 10 : 12}>
+            <ValidatorsHistoryInsights
+              skip={isNaN(sessionIndex)}
+              chartsHidden={chartsHidden}
+              onToggleCharts={
+                hasCharts ? () => setChartsHidden(!chartsHidden) : undefined
+              }
+            />
           </Grid>
         ) : null}
-        {hasBoxes ? (
+        {showCharts ? (
           <Grid item xs={2}>
             <Grid container spacing={2}>
               {isGradesBoxVisible ? (
@@ -120,31 +157,23 @@ export default function InsightsGrid() {
                   />
                 </Grid>
               ) : null}
-              {isVersionBoxVisible ? (
+              {/* one distribution box at a time, the button cycles them */}
+              {shownDistribution ? (
                 <Grid item xs={12}>
-                  <NodeVersionBox
-                    sessionIndex={sessionIndex}
-                    isHistoryMode={isHistoryMode}
-                  />
+                  {shownDistribution === "version" ? (
+                    <NodeVersionBox {...distributionProps} />
+                  ) : shownDistribution === "own_stake" ? (
+                    <OwnStakeBox {...distributionProps} />
+                  ) : (
+                    <CommissionBox {...distributionProps} />
+                  )}
                 </Grid>
               ) : null}
-              {isOwnStakeBoxVisible ? (
+              {isLiveMode ? (
                 <Grid item xs={12}>
-                  <OwnStakeBox
-                    sessionIndex={sessionIndex}
-                    isHistoryMode={isHistoryMode}
-                  />
+                  <ValidatorsCumulativePointsChart sessionIndex={sessionIndex} />
                 </Grid>
               ) : null}
-              <Grid item xs={12}>
-                {isCommissionBoxVisible ? (
-                  <CommissionBox
-                    sessionIndex={sessionIndex}
-                    isHistoryMode={isHistoryMode}
-                  />
-                ) : null}
-              </Grid>
-              <Grid item xs={12}></Grid>
             </Grid>
           </Grid>
         ) : null}

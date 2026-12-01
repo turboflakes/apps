@@ -9,8 +9,7 @@ import {
 import { useGetValidatorsQuery } from "../features/api/validatorsSlice";
 import { selectChain } from "../features/chain/chainSlice";
 
-export default function ValidatorsHistoryInsights({ skip }) {
-  // const theme = useTheme();
+export default function ValidatorsHistoryInsights({ skip, chartsHidden, onToggleCharts }) {
   const historySessionIds = useSelector(selectSessionHistoryIds);
   const selectedChain = useSelector(selectChain);
 
@@ -45,7 +44,11 @@ export default function ValidatorsHistoryInsights({ skip }) {
         boxShadow: "rgba(149, 157, 165, 0.2) 0px 8px 24px",
       }}
     >
-      <ValidatorsHistoryDataGrid isFetching={isFetching} />
+      <ValidatorsHistoryDataGrid
+        isFetching={isFetching}
+        chartsHidden={chartsHidden}
+        onToggleCharts={onToggleCharts}
+      />
     </Paper>
   );
 }

@@ -1,0 +1,140 @@
+import * as React from "react";
+import { useSelector, shallowEqual } from "react-redux";
+import { useTheme } from "@mui/material/styles";
+import isUndefined from "lodash/isUndefined";
+import Paper from "@mui/material/Paper";
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
+import {
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+} from "recharts";
+import {
+  useGetBlocksQuery,
+  selectBlocksBySession,
+} from "../features/api/blocksSlice";
+
+// 1200 -> 1.2K
+const compact = new Intl.NumberFormat("en", { notation: "compact" });
+
+const renderTooltip = (props) => {
+  const { active, payload } = props;
+  if (active && payload && payload.length) {
+    const data = payload[0].payload;
+    return (
+      <Box
+        sx={{
+          bgcolor: "#fff",
+          p: 2,
+          m: 0,
+          minWidth: "160px",
+          borderRadius: 1,
+          boxShadow:
+            "rgba(50, 50, 93, 0.25) 0px 2px 5px -1px, rgba(0, 0, 0, 0.3) 0px 1px 3px -1px",
+        }}
+      >
+        <Typography component="div" variant="caption" color="inherit">
+          <b>Block {data.block_number.format()}</b>
+        </Typography>
+        <Typography component="div" variant="caption" color="inherit">
+          {data.pt.format()} points in total
+        </Typography>
+        <Typography component="div" variant="caption" color="inherit">
+          {data.diff.format()} points in the block
+        </Typography>
+      </Box>
+    );
+  }
+  return null;
+};
+
+export default function ValidatorsCumulativePointsChart({ sessionIndex }) {
+  const theme = useTheme();
+  useGetBlocksQuery(
+    { session: sessionIndex, stats: true },
+    { skip: isUndefined(sessionIndex) || isNaN(sessionIndex) },
+  );
+  const blocks = useSelector(
+    (state) => selectBlocksBySession(state, sessionIndex),
+    shallowEqual,
+  );
+
+  const data = blocks
+    .filter((b) => !isUndefined(b.stats))
+    .sort((a, b) => a.block_number - b.block_number)
+    .map((b, i, all) => ({
+      block_number: b.block_number,
+      pt: b.stats.pt,
+      diff: i > 0 ? b.stats.pt - all[i - 1].stats.pt : b.stats.pt,
+    }));
+
+  if (!data.length) {
+    return null;
+  }
+
+  return (
+    <Paper
+      sx={{
+        p: 2,
+        display: "flex",
+        flexDirection: "column",
+        width: "100%",
+        height: 320,
+        borderRadius: 3,
+        boxShadow: "rgba(149, 157, 165, 0.2) 0px 8px 24px",
+      }}
+    >
+      <Box sx={{ px: 1, mb: 1 }}>
+        <Typography variant="h6">Cumulative points</Typography>
+        <Typography variant="subtitle2" sx={{ height: 16 }}>
+          {`${data[data.length - 1].pt.format()} points in total from ${data.length.format()} blocks`}
+        </Typography>
+      </Box>
+      <Box sx={{ flex: 1, minHeight: 0 }}>
+        <ResponsiveContainer width="100%" height="100%">
+          <LineChart
+            data={data}
+            margin={{ top: 8, right: 24, left: 0, bottom: 8 }}
+          >
+            <CartesianGrid
+              strokeDasharray="1 4"
+              vertical={false}
+              horizontal={true}
+            />
+            <XAxis
+              style={{ fontSize: "0.8rem" }}
+              dataKey="block_number"
+              type="number"
+              domain={["dataMin", "dataMax"]}
+              tick={{ fontSize: 10 }}
+              tickFormatter={(v) => Number(v).format()}
+              axisLine={{ stroke: "#C8C9CC", strokeWidth: 1 }}
+            />
+            <YAxis
+              style={{ fontSize: "0.8rem" }}
+              allowDecimals={false}
+              tickLine={false}
+              width={48}
+              tickFormatter={(v) => compact.format(v)}
+              axisLine={{ stroke: "#C8C9CC", strokeWidth: 1 }}
+            />
+            <Tooltip content={renderTooltip} />
+            <Line
+              isAnimationActive={false}
+              type="monotone"
+              dataKey="pt"
+              stroke={theme.palette.text.primary}
+              strokeWidth={2}
+              dot={false}
+            />
+          </LineChart>
+        </ResponsiveContainer>
+      </Box>
+    </Paper>
+  );
+}

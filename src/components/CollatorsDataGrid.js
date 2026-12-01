@@ -7,20 +7,19 @@ import Box from "@mui/material/Box";
 import FormGroup from "@mui/material/FormGroup";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import Switch from "@mui/material/Switch";
+import IconButton from "@mui/material/IconButton";
+import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
+import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import { DataGrid } from "@mui/x-data-grid";
 import Identicon from "@polkadot/react-identicon";
 import GridIdentityLink from "./GridIdentityLink";
+import DetailsIcon from "./DetailsIcon";
 import IdentityFilter from "./IdentityFilter";
-import {
-  selectCollatorsAll,
-  selectCollatorsByChainAndSession,
-  selectCollatorsSummaryLatest,
-} from "../features/api/collatorsSlice";
+import { selectChainCollators } from "../features/api/collatorsSlice";
 import { useGetSlotCurrentQuery, selectSlotCurrentByChain } from "../features/api/slotsSlice";
 import { selectAll as selectValProfilesAll } from "../features/api/valProfilesSlice";
 import {
   selectIdentityFilter,
-  selectCollatorsHistoryRange,
   selectIsHistoryMode,
 } from "../features/layout/layoutSlice";
 import { selectChainInfo, selectChain } from "../features/chain/chainSlice";
@@ -125,70 +124,33 @@ const defineColumns = (theme, chainInfo, selectedChain) => [
           : null
         : params.value.format(),
   })),
+  {
+    field: "options",
+    headerName: "",
+    width: 72,
+    align: "right",
+    sortable: false,
+    disableColumnMenu: true,
+    renderCell: (params) => {
+      // only metanodes are validators, with a validator page to go to
+      // TODO: crate a collators page
+      if (!params.row.address || params.row.kind !== "v") {
+        return null;
+      }
+      return <DetailsIcon address={params.row.address} />;
+    },
+  },
 ];
 
-// Sums the values of the collators of the sessions of a range
-// (`[from, to]`) of the system chain (`chainKey`). The kind is the one of the
-// latest session of the collator.
-const sumCollatorsByRange = (all, chainKey, range) => {
-  if (!range) {
-    return [];
-  }
-  const byAddress = {};
-  all
-    .filter(
-      (c) =>
-        c.chain_key === chainKey &&
-        c.session >= range[0] &&
-        c.session <= range[1],
-    )
-    .sort((a, b) => a.session - b.session)
-    .forEach((c) => {
-      const acc = byAddress[c.address] ?? {
-        chain_key: c.chain_key,
-        address: c.address,
-        os: 0,
-        eb: 0,
-        pb: 0,
-        pt: 0,
-        ms: 0,
-      };
-      byAddress[c.address] = {
-        ...acc,
-        kind: c.kind,
-        os: acc.os + (c.os ?? 0),
-        eb: acc.eb + (c.eb ?? 0),
-        pb: acc.pb + (c.pb ?? 0),
-        pt: acc.pt + (c.pt ?? 0),
-        ms: acc.ms + (c.ms ?? 0),
-      };
-    });
-  return Object.values(byAddress);
-};
-
-// Collators of the system chain (`chainKey`) in its latest session
-export default function CollatorsDataGrid({ chainKey }) {
+// `chartsHidden` and `onToggleCharts` hide or show the distribution charts
+export default function CollatorsDataGrid({ chainKey, chartsHidden, onToggleCharts }) {
   const theme = useTheme();
   const selectedChain = useSelector(selectChain);
   const chainInfo = useSelector(selectChainInfo);
   const isHistoryMode = useSelector(selectIsHistoryMode);
-  const historyRange = useSelector((state) =>
-    selectCollatorsHistoryRange(state, chainKey),
-  );
-  const summary = useSelector((state) =>
-    selectCollatorsSummaryLatest(state, chainKey),
-  );
-  const latestCollators = useSelector((state) =>
-    selectCollatorsByChainAndSession(state, chainKey, summary?.session),
-  );
-  const allCollators = useSelector(selectCollatorsAll);
-  // in history mode the values of the sessions of the range are accumulated
-  const collators = React.useMemo(
-    () =>
-      isHistoryMode
-        ? sumCollatorsByRange(allCollators, chainKey, historyRange)
-        : latestCollators,
-    [isHistoryMode, allCollators, chainKey, historyRange, latestCollators],
+  // latest session or accumulated range of sessions in history mode
+  const collators = useSelector((state) =>
+    selectChainCollators(state, chainKey),
   );
 
   useGetSlotCurrentQuery(
@@ -260,14 +222,14 @@ export default function CollatorsDataGrid({ chainKey }) {
     .filter((c) => !onlyLowGrades || c.grade === "F");
 
   const columns = defineColumns(theme, chainInfo, selectedChain);
-  const pageSize = 17;
+  const pageSize = 16;
 
   return (
     <Box sx={{ display: "flex", flexDirection: "column", width: "100%", height: "100%" }}>
       <Box sx={{ mb: 2, display: "flex", alignItems: "center" }}>
         <IdentityFilter />
         <FormGroup sx={{ ml: 4, display: "flex", flexDirection: "row" }}>
-          <FormControlLabel
+          {/* <FormControlLabel
             control={
               <Switch
                 size="small"
@@ -282,7 +244,7 @@ export default function CollatorsDataGrid({ chainKey }) {
             sx={{
               "& .MuiFormControlLabel-label": { ...theme.typography.caption },
             }}
-          />
+          />*/}
           <FormControlLabel
             control={
               <Switch
@@ -298,6 +260,20 @@ export default function CollatorsDataGrid({ chainKey }) {
             }}
           />
         </FormGroup>
+        {onToggleCharts && (
+          <IconButton
+            sx={{ ml: "auto" }}
+            aria-label={chartsHidden ? "show charts" : "hide charts"}
+            title={chartsHidden ? "Show charts" : "Hide charts"}
+            onClick={onToggleCharts}
+          >
+            {chartsHidden ? (
+              <ChevronLeftIcon fontSize="small" />
+            ) : (
+              <ChevronRightIcon fontSize="small" />
+            )}
+          </IconButton>
+        )}
       </Box>
       <DataGrid
         sx={{

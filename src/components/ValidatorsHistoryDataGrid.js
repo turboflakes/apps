@@ -13,6 +13,8 @@ import Checkbox from "@mui/material/Checkbox";
 import IconButton from "@mui/material/IconButton";
 import Typography from "@mui/material/Typography";
 import ViewColumnIcon from "@mui/icons-material/ViewColumn";
+import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
+import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import { DataGrid } from "@mui/x-data-grid";
 import Skeleton from "@mui/material/Skeleton";
 import Identicon from "@polkadot/react-identicon";
@@ -420,7 +422,11 @@ const defineColumns = (theme, chainInfo, chain) => {
   ];
 };
 
-export default function ValidatorsHistoryDataGrid({ isFetching }) {
+export default function ValidatorsHistoryDataGrid({
+  isFetching,
+  chartsHidden,
+  onToggleCharts,
+}) {
   const theme = useTheme();
   const selectedChain = useSelector(selectChain);
   const identityFilter = useSelector(selectIdentityFilter);
@@ -608,6 +614,19 @@ export default function ValidatorsHistoryDataGrid({ isFetching }) {
           >
             <ViewColumnIcon fontSize="small" />
           </IconButton>
+          {onToggleCharts && (
+            <IconButton
+              aria-label={chartsHidden ? "show charts" : "hide charts"}
+              title={chartsHidden ? "Show charts" : "Hide charts"}
+              onClick={onToggleCharts}
+            >
+              {chartsHidden ? (
+                <ChevronLeftIcon fontSize="small" />
+              ) : (
+                <ChevronRightIcon fontSize="small" />
+              )}
+            </IconButton>
+          )}
         </Box>
         <Menu
           anchorEl={columnsAnchor}

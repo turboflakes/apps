@@ -1,9 +1,14 @@
 import * as React from "react";
 import { useSelector } from "react-redux";
 import Box from "@mui/material/Box";
+import Grid from "@mui/material/Grid";
 import Paper from "@mui/material/Paper";
 import Typography from "@mui/material/Typography";
 import CollatorsDataGrid from "./CollatorsDataGrid";
+import CollatorsGradesBox from "./CollatorsGradesBox";
+import CollatorsKindBox from "./CollatorsKindBox";
+import CollatorsPointsBox from "./CollatorsPointsBox";
+import CollatorsCumulativePointsChart from "./CollatorsCumulativePointsChart";
 import ChainToggle from "./ChainToggle";
 import {
   useGetCollatorsQuery,
@@ -21,6 +26,8 @@ export default function CollatorsSection() {
   const selectedChain = useSelector(selectChain);
   const skip = !isCollationAvailable(selectedChain);
   const chainKey = useSelector(selectChainKey);
+  const [chartsHidden, setChartsHidden] = React.useState(false);
+  const [distribution, setDistribution] = React.useState("points");
 
   // range of sessions selected in history mode
   const isHistoryMode = useSelector(selectIsHistoryMode);
@@ -58,19 +65,55 @@ export default function CollatorsSection() {
         </Box>
         <ChainToggle />
       </Box>
-      <Paper
-        sx={{
-          p: 2,
-          display: "flex",
-          flexDirection: "column",
-          width: "100%",
-          height: "1104px",
-          borderRadius: 3,
-          boxShadow: "rgba(149, 157, 165, 0.2) 0px 8px 24px",
-        }}
-      >
-        <CollatorsDataGrid chainKey={chainKey} />
-      </Paper>
+      <Grid container spacing={2}>
+        <Grid item xs={chartsHidden ? 12 : 10}>
+          <Paper
+            sx={{
+              p: 2,
+              display: "flex",
+              flexDirection: "column",
+              width: "100%",
+              height: "1040px",
+              borderRadius: 3,
+              boxShadow: "rgba(149, 157, 165, 0.2) 0px 8px 24px",
+            }}
+          >
+            <CollatorsDataGrid
+              chainKey={chainKey}
+              chartsHidden={chartsHidden}
+              onToggleCharts={() => setChartsHidden(!chartsHidden)}
+            />
+          </Paper>
+        </Grid>
+        {!chartsHidden && (
+        <Grid item xs={2}>
+          <Grid container spacing={2}>
+            <Grid item xs={12}>
+              <CollatorsGradesBox chainKey={chainKey} />
+            </Grid>
+            <Grid item xs={12}>
+              {distribution === "points" ? (
+                <CollatorsPointsBox
+                  chainKey={chainKey}
+                  onSwitch={() => setDistribution("kind")}
+                />
+              ) : (
+                <CollatorsKindBox
+                  chainKey={chainKey}
+                  onSwitch={() => setDistribution("points")}
+                />
+              )}
+            </Grid>
+            {!isHistoryMode && (
+              <Grid item xs={12}>
+                <CollatorsCumulativePointsChart chainKey={chainKey} />
+              </Grid>
+            )}
+          </Grid>
+        </Grid>
+        )}
+
+      </Grid>
     </Box>
   );
 }
