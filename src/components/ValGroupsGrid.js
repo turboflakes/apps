@@ -25,7 +25,7 @@ import {
 const PAGE_SIZE = 16;
 
 export default function ValGroupsGrid({sessionIndex: requestedSession}) {
-  const {isSuccess, isFetching} = useGetValidatorsQuery({session: requestedSession, role: 'para_authority', summary: true, profile: true, discovery: true});
+  const {isSuccess, isFetching} = useGetValidatorsQuery({session: requestedSession, role: 'authority', summary: true, profile: true, discovery: true});
   // the groups of the previous session are shown while the new session is loading
   const shownSession = React.useRef(requestedSession);
   if (isSuccess && !isFetching) {

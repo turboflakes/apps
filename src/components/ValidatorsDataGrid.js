@@ -483,7 +483,7 @@ export default function ValidatorsDataGrid({
       profile: true,
       discovery: true,
     },
-    { refetchOnMountOrArgChange: true, skip },
+    { skip },
   );
   const rows = useSelector((state) =>
     selectValidatorsInsightsBySessions(

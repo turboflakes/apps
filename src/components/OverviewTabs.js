@@ -58,12 +58,13 @@ export default function OverviewTabs({ sessionIndex, tab }) {
   const { isSuccess, isFetching } = useGetValidatorsQuery(
     {
       session: sessionIndex,
-      role: "para_authority",
+      role: "authority",
       summary: true,
       profile: true,
       discovery: true,
     },
-    { refetchOnMountOrArgChange: true },
+    // the session is not a number until the current session is loaded
+    { refetchOnMountOrArgChange: true, skip: isNaN(sessionIndex) },
   );
 
   const handleChange = (event, newValue) => {
