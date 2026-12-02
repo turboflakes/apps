@@ -15,7 +15,7 @@ export default function EraBoxHeader({ dark }) {
   const theme = useTheme();
   const currentSession = useSelector(selectSessionCurrent);
 
-  const { isSuccess, isFetching } = useGetSessionByIndexQuery({
+  const { isFetching } =useGetSessionByIndexQuery({
     index: currentSession,
     stats: true,
   });
@@ -23,23 +23,7 @@ export default function EraBoxHeader({ dark }) {
     selectSessionByIndex(state, currentSession),
   );
 
-  if (isFetching || isUndefined(session)) {
-    return (
-      <Skeleton
-        variant="rounded"
-        sx={{
-          minWidth: 64,
-          height: 8,
-          bgcolor: theme.palette.grey[100],
-          borderRadius: 3,
-        }}
-      />
-    );
-  }
-
-  if (!isSuccess) {
-    return null;
-  }
+  const isLoading = isFetching || isUndefined(session);
 
   return (
     <Box
@@ -70,7 +54,20 @@ export default function EraBoxHeader({ dark }) {
             dark ? theme.palette.text.secondary : theme.palette.text.primary
           }
         >
-          {isSuccess ? `${session.eix.format()}` : "-"}
+          {isLoading ? (
+            <Skeleton
+              variant="rounded"
+              sx={{
+                display: "inline-block",
+                width: 64,
+                height: 8,
+                bgcolor: theme.palette.grey[100],
+                borderRadius: 3,
+              }}
+            />
+          ) : (
+            session.eix.format()
+          )}
         </Typography>
       </Box>
     </Box>
