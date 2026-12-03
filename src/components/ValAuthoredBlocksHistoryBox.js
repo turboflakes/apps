@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { useSelector } from 'react-redux';
+import { useSelector, shallowEqual } from 'react-redux';
 import { useTheme } from '@mui/material/styles';
 import isUndefined from 'lodash/isUndefined'
 import Paper from '@mui/material/Paper';
@@ -13,7 +13,7 @@ import {
 } from '../features/api/validatorsSlice';
 import {
   useGetSessionsQuery,
-  selectAuthoredBlocksBySessions,
+  selectAuthoredBlocksPerAuthorityBySessions,
   selectSessionCurrent,
   buildSessionIdsArrayHelper
 } from '../features/api/sessionsSlice';
@@ -63,7 +63,7 @@ export default function ValAuthoredBlocksHistoryBox({address, maxSessions, showD
   const {isSuccess} = useGetValidatorsQuery({address: address, number_last_sessions: maxSessions, summary: true, stats: false, fetch_peers: true });
   const historySessionIds = buildSessionIdsArrayHelper(currentSession - 1, maxSessions);
   const validators = useSelector(state => selectValidatorsByAddressAndSessions(state, address, historySessionIds, true));
-  const allAuthoredBlocks = useSelector(state => selectAuthoredBlocksBySessions(state, historySessionIds));
+  const allAuthoredBlocks = useSelector(state => selectAuthoredBlocksPerAuthorityBySessions(state, historySessionIds), shallowEqual).filter(v => !isUndefined(v));
   const valProfile = useSelector(state => selectValProfileByAddress(state, address));
 
   if (!isSuccess || !isSessionSuccess || isUndefined(valProfile)) {
@@ -79,8 +79,7 @@ export default function ValAuthoredBlocksHistoryBox({address, maxSessions, showD
 
   const authoredBlocksTotal = filtered.map(v => v.auth.ab.length).reduce((a, b) => a + b, 0);
   const authoredBlocks = Math.round((authoredBlocksTotal / filtered.length) * 100) / 100;
-
-  const avg = !!allAuthoredBlocks.length ? Math.round((allAuthoredBlocks.reduce((a, b) => a + b, 0) / (allAuthoredBlocks.length * 1000)) * 100) / 100 : 0;
+  const avg = !!allAuthoredBlocks.length ? Math.round((allAuthoredBlocks.reduce((a, b) => a + b, 0) / allAuthoredBlocks.length) * 100) / 100 : 0;
   const diff = !!avg ? Math.round(((authoredBlocks * 100 / avg) - 100) * 10) / 10 : 0;
 
   const data = [

@@ -40,7 +40,7 @@ export default function ValCollationMetricBox({
         {children ?? (
           <Typography
             variant="subtitle2"
-            sx={{ whiteSpace: "nowrap", lineHeight: 0.875 }}
+            sx={{ whiteSpace: "nowrap", lineHeight: 0.875, minHeight: "0.875em" }}
           >
             {subtitle}
           </Typography>

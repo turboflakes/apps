@@ -78,7 +78,7 @@ export default function AuthoritiesBox({sessionIndex, dark}) {
   const handleOnClick = () => {
     dispatch(pageChanged(`insights`));
     navigate(`/insights`, {state: {
-      showAllGrades: fGradeStashes.length > 0,
+      onlyLowGrades: fGradeStashes.length > 0,
       showDisputes: disputeStashes.length > 0
     }})
   };

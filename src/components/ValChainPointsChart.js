@@ -30,6 +30,8 @@ import {
 import { selectChain } from "../features/chain/chainSlice";
 import { isCollationAvailable } from "../constants";
 import { elapsedDisplay } from "../util/display";
+import { gradeByRatios } from "../util/grade";
+import { calculateMVR, calculateBUR, calculateMCR } from "../util/math";
 import { useSessionElapsed } from "./SessionElapsed";
 
 const CHAINS = [
@@ -103,19 +105,21 @@ export function useChainOpenSlot(address, chainKey, skip) {
   };
 }
 
-export default function ValChainPointsChart({ address }) {
+export default function ValChainPointsChart({ address, sessionIndex }) {
   const theme = useTheme();
   const selectedChain = useSelector(selectChain);
   const currentSession = useSelector(selectSessionCurrent);
+  const isHistory = !isUndefined(sessionIndex);
+  const session = isHistory ? sessionIndex : currentSession;
   const skip = !isCollationAvailable(selectedChain);
   const validator = useSelector((state) =>
-    selectValidatorBySessionAndAddress(state, currentSession, address),
+    selectValidatorBySessionAndAddress(state, session, address),
   );
-  const elapsed = useSessionElapsed("rc", currentSession);
+  const elapsed = useSessionElapsed("rc", isHistory ? undefined : session);
   const open = {
-    ah: useChainOpenSlot(address, "ah", skip),
-    pp: useChainOpenSlot(address, "pp", skip),
-    bu: useChainOpenSlot(address, "bu", skip),
+    ah: useChainOpenSlot(address, "ah", skip || isHistory),
+    pp: useChainOpenSlot(address, "pp", skip || isHistory),
+    bu: useChainOpenSlot(address, "bu", skip || isHistory),
   };
 
   if (isUndefined(validator)) {
@@ -131,7 +135,22 @@ export default function ValChainPointsChart({ address }) {
           ? Math.max(validator.auth.ep - validator.auth.sp, 0)
           : 0,
       detail: "Backing and authored block points",
-      fill: theme.palette.neutrals[200],
+      fill:
+        validator.is_para && !isUndefined(validator.para_summary)
+          ? (theme.palette.grade[
+              gradeByRatios(
+                calculateMVR(
+                  validator.para_summary.ev,
+                  validator.para_summary.iv,
+                  validator.para_summary.mv,
+                ),
+                calculateBUR(
+                  validator.para?.bitfields?.ba,
+                  validator.para?.bitfields?.bu,
+                ),
+              )
+            ] ?? theme.palette.neutrals[200])
+          : theme.palette.neutrals[200],
     },
     ...CHAINS.map(([chainKey, name]) => {
       const { paraId, pt, pointsPerBlock } = open[chainKey];
@@ -154,7 +173,11 @@ export default function ValChainPointsChart({ address }) {
             ? `${stats.pb.format()} blocks authored (${Math.round((stats.pb * 10000) / stats.eb) / 100}%)`
             : `${stats.pb.format()} blocks authored`
           : "No collation in this session",
-        fill: theme.palette.neutrals[200],
+        fill: !isUndefined(stats)
+          ? (theme.palette.grade[
+              gradeByRatios(undefined, undefined, calculateMCR(stats.eb, stats.pb))
+            ] ?? theme.palette.neutrals[200])
+          : theme.palette.neutrals[200],
       };
     }),
   ];
@@ -174,9 +197,11 @@ export default function ValChainPointsChart({ address }) {
       <Box sx={{ px: 1 }}>
         <Typography variant="h6">Points per service</Typography>
         <Typography variant="subtitle2">
-          {`Since the Relay session ${currentSession.format()}${
-            !isUndefined(elapsed) ? ` started (~${elapsedDisplay(elapsed)} ago)` : ""
-          }`}
+          {isHistory
+            ? `During the Relay session ${session.format()}`
+            : `Since the Relay session ${session.format()}${
+                !isUndefined(elapsed) ? ` started (~${elapsedDisplay(elapsed)} ago)` : ""
+              }`}
         </Typography>
       </Box>
       <ResponsiveContainer width="100%">
@@ -204,28 +229,28 @@ export default function ValChainPointsChart({ address }) {
             axisLine={{ stroke: "#C8C9CC", strokeWidth: 1 }}
           />
           <Bar
-            dataKey="points"
+            dataKey="missed"
             stackId="points"
             barSize={12}
             shape={(props) => (
               <Rectangle
                 {...props}
-                radius={props.payload.missed > 0 ? 0 : [0, 8, 8, 0]}
+                radius={props.payload.points > 0 ? 0 : [0, 8, 8, 0]}
               />
             )}
           >
             {data.map((entry) => (
-              <Cell key={entry.name} fill={entry.fill} />
+              <Cell key={entry.name} fill={theme.palette.semantics.red} />
             ))}
           </Bar>
           <Bar
-            dataKey="missed"
+            dataKey="points"
             stackId="points"
             barSize={12}
             shape={<Rectangle radius={[0, 8, 8, 0]} />}
           >
             {data.map((entry) => (
-              <Cell key={entry.name} fill={theme.palette.semantics.red} />
+              <Cell key={entry.name} fill={entry.fill} />
             ))}
           </Bar>
           <Tooltip

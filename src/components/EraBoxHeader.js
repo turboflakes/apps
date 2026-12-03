@@ -15,15 +15,14 @@ export default function EraBoxHeader({ dark }) {
   const theme = useTheme();
   const currentSession = useSelector(selectSessionCurrent);
 
-  const { isFetching } =useGetSessionByIndexQuery({
+  useGetSessionByIndexQuery({
     index: currentSession,
     stats: true,
   });
   const session = useSelector((state) =>
     selectSessionByIndex(state, currentSession),
   );
-
-  const isLoading = isFetching || isUndefined(session);
+  const eix = session?.eix;
 
   return (
     <Box
@@ -54,7 +53,7 @@ export default function EraBoxHeader({ dark }) {
             dark ? theme.palette.text.secondary : theme.palette.text.primary
           }
         >
-          {isLoading ? (
+          {isUndefined(eix) ? (
             <Skeleton
               variant="rounded"
               sx={{
@@ -66,7 +65,7 @@ export default function EraBoxHeader({ dark }) {
               }}
             />
           ) : (
-            session.eix.format()
+            eix.format()
           )}
         </Typography>
       </Box>

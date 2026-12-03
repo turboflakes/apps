@@ -28,32 +28,15 @@ export default function HistoryErasToggle() {
         exclusive
         onChange={handleChange}
         aria-label="history eras"
-        sx={{ display: "flex", alignItems: "center" }}
+        sx={{ display: "flex", alignItems: "center", gap: 0.5 }}
       >
-        {OPTIONS.map((o, i) => (
+        {OPTIONS.map((o) => (
           <ToggleButton
             key={o}
             value={o}
             aria-label={`${o} eras`}
             disableRipple
             disableFocusRipple
-            sx={{
-              minWidth: 40,
-              px: 2,
-              // mr: 1,
-              mr: i < OPTIONS.length - 1 ? 0.5 : 0,
-              border: 0,
-              fontSize: "0.75rem",
-              fontWeight: 600,
-              borderRadius: 16,
-              "&.Mui-selected": { borderRadius: 16 },
-              "&.MuiToggleButtonGroup-grouped:not(:first-of-type)": {
-                borderRadius: 16,
-              },
-              "&.MuiToggleButtonGroup-grouped:not(:last-of-type)": {
-                borderRadius: 16,
-              },
-            }}
           >
             {`${o} eras`}
           </ToggleButton>

@@ -74,17 +74,11 @@ export default function ValGroupBoxHistoryTabs({address, maxSessions}) {
           <Typography variant="caption" sx={{ maxWidth: '96px' }} align="center">
             <b>{`${sessions.length} p/a sessions`}</b>
           </Typography>
-          <Tabs textColor="inherit" sx={{
-            '.MuiTabs-indicator': { display: 'none' },
-            '& .Mui-selected': {
-              bgcolor: 'rgba(11, 19, 23, 0.08)',
-              color: '#0B1317'
-            }}}
+          <Tabs textColor="inherit"
             value={sessionIndex} onChange={handleChange} aria-label="Parachains"
             variant="scrollable" scrollButtons={false} allowScrollButtonsMobile>
               {sessions.map(session =>
                 (<Tab key={session}
-                  sx={{ '.MuiButtonBase-root&.MuiTab-root': { minWidth: 0}, my:1, mr: 1/2, borderRadius: 3 }}
                   value={session} label={session.format()} {...a11yProps(session)} disableRipple disableFocusRipple />)
               )}
           </Tabs>

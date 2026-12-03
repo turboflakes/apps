@@ -3,7 +3,7 @@ import { useSelector } from 'react-redux';
 import isUndefined from 'lodash/isUndefined'
 import Grid from '@mui/material/Grid';
 import Box from '@mui/material/Box';
-import { Typography } from '@mui/material';
+import Skeleton from '@mui/material/Skeleton';
 import SectionDivider from './SectionDivider';
 import ValAddressProfile from './ValAddressProfile';
 import ValMvrBox from './ValMvrBox';
@@ -21,16 +21,14 @@ import ValInclusionBox from './ValInclusionBox';
 import ValDisputesBox from './ValDisputesBox';
 import ValDisputesHistoryBox from './ValDisputesHistoryBox';
 import ValStateBox from './ValStateBox';
+import ValStatsHistoryBox from './ValStatsHistoryBox';
 import ValParaInclusionBox from './ValParaInclusionBox';
-import ModeSwitch from './ModeSwitch';
 import ValCollationHeader from './ValCollationHeader';
-import Spinner from './Spinner';
 import {
   selectSessionByIndex,
   selectSessionCurrent,
 } from '../features/api/sessionsSlice';
 import {
-  selectMode,
   selectIsLiveMode,
   selectMaxHistorySessions,
   selectMaxHistoryEras
@@ -39,28 +37,26 @@ import {
   selectValidatorBySessionAndAddress,
 } from '../features/api/validatorsSlice';
 
-export default function ValHeaderBox({address, sessionIndex}) {
-	// const theme = useTheme();
+export default function ValHeaderBox({address, sessionIndex, isLoading}) {
   const maxHistorySessions = useSelector(selectMaxHistorySessions);
   const maxHistoryEras = useSelector(selectMaxHistoryEras);
   const currentSession = useSelector(selectSessionCurrent);
   const isLiveMode = useSelector(selectIsLiveMode);
-  const selectedMode = useSelector(selectMode);
   const session = useSelector(state => selectSessionByIndex(state, currentSession))
   const validator = useSelector(state => selectValidatorBySessionAndAddress(state, sessionIndex, address));
-  const disputesTotal = validator.para?.disputes?.length;
+  const disputesTotal = validator?.para?.disputes?.length;
 
-  if (isNaN(sessionIndex) || isUndefined(session) || isUndefined(validator)) {
-    return (<Box sx={{
-        width: "100%",
-        height: 232,
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'center',
-        alignItems: 'center'
-      }}>
-        <Spinner size={32}/>
-      </Box>
+  if (isLoading || isNaN(sessionIndex) || isUndefined(session) || isUndefined(validator)) {
+    return (
+      <Skeleton
+        variant="rounded"
+        sx={{
+          width: "100%",
+          height: 237,
+          borderRadius: 3,
+          bgcolor: "grey.100",
+        }}
+      />
     )
   }
 
@@ -77,7 +73,6 @@ export default function ValHeaderBox({address, sessionIndex}) {
         </Grid>
         <Grid item xs={12} md={7}>
           <Box sx={{
-            // pl: 2,
             display: 'flex',
             flexDirection: 'column',
             width: '100%',
@@ -89,34 +84,36 @@ export default function ValHeaderBox({address, sessionIndex}) {
           }}>
             <Grid container spacing={2}>
               {/* first row */}
+              {isLiveMode && !(disputesTotal > 0) ? (
+                <Grid item xs={12} md={3} sx={{ display: { xs: 'none', md: 'block' } }} />
+              ) : null}
               <Grid item xs={12} md={3}>
                 {isLiveMode ?
                   <ValStateBox address={address} sessionIndex={sessionIndex} /> :
-                  <Box sx={{
-                      p: 2,
-                      display: 'flex',
-                      flexDirection: 'column',
-                      width: '100%',
-                      height: 96,
-                    }}>
-                    <Typography variant="h6">History Stats</Typography>
-                    <Typography variant="subtitle2">{`From last ${maxHistorySessions} sessions (${maxHistoryEras} eras)`}</Typography>
-                  </Box> }
+                  <ValStatsHistoryBox maxSessions={maxHistorySessions} maxEras={maxHistoryEras} /> }
               </Grid>
               <Grid item xs={12} md={isLiveMode ? 3 : 3}>
                   {isLiveMode ?
                     <ValAuthoredBlocksBox address={address} /> :
                     <ValAuthoredBlocksHistoryBox address={address} maxSessions={maxHistorySessions} /> }
               </Grid>
-              <Grid item xs={12} md={isLiveMode ? 3 : 3}>
+              {disputesTotal > 0 ? (
+                <Grid item xs={12} md={3}>
                   {isLiveMode ?
-                    <ValSessionPointsBox address={address} /> :
-                    <ValEraPointsHistoryBox address={address} maxSessions={maxHistorySessions} /> }
-              </Grid>
+                    <ValDisputesBox address={address} /> :
+                    <ValDisputesHistoryBox address={address} maxSessions={maxHistorySessions} />}
+                </Grid>
+              ) : (
+                !isLiveMode ? (
+                  <Grid item xs={12} md={3}>
+                    <ValInclusionBox address={address} maxSessions={maxHistorySessions} />
+                  </Grid>
+                ) : null
+              )}
               <Grid item xs={12} md={3}>
                   {isLiveMode ?
-                    <ValEraPointsBox address={address} /> :
-                    <ValInclusionBox address={address} maxSessions={maxHistorySessions} /> }
+                  <ValEraPointsBox address={address} /> :
+                  <ValParaInclusionBox address={address} maxSessions={maxHistorySessions} /> }
               </Grid>
               {/* second row */}
               <Grid item xs={12} md={3}>
@@ -136,35 +133,20 @@ export default function ValHeaderBox({address, sessionIndex}) {
                     <ValBackingPointsHistoryBox address={address} maxSessions={maxHistorySessions} /> }
               </Grid>
               <Grid item xs={12} md={3}>
-                { disputesTotal > 0 ? (
-                    isLiveMode ?
-                      <ValDisputesBox address={address} />  :
-                      <ValDisputesHistoryBox address={address} maxSessions={maxHistorySessions}/>
-                  ) : (
-                    !isLiveMode ?
-                      <ValParaInclusionBox address={address} maxSessions={maxHistorySessions} /> :
-                      null
-                  ) }
+                {isLiveMode ?
+                    <ValSessionPointsBox address={address} /> :
+                    <ValEraPointsHistoryBox address={address} maxSessions={maxHistorySessions} /> }
               </Grid>
             </Grid>
           </Box>
-        </Grid>
-        <Grid item xs={12}>
-          <SectionDivider sx={{ mt: 1 }} />
         </Grid>
         {validator.is_collator ? (<ValCollationHeader
             address={address}
             isLiveMode={isLiveMode}
             maxSessions={maxHistorySessions}
         />) : null}
-        {validator.is_collator ? (<Grid item xs={12}>
-            <SectionDivider sx={{ mt: 1 }} />
-          </Grid>
-        ) : null}
         <Grid item xs={12}>
-          <Box sx={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
-            <ModeSwitch mode={selectedMode} />
-          </Box>
+          <SectionDivider sx={{ my: 0 }} />
         </Grid>
       </Grid>
 		</Box>

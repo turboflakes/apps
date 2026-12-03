@@ -1,7 +1,8 @@
 import * as React from "react";
-import { useSelector, shallowEqual } from "react-redux";
+import { useSelector, useDispatch, shallowEqual } from "react-redux";
 import { useTheme } from "@mui/material/styles";
 import isUndefined from "lodash/isUndefined";
+import isEqual from "lodash/isEqual";
 import Paper from "@mui/material/Paper";
 import Box from "@mui/material/Box";
 import Divider from '@mui/material/Divider';
@@ -26,7 +27,13 @@ import { selectValProfileByAddress } from "../features/api/valProfilesSlice";
 import {
   selectCollatorByChainSessionAndAddress,
   selectCollatorsSummaryLatest,
+  selectEraChainSessionIds,
+  loadChainSessions,
+  loadEraChainSessions,
+  selectEraCollatorsPoints,
 } from "../features/api/collatorsSlice";
+import { selectEraRelayIds } from "../features/api/validatorsSlice";
+import { useGetSessionByIndexQuery } from "../features/api/sessionsSlice";
 import { useChainOpenSlot } from "./ValChainPointsChart";
 import { useSessionElapsed } from "./SessionElapsed";
 
@@ -109,12 +116,54 @@ const renderTooltip = (props, name) => {
   return null;
 };
 
-// Distribution of the points of the collators in the current session
-export default function ValChainPointsHistogramChart({ address, chainKey }) {
+export default function ValChainPointsHistogramChart({
+  address,
+  chainKey,
+  sessionIndex,
+}) {
   const theme = useTheme();
+  const dispatch = useDispatch();
   const selectedChain = useSelector(selectChain);
-  const { chainSession, points } = useChainSessionPoints(address, chainKey);
-  const elapsed = useSessionElapsed(chainKey, chainSession);
+  const skip = !isCollationAvailable(selectedChain);
+  const isHistory = !isUndefined(sessionIndex);
+  const { chainSession, points: livePoints } = useChainSessionPoints(
+    address,
+    chainKey,
+  );
+  const elapsed = useSessionElapsed(
+    chainKey,
+    isHistory ? undefined : chainSession,
+  );
+
+  const era = useSelector(
+    (state) => selectEraRelayIds(state, sessionIndex).session?.eix,
+  );
+  useGetSessionByIndexQuery({ index: sessionIndex }, { skip: !isHistory });
+  React.useEffect(() => {
+    if (!skip && isHistory && !isUndefined(era)) {
+      dispatch(loadEraChainSessions(chainKey, era));
+    }
+  }, [skip, isHistory, chainKey, era, dispatch]);
+  const eraChainIds = useSelector(
+    (state) => selectEraChainSessionIds(state, chainKey, era, false),
+    shallowEqual,
+  );
+  // loads the sessions of the chain that are not loaded yet
+  const eraChainIdsKey = isHistory ? eraChainIds.join() : "";
+  React.useEffect(() => {
+    if (!skip && eraChainIdsKey) {
+      dispatch(
+        loadChainSessions(chainKey, eraChainIdsKey.split(",").map(Number)),
+      );
+    }
+  }, [skip, chainKey, eraChainIdsKey, dispatch]);
+  const eraPoints = useSelector(
+    (state) => selectEraCollatorsPoints(state, chainKey, era),
+    isEqual,
+  );
+  const points = isHistory
+    ? (eraPoints.find((c) => c.address === address)?.pt ?? 0)
+    : livePoints;
   const chainInfo = useSelector(selectChainInfo);
   const valProfile = useSelector((state) =>
     selectValProfileByAddress(state, address),
@@ -127,7 +176,9 @@ export default function ValChainPointsHistogramChart({ address, chainKey }) {
     shallowEqual,
   );
 
-  const values = collators.map((c) => c.pt ?? 0);
+  const values = isHistory
+    ? eraPoints.map((c) => c.pt)
+    : collators.map((c) => c.pt ?? 0);
   const data = toBuckets(values).map((b) => ({
     ...b,
     isStash: points >= b.from && points <= b.to,
@@ -155,9 +206,13 @@ export default function ValChainPointsHistogramChart({ address, chainKey }) {
         <Box>
           <Typography variant="h6">Points distribution</Typography>
           <Typography variant="subtitle2">
-            {isUndefined(chainSession) || isUndefined(percentile)
-              ? " "
-              : `Since the ${getCollationChainName(selectedChain, chainKey)} session ${chainSession.format()} started${!isUndefined(elapsed) ? ` (~${elapsedDisplay(elapsed)} ago)` : ""}`}
+            {isHistory
+              ? isUndefined(era) || isUndefined(percentile)
+                ? " "
+                : `At ${getCollationChainName(selectedChain, chainKey)} during era ${era.format()}`
+              : isUndefined(chainSession) || isUndefined(percentile)
+                ? " "
+                : `Since the ${getCollationChainName(selectedChain, chainKey)} session ${chainSession.format()} started${!isUndefined(elapsed) ? ` (~${elapsedDisplay(elapsed)} ago)` : ""}`}
           </Typography>
         </Box>
       </Box>

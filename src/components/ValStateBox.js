@@ -9,23 +9,31 @@ import {
   selectSessionByIndex,
   // selectSessionCurrent,
 } from '../features/api/sessionsSlice';
-import { 
+import {
   selectValidatorBySessionAndAddress,
  } from '../features/api/validatorsSlice'
+import { selectChain } from '../features/chain/chainSlice';
+import { isCollationAvailable } from '../constants';
 
 const ORDER = ['1st', '2nd', '3rd', '4th', '5th', '6th'];
 
 export default function ValStateBox({address, sessionIndex, dark}) {
   const theme = useTheme();
   const validator = useSelector(state => selectValidatorBySessionAndAddress(state, sessionIndex, address))
-  // const currentSession = useSelector(selectSessionCurrent);
   const session = useSelector(state => selectSessionByIndex(state, sessionIndex))
-  
-  if (isUndefined(validator) || isUndefined(session) || !validator.is_auth) {
+  const selectedChain = useSelector(selectChain);
+
+  if (isUndefined(validator) || isUndefined(session)) {
     return null
   }
 
-  const status = validator.is_auth && validator.is_para ? 'Para-Authority' : (validator.is_auth ? 'Authority' : 'Not Authority');
+  const isMetanode = isCollationAvailable(selectedChain) && !!validator.is_collator;
+
+  if (!validator.is_auth && !isMetanode) {
+    return null
+  }
+
+  const status = isMetanode ? 'Metanode' : (validator.is_auth && validator.is_para ? 'Para-Authority' : (validator.is_auth ? 'Authority' : 'Not Authority'));
   return (
     <Paper
       sx={{
@@ -42,7 +50,7 @@ export default function ValStateBox({address, sessionIndex, dark}) {
       >
       <Box sx={{ pl: 1, pr: 1, display: 'flex', flexDirection: 'column'}}>
         <Typography variant="caption" color={dark ? theme.palette.text.secondary : theme.palette.text.primary}>validator status</Typography>
-        <Typography variant="h5" sx={{ whiteSpace: 'nowrap' }} 
+        <Typography variant="h5" sx={{ whiteSpace: 'nowrap' }}
           color={dark ? theme.palette.text.secondary : theme.palette.text.primary}>{status}</Typography>
         <Typography variant="subtitle2"
           color={dark ? theme.palette.text.secondary : theme.palette.text.primary}>{`At ${ORDER[session.esix-1]} session of era ${session.eix.format()}`}</Typography>

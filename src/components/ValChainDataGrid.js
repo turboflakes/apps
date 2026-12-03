@@ -1,5 +1,5 @@
 import * as React from "react";
-import { useSelector, useDispatch, useStore, shallowEqual } from "react-redux";
+import { useSelector, useDispatch, shallowEqual } from "react-redux";
 import { useTheme } from "@mui/material/styles";
 import isUndefined from "lodash/isUndefined";
 import Paper from "@mui/material/Paper";
@@ -9,29 +9,31 @@ import Select from "@mui/material/Select";
 import MenuItem from "@mui/material/MenuItem";
 import { DataGrid } from "@mui/x-data-grid";
 import {
-  useGetValidatorsQuery,
-  selectValidatorBySessionAndAddress,
-} from "../features/api/validatorsSlice";
-import {
   useGetSessionsQuery,
+  useGetSessionByIndexQuery,
   selectSessionByIndex,
   selectSessionCurrent,
-  buildSessionIdsArrayHelper,
 } from "../features/api/sessionsSlice";
 import { selectAllSessionsAH } from "../features/api/sessionsAHSlice";
 import { selectAllSessionsPP } from "../features/api/sessionsPPSlice";
 import { selectAllSessionsBU } from "../features/api/sessionsBUSlice";
 import {
-  extendedApi,
   selectCollatorByChainSessionAndAddress,
-  selectCollatorsSummaryByChainAndSession,
   selectCollatorsSummaryLatest,
+  selectEraChainSessionIds,
+  loadChainSessions,
+  loadEraChainSessions,
 } from "../features/api/collatorsSlice";
 import { selectChain } from "../features/chain/chainSlice";
 import { isCollationAvailable, getCollationChainName } from "../constants";
 import { gradeByRatios } from "../util/grade";
 import { calculateMCR } from "../util/math";
 import { useChainOpenSlot } from "./ValChainPointsChart";
+import {
+  useGetValidatorsQuery,
+  selectEraRelayIds,
+  selectEraRelayValidators,
+} from "../features/api/validatorsSlice";
 
 const SELECT_ALL = {
   ah: selectAllSessionsAH,
@@ -157,24 +159,20 @@ const buildRow = (id, session, kind, sbix, stats, open, isOpen) =>
         pt: stats.pt + open.pt,
       };
 
-export default function ValChainDataGrid({ address, chainKey }) {
+export default function ValChainDataGrid({ address, chainKey, sessionIndex }) {
   const theme = useTheme();
   const dispatch = useDispatch();
-  const store = useStore();
   const selectedChain = useSelector(selectChain);
   const currentSession = useSelector(selectSessionCurrent);
-  const session = useSelector((state) =>
-    selectSessionByIndex(state, currentSession),
-  );
   const [scope, setScope] = React.useState("relay");
   const highestByRow = React.useRef({});
   const skip = !isCollationAvailable(selectedChain);
 
-  const previousSessions = Math.max((session?.esix ?? 1) - 1, 0);
-  const relayIds = [
-    ...buildSessionIdsArrayHelper(currentSession - 1, previousSessions),
-    currentSession,
-  ];
+  // relay sessions of the era (of the selected session in the history)
+  const { isHistory, session, relayIds, previousSessions } = useSelector(
+    (state) => selectEraRelayIds(state, sessionIndex),
+  );
+  useGetSessionByIndexQuery({ index: sessionIndex }, { skip: !isHistory });
   useGetValidatorsQuery(
     {
       address,
@@ -183,13 +181,10 @@ export default function ValChainDataGrid({ address, chainKey }) {
       summary: false,
       fetch_peers: true,
     },
-    { skip: skip || previousSessions < 1 },
+    { skip: skip || isUndefined(session) || previousSessions < 1 },
   );
   const relayValidators = useSelector(
-    (state) =>
-      relayIds.map((id) =>
-        selectValidatorBySessionAndAddress(state, id, address),
-      ),
+    (state) => selectEraRelayValidators(state, address, sessionIndex),
     shallowEqual,
   );
 
@@ -208,40 +203,28 @@ export default function ValChainDataGrid({ address, chainKey }) {
   // own sessions of the chain in the era (the current one included)
   useGetSessionsQuery(
     { chain_key: chainKey, number_last_sessions: 8, stats: true },
-    { skip },
+    { skip: skip || isHistory },
   );
-  const chainSessions = useSelector(SELECT_ALL[chainKey], shallowEqual);
-  const chainIds = chainSessions
-    .filter((s) => s.eix === session?.eix)
-    .map((s) => s.six);
-  if (
-    summary?.stats?.eix === session?.eix &&
-    !chainIds.includes(summary.session)
-  ) {
-    chainIds.push(summary.session);
-  }
-  chainIds.sort((a, b) => a - b);
-  const chainIdsKey = chainIds.join();
-
-  // loads the stash of the sessions of the chain that are not loaded yet
+  // in the history only the sessions of the era of the selected session
+  const era = session?.eix;
   React.useEffect(() => {
-    if (skip || !chainIdsKey) {
-      return;
+    if (!skip && isHistory && !isUndefined(era)) {
+      dispatch(loadEraChainSessions(chainKey, era));
     }
-    chainIdsKey.split(",").forEach((id) => {
-      const six = Number(id);
-      if (
-        !selectCollatorsSummaryByChainAndSession(store.getState(), chainKey, six)
-      ) {
-        dispatch(
-          extendedApi.endpoints.getCollators.initiate(
-            { chain_key: chainKey, session: six, stats: true },
-            { subscribe: false },
-          ),
-        );
-      }
-    });
-  }, [skip, chainKey, chainIdsKey, dispatch, store]);
+  }, [skip, isHistory, chainKey, era, dispatch]);
+  const chainSessions = useSelector(SELECT_ALL[chainKey], shallowEqual);
+  const chainIds = useSelector(
+    (state) =>
+      selectEraChainSessionIds(state, chainKey, session?.eix, !isHistory),
+    shallowEqual,
+  );
+  // loads the sessions of the chain that are not loaded yet
+  const chainIdsKey = chainIds.join();
+  React.useEffect(() => {
+    if (!skip && chainIdsKey) {
+      dispatch(loadChainSessions(chainKey, chainIdsKey.split(",").map(Number)));
+    }
+  }, [skip, chainKey, chainIdsKey, dispatch]);
 
   const chainStash = useSelector(
     (state) =>
@@ -264,8 +247,8 @@ export default function ValChainDataGrid({ address, chainKey }) {
         "Relay",
         relaySbix[i],
         relayValidators[i]?.collation_stats?.[open.paraId],
-        six === currentSession ? open : none,
-        six === currentSession && open.isOwner,
+        !isHistory && six === currentSession ? open : none,
+        !isHistory && six === currentSession && open.isOwner,
       ),
     ),
   ];
@@ -278,8 +261,8 @@ export default function ValChainDataGrid({ address, chainKey }) {
         chainSessions.find((c) => c.six === six)?.sbix ??
           (six === summary?.session ? summary?.stats?.sbix : undefined),
         chainStash[i],
-        six === summary?.session ? open : none,
-        six === summary?.session && open.isOwner,
+        !isHistory && six === summary?.session ? open : none,
+        !isHistory && six === summary?.session && open.isOwner,
       ),
     ),
   ];
@@ -312,7 +295,7 @@ export default function ValChainDataGrid({ address, chainKey }) {
         <Box>
           <Typography variant="h6">Performance per session</Typography>
           <Typography variant="subtitle2">
-            {`At ${scope === "relay" ? "Relay" : getCollationChainName(selectedChain, chainKey)} since era ${session.eix.format()} started`}
+            {`At ${getCollationChainName(selectedChain, chainKey)} per ${scope === "relay" ? "Relay session" : `${getCollationChainName(selectedChain, chainKey)} session`} ${isHistory ? "during" : "since"} era ${session.eix.format()}${isHistory ? "" : " started"}`}
           </Typography>
         </Box>
       </Box>
@@ -321,16 +304,21 @@ export default function ValChainDataGrid({ address, chainKey }) {
         hideFooter
         sx={{
           mt: 1,
-          bgcolor: "#FFF",
-          width: "100%",
-          borderRadius: 0,
-          border: 0,
-          "& .MuiDataGrid-cell:focus": { border: 0 },
           "& .MuiDataGrid-row.open-slot": {
             bgcolor: theme.palette.neutrals[200],
           },
+          "& .MuiDataGrid-row.selected-session": {
+            bgcolor: theme.palette.neutrals[100],
+            fontWeight: 600,
+          },
         }}
-        getRowClassName={(params) => (params.row.isOpen ? "open-slot" : "")}
+        getRowClassName={(params) =>
+          params.row.isOpen
+            ? "open-slot"
+            : isHistory && scope === "relay" && params.row.session === sessionIndex
+              ? "selected-session"
+              : ""
+        }
         rows={rows}
         columns={defineColumns(
           theme,

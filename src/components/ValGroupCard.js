@@ -1,12 +1,11 @@
 import * as React from 'react';
 import { useSelector } from 'react-redux';
 import groupBy from 'lodash/groupBy';
-// import { useTheme } from '@mui/material/styles';
 import isUndefined from 'lodash/isUndefined'
 import Paper from '@mui/material/Paper';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
-import Divider from '@mui/material/Divider';
+import SectionDivider from './SectionDivider';
 import L4PieChart from './L4PieChart';
 import ValGroupList from './ValGroupList';
 import {
@@ -25,10 +24,8 @@ import {
   selectValGroupValidityMissedVotesBySessionAndGroupId,
   selectValGroupBackingPointsBySessionAndGroupId,
   selectValGroupGradesBySessionAndGroupId,
-  // selectValGroupCoreAssignmentsBySessionAndGroupId
 } from '../features/api/valGroupsSlice';
 import { isChainSupported, getChainName } from '../constants'
-import { versionToNumber } from '../util/display'
 
 function createPieDataA(a, u) {
   return { a, u };
@@ -54,7 +51,7 @@ export default function ValGroupCard({sessionIndex, groupId}) {
   const bu = useSelector(state => selectValGroupUnavailabilityBySessionAndGroupId(state, sessionIndex, groupId));
   const versions = useSelector(state => selectValGroupVersionsBySessionAndGroupId(state, sessionIndex, groupId));
   const grades = useSelector(state => selectValGroupGradesBySessionAndGroupId(state, sessionIndex, groupId));
-  
+
   // backing votes
   const dataL4 = createPieDataB(ev, iv, mv);
   // bitfields availability
@@ -71,11 +68,11 @@ export default function ValGroupCard({sessionIndex, groupId}) {
     acc[key] = groupedByGrade[key].length;
     return acc;
   }, {});
-  
+
   const chainName = paraId ? (isChainSupported(selectedChain, paraId) ? getChainName(selectedChain, paraId) : paraId) : '';
 
   return (
-    <Paper sx={{ 
+    <Paper sx={{
       // p: 2,
       display: 'flex',
       flexDirection: 'column',
@@ -91,34 +88,20 @@ export default function ValGroupCard({sessionIndex, groupId}) {
           <Typography variant="subtitle2">{!!chainName ? `Currently backing ${chainName}` : 'Not backing'}</Typography>
         </Box>
       </Box>
-      <Divider sx={{ 
-        opacity: 0.25,
-        height: '1px',
-        borderTop: '0px solid rgba(0, 0, 0, 0.08)',
-        borderBottom: 'none',
-        backgroundColor: 'transparent',
-        backgroundImage: 'linear-gradient(to right, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0))'
-        }} />
+      <SectionDivider />
       <Box sx={{ p: 2, display: 'inline-flex', justifyContent: 'space-around', height: '100%' }}>
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center'}}>
           <ValGroupList sessionIndex={sessionIndex} groupId={groupId} />
         </Box>
         <Box sx={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center'}}>
           <Box sx={{ display: 'flex', flexDirection: 'column', justifyContent: 'flex-start'}}>
-            <Typography variant="caption" align='center'>Validity Statements</Typography>  
+            <Typography variant="caption" align='center'>Validity Statements</Typography>
             <Typography variant="h5" align='center'>{validityVotes.format()}</Typography>
           </Box>
           <L4PieChart dataL1={dataL1} dataL2={dataL2} dataL3={dataL3} dataL4={dataL4} size="md" />
         </Box>
       </Box>
-      <Divider sx={{ 
-        opacity: 0.25,
-        height: '1px',
-        borderTop: '0px solid rgba(0, 0, 0, 0.08)',
-        borderBottom: 'none',
-        backgroundColor: 'transparent',
-        backgroundImage: 'linear-gradient(to right, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0))'
-        }} />
+      <SectionDivider />
       <Box sx={{ py: 2, display: 'flex', alignItems: 'center', justifyContent: 'space-around'}}>
         {/* <Box sx={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center'}}>
           <Typography variant="caption" align='center'>Core Assignments</Typography>
