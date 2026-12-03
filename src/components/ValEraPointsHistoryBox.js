@@ -1,11 +1,13 @@
 import * as React from 'react';
-import { useSelector } from 'react-redux';
+import { useSelector, shallowEqual } from 'react-redux';
 import { useTheme } from '@mui/material/styles';
 import isUndefined from 'lodash/isUndefined'
 import Paper from '@mui/material/Paper';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import Tooltip from '@mui/material/Tooltip';
+import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
+import InfoTooltip from './Tooltip';
 import { BarChart, Bar, Tooltip as ChartTooltip, ResponsiveContainer } from 'recharts';
 import {
   useGetValidatorsQuery,
@@ -13,7 +15,7 @@ import {
 } from '../features/api/validatorsSlice';
 import {
   useGetSessionsQuery,
-  selectTotalPointsBySessions,
+  selectPointsPerAuthorityBySessions,
   selectSessionCurrent,
   buildSessionIdsArrayHelper
 } from '../features/api/sessionsSlice';
@@ -21,6 +23,11 @@ import {
   selectValProfileByAddress,
 } from '../features/api/valProfilesSlice';
 import { nameDisplay } from '../util/display'
+import { selectChain } from '../features/chain/chainSlice';
+import { isCollationAvailable } from '../constants';
+
+// sessions of an era
+const SESSIONS_PER_ERA = 6;
 
 const renderTooltip = (props, theme) => {
   const { active, payload } = props;
@@ -63,34 +70,41 @@ export default function ValTotalPointsHistoryBox({address, maxSessions, showDark
   const {isSuccess} = useGetValidatorsQuery({address: address, number_last_sessions: maxSessions, summary: true, stats: false, fetch_peers: true });
   const historySessionIds = buildSessionIdsArrayHelper(currentSession - 1, maxSessions);
   const validators = useSelector(state => selectValidatorsByAddressAndSessions(state, address, historySessionIds, true));
-  const allTotalPoints = useSelector(state => selectTotalPointsBySessions(state, historySessionIds));
+  const allPointsPerAuthority = useSelector(state => selectPointsPerAuthorityBySessions(state, historySessionIds), shallowEqual);
   const valProfile = useSelector(state => selectValProfileByAddress(state, address));
+  const selectedChain = useSelector(selectChain);
 
   if (!isSuccess || !isSessionSuccess || isUndefined(valProfile)) {
     return null
   }
 
   const filtered = validators.filter(v => v.is_auth);
+  const collationOf = v => isCollationAvailable(selectedChain) && v.is_collator && !isUndefined(v.collation_summary) ? (v.collation_summary.pt ?? 0) : 0;
+  const active = validators.filter(v => v.is_auth || collationOf(v) > 0);
+  const isCollation = isCollationAvailable(selectedChain) && validators.some(v => v.is_collator);
 
-  if (!filtered.length) {
+  if (!filtered.length && !active.length) {
     return null
   }
 
-  const totalPoints = filtered.map(v => ((v.auth.ep - v.auth.sp) > 0 ? v.auth.ep - v.auth.sp : 0)).reduce((a, b) => a + b, 0);
-  const avgPoints = Math.round(totalPoints / (filtered.length / 6));
+  const relayPoints = filtered.map(v => ((v.auth.ep - v.auth.sp) > 0 ? v.auth.ep - v.auth.sp : 0)).reduce((a, b) => a + b, 0);
+  const collationPoints = validators.map(collationOf).reduce((a, b) => a + b, 0);
+  const avgPoints = Math.round((relayPoints + collationPoints) / (active.length / SESSIONS_PER_ERA));
+  const avgRelayPoints = filtered.length ? Math.round(relayPoints / (filtered.length / SESSIONS_PER_ERA)) : 0;
 
-  // TODO get the total authorities per session from backend
-  const avgAll = !!allTotalPoints.length ? (allTotalPoints.reduce((a, b) => a + b, 0) / (allTotalPoints.length / 6)) / 1000 : 0;
+  const knownPoints = allPointsPerAuthority.filter(v => !isUndefined(v));
+  const avgAll = !!knownPoints.length ? Math.round(knownPoints.reduce((a, b) => a + b, 0) / (knownPoints.length / SESSIONS_PER_ERA)) : 0;
 
-  const diff = !!avgAll ? Math.round(((avgPoints * 100 / avgAll) - 100) * 10) / 10 : 0;
+  const diff = !!avgAll && !!avgRelayPoints ? Math.round(((avgRelayPoints * 100 / avgAll) - 100) * 10) / 10 : 0;
 
   const data = [
-    {name: nameDisplay(valProfile._identity, 12), value: avgPoints, valueQty: Math.round(filtered.length / 6), avg: avgAll, avgQty: Math.round(allTotalPoints.length / 6)},
+    {name: nameDisplay(valProfile._identity, 12), value: avgPoints, valueQty: Math.round(filtered.length / SESSIONS_PER_ERA), avg: avgAll, avgQty: Math.round(knownPoints.length / SESSIONS_PER_ERA)},
   ];
 
   return (
     <Paper
       sx={{
+        position: 'relative',
         p: 2,
         display: 'flex',
         // flexDirection: 'column',
@@ -107,7 +121,7 @@ export default function ValTotalPointsHistoryBox({address, maxSessions, showDark
         <Typography variant="h5" color={showDark ? theme.palette.text.secondary : 'default'}>
           {!isUndefined(avgPoints) ? avgPoints.format() : '-'}
         </Typography>
-        <Tooltip title={`${Math.abs(diff)}% ${Math.sign(diff) > 0 ? 'more' : 'less'} than the average of Era Points collected by all Authorities of the last ${Math.round(allTotalPoints.length / 6)} eras.`} arrow>
+        <Tooltip title={`${Math.abs(diff)}% ${Math.sign(diff) > 0 ? 'more' : 'less'} than the average of Era Points collected by all Authorities of the last ${Math.round(knownPoints.length / SESSIONS_PER_ERA)} eras.`} arrow>
           <Typography variant="subtitle2" sx={{ whiteSpace: 'nowrap',
             lineHeight: 0.875,
             color: Math.sign(diff) > 0 ? theme.palette.semantics.green : theme.palette.semantics.red }}>
@@ -134,6 +148,27 @@ export default function ValTotalPointsHistoryBox({address, maxSessions, showDark
                   content={props => renderTooltip(props, theme)} />
           </BarChart>
         </ResponsiveContainer> : null}
+      {isCollation && (
+        <Box sx={{ position: 'absolute', top: 16, right: 16, display: 'flex' }}>
+          <InfoTooltip
+            disableFocusListener
+            placement="bottom"
+            componentsProps={{ tooltip: { sx: { maxWidth: 480 } } }}
+            title={
+              <Box sx={{ p: 1 }}>
+                <Typography variant="caption">
+                  Average era points in the last {maxSessions} sessions. The sum of Relay chain points (authored blocks and backing) and system chain collation points (Asset Hub, People and Bulletin), over the eras in which the validator earned points.
+                </Typography>
+              </Box>
+            }
+          >
+            <InfoOutlinedIcon
+              fontSize="small"
+              sx={{ color: showDark ? theme.palette.common.white : theme.palette.neutrals[300] }}
+            />
+          </InfoTooltip>
+        </Box>
+      )}
     </Paper>
   );
 }

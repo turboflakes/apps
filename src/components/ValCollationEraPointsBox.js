@@ -8,7 +8,7 @@ import {
   useGetValidatorsQuery,
   selectCollationSummaryByAddressAndSessions,
 } from "../features/api/validatorsSlice";
-import { selectOpenSlotsBlocksByAddress, selectOpenSlotsPointsByAddress, useGetSlotCurrentQuery } from "../features/api/slotsSlice";
+import { selectOpenSlotsPointsByAddress, useGetSlotCurrentQuery } from "../features/api/slotsSlice";
 import {
   selectSessionByIndex,
   selectSessionCurrent,
@@ -57,9 +57,6 @@ export default function ValCollationEraPointsBox({ address }) {
   const openPt = useSelector((state) =>
     selectOpenSlotsPointsByAddress(state, address),
   );
-  const openPb = useSelector((state) =>
-    selectOpenSlotsBlocksByAddress(state, address),
-  );
 
   if (isUndefined(session)) {
     return null;
@@ -106,9 +103,7 @@ export default function ValCollationEraPointsBox({ address }) {
           color="textSecondary"
           sx={{ whiteSpace: "nowrap", lineHeight: 0.875 }}
         >
-          {isLoading
-            ? `since era ${session.eix.format()} started`
-            : `from ${(collation.pb + openPb).format()} blocks`}
+          {`since era ${session.eix.format()} started`}
         </Typography>
       </Box>
     </Paper>

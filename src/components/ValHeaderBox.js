@@ -4,7 +4,6 @@ import isUndefined from 'lodash/isUndefined'
 import Grid from '@mui/material/Grid';
 import Box from '@mui/material/Box';
 import Skeleton from '@mui/material/Skeleton';
-import { Typography } from '@mui/material';
 import SectionDivider from './SectionDivider';
 import ValAddressProfile from './ValAddressProfile';
 import ValMvrBox from './ValMvrBox';
@@ -22,6 +21,7 @@ import ValInclusionBox from './ValInclusionBox';
 import ValDisputesBox from './ValDisputesBox';
 import ValDisputesHistoryBox from './ValDisputesHistoryBox';
 import ValStateBox from './ValStateBox';
+import ValStatsHistoryBox from './ValStatsHistoryBox';
 import ValParaInclusionBox from './ValParaInclusionBox';
 import ValCollationHeader from './ValCollationHeader';
 import {
@@ -87,16 +87,7 @@ export default function ValHeaderBox({address, sessionIndex, isLoading}) {
               <Grid item xs={12} md={3}>
                 {isLiveMode ?
                   <ValStateBox address={address} sessionIndex={sessionIndex} /> :
-                  <Box sx={{
-                      p: 2,
-                      display: 'flex',
-                      flexDirection: 'column',
-                      width: '100%',
-                      height: 96,
-                    }}>
-                    <Typography variant="h6">History Stats</Typography>
-                    <Typography variant="subtitle2">{`From last ${maxHistorySessions} sessions (${maxHistoryEras} eras)`}</Typography>
-                  </Box> }
+                  <ValStatsHistoryBox maxSessions={maxHistorySessions} maxEras={maxHistoryEras} /> }
               </Grid>
               <Grid item xs={12} md={isLiveMode ? 3 : 3}>
                   {isLiveMode ?
@@ -144,18 +135,14 @@ export default function ValHeaderBox({address, sessionIndex, isLoading}) {
             </Grid>
           </Box>
         </Grid>
-        <Grid item xs={12}>
-          <SectionDivider sx={{ mt: 1 }} />
-        </Grid>
         {validator.is_collator ? (<ValCollationHeader
             address={address}
             isLiveMode={isLiveMode}
             maxSessions={maxHistorySessions}
         />) : null}
-        {validator.is_collator ? (<Grid item xs={12}>
-            <SectionDivider sx={{ mt: 1 }} />
-          </Grid>
-        ) : null}
+        <Grid item xs={12}>
+          <SectionDivider sx={{ my: 0 }} />
+        </Grid>
       </Grid>
 		</Box>
   );

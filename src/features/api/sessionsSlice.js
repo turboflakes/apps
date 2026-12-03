@@ -1042,6 +1042,43 @@ export const selectTotalPointsBySessions = (state, sessionIds = []) =>
   });
 // .filter((v) => !isUndefined(v));
 
+// Average points of an authority in each session (the total points of the
+// session between the authorities), undefined if the stats are not loaded
+export const selectPointsPerAuthorityBySessions = (state, sessionIds = []) =>
+  sessionIds.map((id) => {
+    const stats = selectSessionByIndex(state, id)?.stats;
+    return !isUndefined(stats?.pt) && stats?.na > 0
+      ? stats.pt / stats.na
+      : undefined;
+  });
+
+// Average authored blocks of an authority in each session (the blocks of the
+// session between the authorities), undefined if the stats are not loaded
+export const selectAuthoredBlocksPerAuthorityBySessions = (
+  state,
+  sessionIds = [],
+) =>
+  sessionIds.map((id) => {
+    const stats = selectSessionByIndex(state, id)?.stats;
+    return !isUndefined(stats?.ab) && stats?.na > 0
+      ? stats.ab / stats.na
+      : undefined;
+  });
+
+// Average backing points of a para-authority in each session (the points of the
+// session that are not of the authored blocks between the para-authorities),
+// undefined if the stats are not loaded
+export const selectBackingPointsPerParaAuthorityBySessions = (
+  state,
+  sessionIds = [],
+) =>
+  sessionIds.map((id) => {
+    const stats = selectSessionByIndex(state, id)?.stats;
+    return !isUndefined(stats?.pt) && !isUndefined(stats?.ab) && stats?.npa > 0
+      ? (stats.pt - stats.ab * 20) / stats.npa
+      : undefined;
+  });
+
 export const selectAuthoredBlocksBySessions = (state, sessionIds = []) =>
   sessionIds.map((id) => {
     const session = selectSessionByIndex(state, id);

@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { useSelector } from 'react-redux';
+import { useSelector, shallowEqual } from 'react-redux';
 import { useTheme } from '@mui/material/styles';
 import isUndefined from 'lodash/isUndefined'
 import Paper from '@mui/material/Paper';
@@ -13,7 +13,7 @@ import {
 } from '../features/api/validatorsSlice';
 import {
   useGetSessionsQuery,
-  selectBackingPointsBySessions,
+  selectBackingPointsPerParaAuthorityBySessions,
   selectSessionCurrent,
   buildSessionIdsArrayHelper
 } from '../features/api/sessionsSlice';
@@ -63,7 +63,7 @@ export default function ValBackingPointsHistoryBox({address, maxSessions}) {
   const {isSuccess} = useGetValidatorsQuery({address: address, number_last_sessions: maxSessions, summary: true, stats: false, fetch_peers: true });
   const historySessionIds = buildSessionIdsArrayHelper(currentSession - 1, maxSessions);
   const validators = useSelector(state => selectValidatorsByAddressAndSessions(state, address, historySessionIds, true));
-  const allBackingPoints = useSelector(state => selectBackingPointsBySessions(state, historySessionIds));
+  const allBackingPoints = useSelector(state => selectBackingPointsPerParaAuthorityBySessions(state, historySessionIds), shallowEqual).filter(v => !isUndefined(v));
   const valProfile = useSelector(state => selectValProfileByAddress(state, address));
 
   if (!isSuccess || !isSessionSuccess || isUndefined(valProfile)) {
@@ -77,9 +77,7 @@ export default function ValBackingPointsHistoryBox({address, maxSessions}) {
   }
 
   const backingPoints = Math.round(filtered.map(v => ((v.auth.ep - v.auth.sp) - (v.auth.ab.length * 20)) > 0 ? (v.auth.ep - v.auth.sp) - (v.auth.ab.length * 20) : 0).reduce((a, b) => a + b, 0) / filtered.length);
-
-  // TODO get the total para-authorities per session from backend
-  const avg = !!allBackingPoints.length ? Math.round(allBackingPoints.reduce((a, b) => a + b, 0) / (allBackingPoints.length * 200)) : 0;
+  const avg = !!allBackingPoints.length ? Math.round(allBackingPoints.reduce((a, b) => a + b, 0) / allBackingPoints.length) : 0;
   const diff = !!avg ? Math.round(((backingPoints * 100 / avg) - 100) * 10) / 10 : 0;
 
   const data = [

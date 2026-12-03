@@ -331,24 +331,27 @@ export const selectValidatorsByAddressAndSessions = (
     .map((sessionId) => {
       if (exclude_partial_sessions) {
         const session = selectSessionByIndex(state, sessionId);
-        if (isUndefined(session)) return;
+        if (isUndefined(session)) {
+          return undefined;
+        }
       }
       const validator = selectValidatorById(state, `${sessionId}_${address}`);
-      if (!isUndefined(validator)) {
-        if (validator.is_para) {
-          return {
-            ...validator,
-            _val_group_mvr: selectValGroupMvrBySessionAndGroupId(
-              state,
-              sessionId,
-              validator.para.group,
-            ),
-          };
-        }
+      if (isUndefined(validator)) {
+        return undefined;
+      }
+      if (validator.is_para) {
         return {
           ...validator,
+          _val_group_mvr: selectValGroupMvrBySessionAndGroupId(
+            state,
+            sessionId,
+            validator.para.group,
+          ),
         };
       }
+      return {
+        ...validator,
+      };
     })
     .filter((v) => !isUndefined(v));
 
@@ -370,6 +373,8 @@ export const selectCollationSummaryByAddressAndSessions = (
       .map((v) => v.collation_summary[key] ?? 0)
       .reduce((a, b) => a + b, 0);
   return {
+    // sessions in which the validator was a collator
+    sessions: validators.length,
     os: sum("os"),
     eb: sum("eb"),
     pb: sum("pb"),

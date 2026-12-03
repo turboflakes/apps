@@ -112,7 +112,7 @@ export default function ValCollationBlocksBox({ address, maxSessions }) {
 
   return (
     <ValCollationMetricBox
-      caption="authored blocks"
+      caption="collation blocks"
       value={(isHistory ? collation.pb : total).format()}
       subtitle={
         !isUndefined(last)
