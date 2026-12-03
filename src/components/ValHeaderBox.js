@@ -43,21 +43,10 @@ export default function ValHeaderBox({address, sessionIndex, isLoading}) {
   const currentSession = useSelector(selectSessionCurrent);
   const isLiveMode = useSelector(selectIsLiveMode);
   const session = useSelector(state => selectSessionByIndex(state, currentSession))
-  const loadedValidator = useSelector(state => selectValidatorBySessionAndAddress(state, sessionIndex, address));
-  const lastLoaded = React.useRef();
-  const isLoaded = !isLoading && !isNaN(sessionIndex) && !isUndefined(loadedValidator);
-  if (isLoaded) {
-    lastLoaded.current = {address, sessionIndex};
-  }
-  const isStale = !isLoaded && lastLoaded.current?.address === address;
-  const shownSession = isStale ? lastLoaded.current.sessionIndex : sessionIndex;
-  const validator = useSelector(state => selectValidatorBySessionAndAddress(state, shownSession, address));
+  const validator = useSelector(state => selectValidatorBySessionAndAddress(state, sessionIndex, address));
   const disputesTotal = validator?.para?.disputes?.length;
 
-  // nothing loaded yet and nothing of the same address to keep showing
-  const hasNothingToShow = !isLoaded && !isStale;
-
-  if (isNaN(shownSession) || isUndefined(session) || isUndefined(validator) || hasNothingToShow) {
+  if (isLoading || isNaN(sessionIndex) || isUndefined(session) || isUndefined(validator)) {
     return (
       <Skeleton
         variant="rounded"
@@ -84,7 +73,6 @@ export default function ValHeaderBox({address, sessionIndex, isLoading}) {
         </Grid>
         <Grid item xs={12} md={7}>
           <Box sx={{
-            // pl: 2,
             display: 'flex',
             flexDirection: 'column',
             width: '100%',
@@ -98,7 +86,7 @@ export default function ValHeaderBox({address, sessionIndex, isLoading}) {
               {/* first row */}
               <Grid item xs={12} md={3}>
                 {isLiveMode ?
-                  <ValStateBox address={address} sessionIndex={shownSession} /> :
+                  <ValStateBox address={address} sessionIndex={sessionIndex} /> :
                   <Box sx={{
                       p: 2,
                       display: 'flex',

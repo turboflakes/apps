@@ -92,6 +92,13 @@ export default function ValidatorPage() {
   const { isError: isProfileError } = useGetValidatorProfileByAddressQuery(stash, {skip: !isValid})
   const validator = useSelector(state => selectValidatorBySessionAndAddress(state, sessionIndex, isValid ? addressSS58(stash) : undefined))
   const chainKey = useSelector(selectChainKey);
+  const lastLoaded = React.useRef();
+  if (hasData) {
+    lastLoaded.current = { stash, sessionIndex };
+  }
+  const isStale = !hasData && lastLoaded.current?.stash === stash;
+  const shownSession = isStale ? lastLoaded.current.sessionIndex : sessionIndex;
+  const shownValidator = useSelector(state => selectValidatorBySessionAndAddress(state, shownSession, isValid ? addressSS58(stash) : undefined))
 
   React.useEffect(() => {
     if (isValidAddress(stash) && addressSS58(stash) !== selectedAddress) {
@@ -126,7 +133,7 @@ export default function ValidatorPage() {
 		<Box sx={{ m: 2, mt: 2, pt: 1, minHeight: '100vh'}}>
       <Grid container spacing={2}>
         <Grid item xs={12}>
-          <ValHeaderBox address={selectedAddress} sessionIndex={sessionIndex} isLoading={!hasData} />
+          <ValHeaderBox address={selectedAddress} sessionIndex={shownSession} isLoading={!hasData && !isStale} />
         </Grid>
         <Grid item xs={12}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -142,12 +149,12 @@ export default function ValidatorPage() {
         {isHistoryMode ? <ValidatorSessionHistoryTimelineChart address={selectedAddress}
           maxSessions={maxHistorySessions} />
             : null}
-        {hasData && ["rc"].includes(chainKey) ?
-          <ValBodySection address={selectedAddress} sessionIndex={sessionIndex} />
+        {(hasData || isStale) && ["rc"].includes(chainKey) ?
+          <ValBodySection address={selectedAddress} sessionIndex={shownSession} />
           : null}
-        {hasData && validator?.is_collator &&
+        {(hasData || isStale) && shownValidator?.is_collator &&
          ["ah", "pp", "bu"].includes(chainKey) ?
-          <ValCollatorSection address={selectedAddress} sessionIndex={sessionIndex} />
+          <ValCollatorSection address={selectedAddress} sessionIndex={shownSession} />
           : null}
       </Box>
 		</Box>
