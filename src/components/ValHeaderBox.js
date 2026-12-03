@@ -3,6 +3,7 @@ import { useSelector } from 'react-redux';
 import isUndefined from 'lodash/isUndefined'
 import Grid from '@mui/material/Grid';
 import Box from '@mui/material/Box';
+import Skeleton from '@mui/material/Skeleton';
 import { Typography } from '@mui/material';
 import SectionDivider from './SectionDivider';
 import ValAddressProfile from './ValAddressProfile';
@@ -22,15 +23,12 @@ import ValDisputesBox from './ValDisputesBox';
 import ValDisputesHistoryBox from './ValDisputesHistoryBox';
 import ValStateBox from './ValStateBox';
 import ValParaInclusionBox from './ValParaInclusionBox';
-import ModeSwitch from './ModeSwitch';
 import ValCollationHeader from './ValCollationHeader';
-import Spinner from './Spinner';
 import {
   selectSessionByIndex,
   selectSessionCurrent,
 } from '../features/api/sessionsSlice';
 import {
-  selectMode,
   selectIsLiveMode,
   selectMaxHistorySessions,
   selectMaxHistoryEras
@@ -39,28 +37,37 @@ import {
   selectValidatorBySessionAndAddress,
 } from '../features/api/validatorsSlice';
 
-export default function ValHeaderBox({address, sessionIndex}) {
-	// const theme = useTheme();
+export default function ValHeaderBox({address, sessionIndex, isLoading}) {
   const maxHistorySessions = useSelector(selectMaxHistorySessions);
   const maxHistoryEras = useSelector(selectMaxHistoryEras);
   const currentSession = useSelector(selectSessionCurrent);
   const isLiveMode = useSelector(selectIsLiveMode);
-  const selectedMode = useSelector(selectMode);
   const session = useSelector(state => selectSessionByIndex(state, currentSession))
-  const validator = useSelector(state => selectValidatorBySessionAndAddress(state, sessionIndex, address));
-  const disputesTotal = validator.para?.disputes?.length;
+  const loadedValidator = useSelector(state => selectValidatorBySessionAndAddress(state, sessionIndex, address));
+  const lastLoaded = React.useRef();
+  const isLoaded = !isLoading && !isNaN(sessionIndex) && !isUndefined(loadedValidator);
+  if (isLoaded) {
+    lastLoaded.current = {address, sessionIndex};
+  }
+  const isStale = !isLoaded && lastLoaded.current?.address === address;
+  const shownSession = isStale ? lastLoaded.current.sessionIndex : sessionIndex;
+  const validator = useSelector(state => selectValidatorBySessionAndAddress(state, shownSession, address));
+  const disputesTotal = validator?.para?.disputes?.length;
 
-  if (isNaN(sessionIndex) || isUndefined(session) || isUndefined(validator)) {
-    return (<Box sx={{
-        width: "100%",
-        height: 232,
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'center',
-        alignItems: 'center'
-      }}>
-        <Spinner size={32}/>
-      </Box>
+  // nothing loaded yet and nothing of the same address to keep showing
+  const hasNothingToShow = !isLoaded && !isStale;
+
+  if (isNaN(shownSession) || isUndefined(session) || isUndefined(validator) || hasNothingToShow) {
+    return (
+      <Skeleton
+        variant="rounded"
+        sx={{
+          width: "100%",
+          height: 237,
+          borderRadius: 3,
+          bgcolor: "grey.100",
+        }}
+      />
     )
   }
 
@@ -91,7 +98,7 @@ export default function ValHeaderBox({address, sessionIndex}) {
               {/* first row */}
               <Grid item xs={12} md={3}>
                 {isLiveMode ?
-                  <ValStateBox address={address} sessionIndex={sessionIndex} /> :
+                  <ValStateBox address={address} sessionIndex={shownSession} /> :
                   <Box sx={{
                       p: 2,
                       display: 'flex',
@@ -161,11 +168,6 @@ export default function ValHeaderBox({address, sessionIndex}) {
             <SectionDivider sx={{ mt: 1 }} />
           </Grid>
         ) : null}
-        <Grid item xs={12}>
-          <Box sx={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
-            <ModeSwitch mode={selectedMode} />
-          </Box>
-        </Grid>
       </Grid>
 		</Box>
   );

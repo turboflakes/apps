@@ -87,8 +87,7 @@ export default function ValAddressProfile({
   return (
     <Box
       sx={{
-        p: 3,
-        // m: 2,
+        p: 2,
         display: "flex",
         flexDirection: "column",
         width: "100%",

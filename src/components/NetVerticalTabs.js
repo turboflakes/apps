@@ -38,22 +38,16 @@ export default function NetVerticalTabs({sessionIndex, maxSessions, onChange}) {
         orientation="vertical"
         aria-label="Vertical tabs example"
         textColor="inherit"
-        sx={{ 
-          width: 184,
-          '.MuiTabs-indicator': { display: 'none' }, 
-          '& .Mui-selected': { 
-            bgcolor: 'rgba(11, 19, 23, 0.08)',
-            color: '#0B1317'
-          }}}
+        sx={{ width: 184 }}
         value={value} onChange={handleChange}
       >
-        <Tab sx={{ my:1, mr: 2,  borderRadius: 3, textTransform: 'none', width: 136 }} label="Active Val." {...a11yProps(0)} disableRipple disableFocusRipple />
-        <Tab sx={{ my:1, mr: 2,  borderRadius: 3, textTransform: 'none', width: 136 }} label="Total Val." {...a11yProps(1)} disableRipple disableFocusRipple />
-        {/* <Tab sx={{ my:1, mr: 2,  borderRadius: 3, textTransform: 'none', width: 136 }} label="Oversubscribed" {...a11yProps(2)} disableRipple disableFocusRipple /> */}
-        <Tab sx={{ my:1, mr: 2,  borderRadius: 3, textTransform: 'none', width: 136 }} label="Own Stake" {...a11yProps(2)} disableRipple disableFocusRipple />
-        <Tab sx={{ my:1, mr: 2,  borderRadius: 3, textTransform: 'none', width: 136 }} label="Era Points" {...a11yProps(2)} disableRipple disableFocusRipple />
-        <Tab sx={{ my:1, mr: 2,  borderRadius: 3, textTransform: 'none', width: 136 }} label="Chilled Val." {...a11yProps(2)} disableRipple disableFocusRipple />
-        <Tab sx={{ my:1, mr: 2,  borderRadius: 3, textTransform: 'none', width: 136 }} label="Disputes Ini." {...a11yProps(2)} disableRipple disableFocusRipple />
+        <Tab sx={{ my: 1, mr: 2, width: 136 }} label="Active Val." {...a11yProps(0)} disableRipple disableFocusRipple />
+        <Tab sx={{ my: 1, mr: 2, width: 136 }} label="Total Val." {...a11yProps(1)} disableRipple disableFocusRipple />
+        {/* <Tab label="Oversubscribed" {...a11yProps(2)} disableRipple disableFocusRipple /> */}
+        <Tab sx={{ my: 1, mr: 2, width: 136 }} label="Own Stake" {...a11yProps(2)} disableRipple disableFocusRipple />
+        <Tab sx={{ my: 1, mr: 2, width: 136 }} label="Era Points" {...a11yProps(2)} disableRipple disableFocusRipple />
+        <Tab sx={{ my: 1, mr: 2, width: 136 }} label="Chilled Val." {...a11yProps(2)} disableRipple disableFocusRipple />
+        <Tab sx={{ my: 1, mr: 2, width: 136 }} label="Disputes Ini." {...a11yProps(2)} disableRipple disableFocusRipple />
         
       </Tabs>
 

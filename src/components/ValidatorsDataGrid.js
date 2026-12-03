@@ -1,4 +1,5 @@
 import * as React from "react";
+import { useLocation } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import isUndefined from "lodash/isUndefined";
 import isNull from "lodash/isNull";
@@ -500,6 +501,13 @@ export default function ValidatorsDataGrid({
   const [onlyDisputes, setOnlyDisputes] = React.useState(false);
   const [onlyLowGrades, setOnlyLowGrades] = React.useState(false);
   const [onlyMetanodes, setOnlyMetanodes] = React.useState(false);
+  // low grades filter requested by the navigation (e.g. from the authorities box)
+  const location = useLocation();
+  React.useEffect(() => {
+    if (location.state?.onlyLowGrades) {
+      setOnlyLowGrades(true);
+    }
+  }, [location.state]);
   // columns hidden by the user: { [field]: false }
   // shared by the insights grids and boxes, so the boxes can follow the columns
   const dispatch = useDispatch();

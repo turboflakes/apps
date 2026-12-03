@@ -61,8 +61,7 @@ export default function HeaderAppBar({
           display: "flex",
           flexDirection: "column",
           justifyContent: "center",
-          p: 1 / 2,
-          // pr: '24px', // keep right padding when drawer closed
+          px: 2,
           bgcolor: "rgba(255, 255, 255, 0.5)",
           backdropFilter: "blur(16px)",
         }}
@@ -74,8 +73,7 @@ export default function HeaderAppBar({
             justifyContent: "center",
             alignItems: "center",
             width: "100%",
-
-            // height: '100%'
+            height: "100%",
           }}
         >
           {/* network logo */}

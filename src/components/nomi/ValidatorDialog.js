@@ -24,8 +24,6 @@ import {
 } from '../../features/layout/layoutSlice';
 import {
   selectChain,
-  selectAddress,
-  addressChanged
 } from '../../features/chain/chainSlice';
 import {
   candidateAdded,
@@ -50,7 +48,7 @@ const StyledIconButton = styled(IconButton)(({ theme }) => ({
     width: 32,
     height: 32,
     color: theme.palette.text.secondary,
-    border: `1px solid ${theme.palette.text.primary}`, 
+    border: `1px solid ${theme.palette.text.primary}`,
     backgroundColor: theme.palette.background.secondary,
     '&:hover': {
       backgroundColor: theme.palette.neutrals[300],
@@ -79,15 +77,6 @@ export default function ValidatorDialog({ onClose, onDiscard, onNext, onBack, op
     }
   }
 
-  const handleOnClickNext = () => {
-    if (isCandidate) {
-      dispatch(candidateRemoved(address))
-    } else {
-      dispatch(candidateAdded(address))
-    }
-    onClose()
-  }
-
   if (!address) {
     return null
   }
@@ -106,7 +95,7 @@ export default function ValidatorDialog({ onClose, onDiscard, onNext, onBack, op
           <ChevronRightIcon fontSize="small" />
         </StyledIconButton>
       </Stack>
-      { open ? 
+      { open ?
         <Box sx={{ display: 'flex' }} >
           <ValAddressProfile address={address} maxSessions={maxHistorySessions} showGrade showSubset showDark />
           <Box sx={{ height: 288, display: 'flex', justifyContent: 'flex-end', alignItems: 'flex-end' }}>
@@ -116,7 +105,7 @@ export default function ValidatorDialog({ onClose, onDiscard, onNext, onBack, op
             <ValInclusionBox address={address} maxSessions={maxHistorySessions} showDark={showDark} />
           </Box>
         </Box> : null }
-      { open ? <ValidatorSessionHistoryTimelineChart address={address} maxSessions={maxHistorySessions} noBorderRadius showDark noDots /> : null }
+      { open ? <Box sx={{ mt: 2 }}><ValidatorSessionHistoryTimelineChart address={address} maxSessions={maxHistorySessions} noBorderRadius showDark noDots /></Box> : null }
     </StyledDialog>
   );
 }

@@ -67,9 +67,11 @@ export default function ValGroupValidityVotesBox({groupId, sessionIndex}) {
     }} />)
   }
 
-  const validityVotes = _validityVotes / validatorIds.length;
+  const averageVotes = _validityVotes / validatorIds.length;
+  // shown with at most 4 decimals
+  const validityVotes = Math.round(averageVotes * 10000) / 10000;
   const avg = Math.round((!!allValidityVotes.length ? allValidityVotes.reduce((a, b) => a + b, 0) / allValidityVotes.length : 0) * 100) / 100;
-  const diff = !!avg ? Math.round(((validityVotes * 100 / avg) - 100) * 10) / 10 : 0;
+  const diff = !!avg ? Math.round(((averageVotes * 100 / avg) - 100) * 10) / 10 : 0;
 
   const data = [
     {name: 'Validity votes', value: validityVotes, avg, groupId},

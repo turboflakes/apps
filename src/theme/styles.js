@@ -1,4 +1,4 @@
-import { createTheme, responsiveFontSizes } from "@mui/material/styles";
+import { createTheme, responsiveFontSizes, alpha } from "@mui/material/styles";
 
 // https://material-ui.com/customization/default-theme/?expend-path=$.palette
 let theme = createTheme({
@@ -225,12 +225,8 @@ let theme = createTheme({
           backgroundColor: "#F1F1F0",
           "&:hover": {
             backgroundColor: "#4D4D4D",
-            // fontWeight: 'bold'
           },
         },
-        // containedPrimary: {
-        //   backgroundColor: '#FFF'
-        // },
         outlinedSecondary: {
           borderColor: "#FFF",
           color: "#FFF",
@@ -264,6 +260,21 @@ let theme = createTheme({
         text: {
           color: "#0B1317",
           fill: "#0B1317",
+        },
+      },
+    },
+    MuiBreadcrumbs: {
+      defaultProps: {
+        variant: "caption",
+      },
+      styleOverrides: {
+        // the same text size as the tabs and the toggle buttons
+        root: {
+          fontSize: "0.75rem",
+          "& .MuiTypography-root": { fontSize: "0.75rem" },
+        },
+        separator: {
+          color: "#C8C9CC",
         },
       },
     },
@@ -307,6 +318,19 @@ let theme = createTheme({
         root: {
           borderRadius: 30,
           padding: `8px 16px`,
+          minWidth: 40,
+          fontSize: "0.75rem",
+          fontWeight: 600,
+          border: 0,
+          // the buttons of a group are rounded and separated, not segmented
+          "&.Mui-selected": { borderRadius: 30 },
+          "&.MuiToggleButtonGroup-grouped:not(:first-of-type)": {
+            borderRadius: 30,
+            marginLeft: 0,
+          },
+          "&.MuiToggleButtonGroup-grouped:not(:last-of-type)": {
+            borderRadius: 30,
+          },
         },
       },
     },
@@ -428,23 +452,41 @@ let theme = createTheme({
       },
     },
     MuiTabs: {
-      root: {
-        minHeight: 32,
-      },
-      indicator: {
-        display: "none",
-      },
-      flexContainer: {
-        justifyContent: "flex-end",
+      styleOverrides: {
+        root: {
+          minHeight: 0,
+          alignItems: "center",
+        },
+        indicator: {
+          display: "none",
+        },
+        flexContainer: {
+          gap: 4,
+        },
       },
     },
     MuiTab: {
-      root: {
-        padding: 0,
-        minHeight: 48,
-        "&.MuiTab-labelIcon .MuiTab-wrapper > *:first-child": {
-          marginBottom: 0,
-        },
+      // the same look as the toggle buttons
+      styleOverrides: {
+        root: ({ theme }) => ({
+          minHeight: 0,
+          minWidth: 40,
+          padding: `8px 16px`,
+          fontSize: "0.75rem",
+          fontWeight: 600,
+          lineHeight: 1.75,
+          borderRadius: 30,
+          "&:hover": {
+            backgroundColor: alpha(
+              theme.palette.text.primary,
+              theme.palette.action.hoverOpacity,
+            ),
+          },
+          "&.Mui-selected, &.Mui-selected:hover": {
+            backgroundColor: theme.palette.primary.main,
+            color: theme.palette.primary.contrastText,
+          },
+        }),
       },
     },
     MuiPaper: {
@@ -454,45 +496,6 @@ let theme = createTheme({
         },
       },
     },
-    // MuiTab: {
-    //   root: {
-    //     '@media screen and (min-width: 900px)': {
-    //       minWidth: 140,
-    //     },
-    //     zIndex: 1,
-    //     minHeight: 32,
-    //     backgroundColor: "#4D4D4D",
-    //     marginRight: -32,
-    //     borderTopLeftRadius: 16,
-    //     borderTopRightRadius: 16,
-    //     fontSize: "0.8rem",
-    //     '&.Mui-selected' : {
-    //       zIndex: 2,
-    //       color: "#FFF",
-    //       backgroundColor: "#343434",
-    //       borderTopLeftRadius: 24,
-    //       borderTopRightRadius: 24,
-    //       opacity: 1,
-    //     },
-    //     '&:first-child': {
-    //       borderTopLeftRadius: 24,
-    //       opacity: 0.8,
-    //     },
-    //     '&:last-child': {
-    //       zIndex: 0,
-    //       borderTopRightRadius: 24,
-    //       marginRight: 0,
-    //       opacity: 0.8,
-    //     },
-    //     '&:last-child&.Mui-selected': {
-    //       zIndex: 2,
-    //     }
-    //   },
-    //   textColorInherit: {
-    //     opacity: 1,
-    //     color: "#F1F1F0",
-    //   }
-    // }
   },
 });
 

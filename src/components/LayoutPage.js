@@ -3,7 +3,6 @@ import { useNavigate, useSearchParams, Outlet } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import { styled, useTheme } from "@mui/material/styles";
 import Box from "@mui/material/Box";
-import MuiAppBar from "@mui/material/AppBar";
 import MuiDrawer from "@mui/material/Drawer";
 import Toolbar from "@mui/material/Toolbar";
 import Typography from "@mui/material/Typography";
@@ -25,6 +24,7 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 // import Footer from "./Footer";
 import HeaderAppBar from "./HeaderAppBar";
+import PageBreadcrumbs from "./PageBreadcrumbs";
 import ListItemButtonChain from "./ListItemButtonChain";
 // import CoreUsageHeader from "./CoreUsageHeader";
 import RightDrawer from "./nomi/RightDrawer";
@@ -55,7 +55,6 @@ import {
   selectSessionCurrent,
   sessionHistoryChanged,
 } from "../features/api/sessionsSlice";
-import { selectVersionV1 } from "../features/api/pkgSlice";
 import {
   getNetworkIcon,
   isTestNetwork,
@@ -81,19 +80,22 @@ function useWeb3ChainInfo(api, setLoading) {
           console.log("error: ", e);
         });
     }
-  }, [api]);
+  }, [api, dispatch, setLoading]);
 
   return [];
 }
 
 function useScrollTop(ref, selectedPage) {
-  const [page, setPage] = React.useState(selectedPage);
+  // the page of the last render, to scroll to the top only when it changes
+  const page = React.useRef(selectedPage);
   React.useEffect(() => {
-    if (selectedPage !== page) {
-      ref.current.scrollTop = 0;
-      setPage(selectedPage);
+    if (selectedPage !== page.current) {
+      page.current = selectedPage;
+      if (ref.current) {
+        ref.current.scrollTop = 0;
+      }
     }
-  }, [selectedPage]);
+  }, [ref, selectedPage]);
 
   return [];
 }
@@ -102,26 +104,6 @@ const leftDrawerWidth = 210;
 const leftDrawerWidthClosed = 56;
 const rightDrawerWidth = 296;
 const leftDrawerHeaderHeight = 176;
-
-const AppBar = styled(MuiAppBar, {
-  shouldForwardProp: (prop) => prop !== "open",
-})(({ theme, open }) => ({
-  zIndex: theme.zIndex.drawer + 1,
-  left: theme.spacing(7),
-  width: `calc(100% - ${leftDrawerWidthClosed}px)`,
-  transition: theme.transitions.create(["width", "left"], {
-    easing: theme.transitions.easing.sharp,
-    duration: theme.transitions.duration.leavingScreen,
-  }),
-  ...(open && {
-    left: leftDrawerWidth,
-    width: `calc(100% - ${leftDrawerWidth}px)`,
-    transition: theme.transitions.create(["width", "left"], {
-      easing: theme.transitions.easing.sharp,
-      duration: theme.transitions.duration.enteringScreen,
-    }),
-  }),
-}));
 
 const LeftDrawer = styled(MuiDrawer, {
   shouldForwardProp: (prop) => prop !== "open",
@@ -613,7 +595,8 @@ function OnetOptions({
         sx={{
           overflowY: "auto",
           overflowX: "hidden",
-          height: `calc(${window.innerHeight}px - ${leftDrawerHeaderHeight + 160 + 45 * 9}px)`,
+          // the height left by the buttons above (45px each, one more with the collators)
+          height: `calc(${window.innerHeight}px - ${leftDrawerHeaderHeight + 160 + 45 * (9 + (isCollationAvailable(selectedChain) ? 1 : 0))}px)`,
         }}
       >
         <AppsOptions
@@ -823,19 +806,17 @@ function FooterLeftDrawer({ openLeftDrawer }) {
 
 function useInitSearchParams() {
   const currentSession = useSelector(selectSessionCurrent);
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const dispatch = useDispatch();
+  const urlMode = searchParams.get("mode");
   React.useEffect(() => {
-    if (searchParams.get("mode") === "live") {
+    if (urlMode === "live") {
       dispatch(modeChanged("Live"));
-    } else if (
-      searchParams.get("mode") === "history" &&
-      !isNaN(currentSession)
-    ) {
+    } else if (urlMode === "history" && !isNaN(currentSession)) {
       dispatch(modeChanged("History"));
       dispatch(sessionHistoryChanged(currentSession - 1));
     }
-  }, [currentSession]);
+  }, [dispatch, urlMode, currentSession]);
 
   return [];
 }
@@ -934,6 +915,8 @@ export default function LayoutPage({ api }) {
         break;
       case "corematch":
         window.open(`https://www.corematch.xyz/?chain=${chain}`, "_blank");
+        break;
+      default:
         break;
     }
   };
@@ -1139,6 +1122,9 @@ export default function LayoutPage({ api }) {
             onRightDrawerToggle,
           }}
         />
+        <Box sx={{ px: 2, py: 2, "&:empty": { display: "none" } }}>
+          <PageBreadcrumbs />
+        </Box>
         {/* TODO move footer to left drawer */}
         {/* <Footer small /> */}
       </Box>

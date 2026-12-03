@@ -25,7 +25,6 @@ import Skeleton from "@mui/material/Skeleton";
 import IconButton from "@mui/material/IconButton";
 import Tooltip from "@mui/material/Tooltip";
 import CircleIcon from "@mui/icons-material/Circle";
-import HistoryErasMenu from "./HistoryErasMenu";
 import Spinner from "./Spinner";
 import {
   useGetValidatorsQuery,
@@ -366,7 +365,6 @@ export default function ValidatorSessionHistoryTimelineChart({
   const { isFetching: isFetchingSession } = useGetSessionByIndexQuery({
     index: historySession,
   });
-  // const {isSuccess: isSessionSuccess } = useGetSessionsQuery({number_last_sessions: maxSessions, stats: true});
   const { isFetching } = useGetValidatorsQuery({
     address: address,
     number_last_sessions: maxSessions,
@@ -413,7 +411,6 @@ export default function ValidatorSessionHistoryTimelineChart({
       <Skeleton
         variant="rounded"
         sx={{
-          mt: 2,
           width: "100%",
           minHeight: 400,
           borderRadius: noBorderRadius ? 0 : 3,
@@ -434,10 +431,9 @@ export default function ValidatorSessionHistoryTimelineChart({
     prevCount !== paraSessions.length
   ) {
     setTimeout(
-      () => (
+      () =>
         dispatch(sessionHistoryChanged(paraSessions[paraSessions.length - 1])),
-        100
-      ),
+      100,
     );
   }
 
@@ -507,7 +503,6 @@ export default function ValidatorSessionHistoryTimelineChart({
   return (
     <Paper
       sx={{
-        mt: 2,
         p: 2,
         display: "flex",
         flexDirection: "column",
@@ -530,18 +525,10 @@ export default function ValidatorSessionHistoryTimelineChart({
       >
         <Box sx={{ minHeight: 42 }}>
           <Typography variant="h6">History Timeline</Typography>
-          {isFetchingSession ? (
-            <Skeleton variant="text" sx={{ minWidth: 128, height: "12px" }} />
-          ) : (
-            <Typography variant="subtitle2">
-              Session {historySessionSelected.six.format()} at Era{" "}
-              {historySessionSelected.eix.format()} selected
-            </Typography>
-          )}
-        </Box>
-        <Box sx={{ display: "flex" }}>
-          <HistoryErasMenu />
-          {isFetchingSession ? <Spinner size={24} /> : null}
+          <Typography variant="subtitle2">
+            Session {historySessionSelected.six.format()} at Era{" "}
+            {historySessionSelected.eix.format()} selected
+          </Typography>
         </Box>
       </Box>
       <ResponsiveContainer width="100%" height={228}>
@@ -741,51 +728,94 @@ export default function ValidatorSessionHistoryTimelineChart({
           />
         </ComposedChart>
       </ResponsiveContainer>
+      <Box sx={{ position: "relative", mt: noDots ? 1 : 2 }}>
+        <Box
+          sx={{
+            position: "absolute",
+            top: 0,
+            right: 0,
+            width: 128,
+            height: 28,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          {isFetchingSession ? <Spinner size={24} /> : null}
+        </Box>
       {!noDots ? (
         <Box
           sx={{
-            mt: 2,
-            width: "100%",
+            ml: "64px",
+            mr: "128px",
             display: "flex",
             flexDirection: "column",
             justifyContent: "center",
             alignItems: "center",
           }}
         >
-          <Box>
-            {data
-              .filter((d) => d.isPara)
-              .map((d, i) => (
-                <Tooltip
-                  key={i}
-                  title={`Grade ${d.gradeValue} at Session ${d.session.format()}`}
-                >
-                  <IconButton
-                    key={i}
-                    aria-label={d.session}
-                    onClick={() => handleClick(d.session)}
-                    size="small"
-                    sx={{
-                      mr: 1 / 4,
-                      bgcolor:
-                        historySession === d.session
-                          ? theme.palette.grey[800]
-                          : "transparent",
-                    }}
+          <Box sx={{ width: "100%", display: "flex", mb: "8px" }}>
+            {data.map((d, i) => (
+              <Box
+                key={i}
+                sx={{
+                  flex: 1,
+                  minWidth: 0,
+                  display: "flex",
+                  justifyContent: "center",
+                }}
+              >
+                {d.isPara ? (
+                  <Tooltip
+                    title={`Grade ${d.gradeValue} at Session ${d.session.format()}`}
                   >
-                    <CircleIcon
-                      fontSize="inherit"
-                      sx={{ color: theme.palette.grade[d.gradeValue] }}
-                    />
-                  </IconButton>
-                </Tooltip>
-              ))}
+                    <IconButton
+                      aria-label={d.session}
+                      onClick={() => handleClick(d.session)}
+                      size="small"
+                      sx={{
+                        width: "100%",
+                        maxWidth: 24,
+                        minWidth: 0,
+                        aspectRatio: "1 / 1",
+                        p: 0,
+                        position: "relative",
+                        ...(historySession === d.session && {
+                          "&::after": {
+                            content: '""',
+                            position: "absolute",
+                            left: "50%",
+                            // below the button, with some space to the dot
+                            bottom: -4,
+                            width: "50%",
+                            height: 2,
+                            transform: "translateX(-50%)",
+                            borderRadius: 1,
+                            bgcolor: theme.palette.text.primary,
+                          },
+                        }),
+                      }}
+                    >
+                      <CircleIcon
+                        fontSize="inherit"
+                        sx={{
+                          width: "75%",
+                          height: "75%",
+                          color: theme.palette.grade[d.gradeValue],
+                        }}
+                      />
+                    </IconButton>
+                  </Tooltip>
+                ) : null}
+              </Box>
+            ))}
           </Box>
           <Box>
             <Typography variant="caption">para-validator sessions</Typography>
           </Box>
         </Box>
-      ) : null}
+      ) : <Box sx={{ height: 28 }} />}
+      </Box>
     </Paper>
   );
 }
