@@ -145,9 +145,9 @@ export default function ValidatorPage() {
         {hasData && ["rc"].includes(chainKey) ?
           <ValBodySection address={selectedAddress} sessionIndex={sessionIndex} />
           : null}
-        {hasData && isLiveMode && validator?.is_collator &&
+        {hasData && validator?.is_collator &&
          ["ah", "pp", "bu"].includes(chainKey) ?
-          <ValCollatorSection address={selectedAddress} />
+          <ValCollatorSection address={selectedAddress} sessionIndex={sessionIndex} />
           : null}
       </Box>
 		</Box>

@@ -13,6 +13,7 @@ import {
   YAxis,
   Cell,
   ReferenceLine,
+  ReferenceArea,
   CartesianGrid,
   Tooltip as TooltipChart,
   ResponsiveContainer,
@@ -44,7 +45,12 @@ import {
 import { selectValProfileByAddress } from "../features/api/valProfilesSlice";
 import { nameDisplay } from "../util/display";
 import { gradeByRatios } from "../util/grade";
-import { calculateMVR, calculateBAR, calculateBUR } from "../util/math";
+import {
+  calculateMVR,
+  calculateBAR,
+  calculateBUR,
+  calculateMCR,
+} from "../util/math";
 
 const renderTooltip = (props, identiy, theme) => {
   const { active, payload } = props;
@@ -71,22 +77,6 @@ const renderTooltip = (props, identiy, theme) => {
         </Box>
         {data.isAuth ? (
           <Box sx={{ minWidth: "192px" }}>
-            {/* <Typography component="div" variant="caption" color="inherit" gutterBottom>
-              <b>Backing subsystem</b>
-            </Typography>
-            <Typography component="div" variant="caption" color="inherit">
-              (✓i) Seconded: {data.iv}
-            </Typography>
-            <Typography component="div" variant="caption" color="inherit">
-              (✓e) Valid: {data.ev}
-            </Typography>
-            <Typography component="div" variant="caption" color="inherit">
-              (✗) Missed: {data.mv}
-            </Typography>
-            <Divider sx={{ my: 1 }} /> */}
-            {/* <Typography component="div" variant="caption" color="inherit" gutterBottom>
-              <b>Legend</b>
-            </Typography> */}
             {data.isPara ? (
               <Box>
                 <Typography component="div" variant="caption" color="inherit">
@@ -111,6 +101,21 @@ const renderTooltip = (props, identiy, theme) => {
                   </span>
                   Authored Block Points: <b>{data.abPoints.format()}</b>
                 </Typography>
+                {data.collationPoints > 0 ? (
+                  <Typography component="div" variant="caption" color="inherit">
+                    <span
+                      style={{
+                        marginRight: "8px",
+                        color:
+                          theme.palette.grade[data.collationGrade] ??
+                          theme.palette.neutrals[300],
+                      }}
+                    >
+                      ❚
+                    </span>
+                    Collation Points: <b>{data.collationPoints.format()}</b>
+                  </Typography>
+                ) : null}
                 <Typography component="div" variant="caption" color="inherit">
                   <span
                     style={{
@@ -257,6 +262,21 @@ const renderTooltip = (props, identiy, theme) => {
                 MVR (All Para-Authorities):{" "}
                 <b>{Math.round(data.sessionMvr * 10000) / 10000}</b>
               </Typography>
+              {data.collationPoints > 0 ? (
+                <Typography component="div" variant="caption" color="inherit">
+                  <span
+                    style={{
+                      marginRight: "8px",
+                      color:
+                        theme.palette.grade[data.collationGrade] ??
+                        theme.palette.neutrals[300],
+                    }}
+                  >
+                    ❚
+                  </span>
+                  Collation Points: <b>{data.collationPoints.format()}</b>
+                </Typography>
+              ) : null}
             </Box>
             <Divider sx={{ my: 1 }} />
             <Typography component="div" variant="subtitle2" color="inherit">
@@ -271,7 +291,7 @@ const renderTooltip = (props, identiy, theme) => {
   return null;
 };
 
-const renderLegend = (theme) => {
+const renderLegend = (theme, hasCollation) => {
   return (
     <Box sx={{ mt: -1, mr: 9, display: "flex", justifyContent: "flex-end" }}>
       <Typography variant="caption" color="inherit" sx={{ mr: 1 }}>
@@ -290,6 +310,16 @@ const renderLegend = (theme) => {
         </span>
         Authored Block Points
       </Typography>
+      {hasCollation ? (
+        <Typography variant="caption" color="inherit" sx={{ mr: 1 }}>
+          <span
+            style={{ marginRight: "8px", color: theme.palette.neutrals[300] }}
+          >
+            ❚
+          </span>
+          Collation Points
+        </Typography>
+      ) : null}
       <Typography variant="caption" color="inherit" sx={{ mr: 1 }}>
         <span
           style={{ marginRight: "8px", color: theme.palette.semantics.red }}
@@ -396,7 +426,6 @@ export default function ValidatorSessionHistoryTimelineChart({
       historySessionIds,
     ),
   );
-  // const [sessionIndex, setSessionIndex] = useSessionIndex(historySession);
   const prevCount = usePrevious(paraSessions.length);
   const historySessionSelected = useSelector((state) =>
     selectSessionByIndex(state, historySession),
@@ -471,6 +500,15 @@ export default function ValidatorSessionHistoryTimelineChart({
         v.is_para && v.auth.ep - v.auth.sp >= v.auth.ab.length * 20
           ? v.auth.ep - v.auth.sp - v.auth.ab.length * 20
           : 0,
+      collationPoints: v.is_collator ? (v.collation_summary?.pt ?? 0) : 0,
+      collationGrade:
+        v.is_collator && !isUndefined(v.collation_summary)
+          ? gradeByRatios(
+              undefined,
+              undefined,
+              calculateMCR(v.collation_summary.eb, v.collation_summary.pb),
+            )
+          : undefined,
       gradeValue: gradeValue,
       valMvr: mvr,
       valBar: bar,
@@ -485,6 +523,8 @@ export default function ValidatorSessionHistoryTimelineChart({
     };
   });
 
+  const hasCollation = data.some((d) => d.collationPoints > 0);
+
   const totalDisputes = validators
     .map((v) =>
       v.is_para && !isUndefined(v.para) && !isUndefined(v.para.disputes)
@@ -494,7 +534,6 @@ export default function ValidatorSessionHistoryTimelineChart({
     .reduce((a, b) => a + b, 0);
 
   const handleClick = (newSession) => {
-    // setSessionIndex(newSession);
     if (historySession !== newSession) {
       setTimeout(() => dispatch(sessionHistoryChanged(newSession)), 50);
     }
@@ -506,12 +545,9 @@ export default function ValidatorSessionHistoryTimelineChart({
         p: 2,
         display: "flex",
         flexDirection: "column",
-        // justifyContent: 'center',
-        // alignItems: 'center',
         width: "100%",
         minHeight: noDots ? 256 : 400,
         borderRadius: noBorderRadius ? 0 : 3,
-        // bgcolor: theme.palette.neutrals[300],
         boxShadow: "rgba(149, 157, 165, 0.2) 0px 8px 24px",
       }}
     >
@@ -533,8 +569,6 @@ export default function ValidatorSessionHistoryTimelineChart({
       </Box>
       <ResponsiveContainer width="100%" height={228}>
         <ComposedChart
-          // width={500}
-          // layout="vertical"
           height={228}
           data={data}
           margin={{
@@ -549,6 +583,15 @@ export default function ValidatorSessionHistoryTimelineChart({
             vertical={false}
             horizontal={true}
           />
+          {noDots || !data.some((d) => d.session === historySession) ? null : (
+            <ReferenceArea
+              x1={historySession}
+              x2={historySession}
+              fill={theme.palette.neutrals[200]}
+              fillOpacity={0.5}
+              ifOverflow="visible"
+            />
+          )}
 
           {/* is_authority */}
           <YAxis
@@ -599,16 +642,65 @@ export default function ValidatorSessionHistoryTimelineChart({
             dataKey="pvPoints"
             stackId="points"
             barSize={12}
-            shape={<Rectangle radius={[8, 8, 0, 0]} />}
+            shape={(props) => (
+              <g>
+                <Rectangle
+                  {...props}
+                  radius={props.payload.collationPoints > 0 ? 0 : [8, 8, 0, 0]}
+                />
+                {props.height > 0 && props.payload.abPoints > 0 ? (
+                  <line
+                    x1={props.x}
+                    x2={props.x + props.width}
+                    y1={props.y + props.height}
+                    y2={props.y + props.height}
+                    stroke={theme.palette.background.paper}
+                    strokeWidth={1}
+                  />
+                ) : null}
+              </g>
+            )}
           >
             {data.map((entry, index) => (
               <Cell
                 key={`cell-${index}`}
                 cursor="pointer"
                 onClick={() => handleClick(entry.session)}
-                stroke={theme.palette.neutrals[300]}
-                strokeWidth={historySession === entry.session ? 4 : 0}
                 fill={theme.palette.grade[entry.gradeValue]}
+              />
+            ))}
+          </Bar>
+          {/* the points of the collation on top of the others */}
+          <Bar
+            dataKey="collationPoints"
+            stackId="points"
+            barSize={12}
+            shape={(props) => (
+              <g>
+                <Rectangle {...props} radius={[8, 8, 0, 0]} />
+                {props.height > 0 ? (
+                  <line
+                    x1={props.x}
+                    x2={props.x + props.width}
+                    y1={props.y + props.height}
+                    y2={props.y + props.height}
+                    stroke={theme.palette.background.paper}
+                    strokeWidth={1}
+                  />
+                ) : null}
+              </g>
+            )}
+          >
+            {data.map((entry, index) => (
+              <Cell
+                key={`cell-collation-${index}`}
+                cursor="pointer"
+                onClick={() => handleClick(entry.session)}
+
+                fill={
+                  theme.palette.grade[entry.collationGrade] ??
+                  theme.palette.neutrals[300]
+                }
               />
             ))}
           </Bar>
@@ -699,8 +791,6 @@ export default function ValidatorSessionHistoryTimelineChart({
                   key={`cell-${index}`}
                   cursor="pointer"
                   onClick={() => handleClick(entry.session)}
-                  stroke={theme.palette.neutrals[300]}
-                  strokeWidth={historySession === entry.session ? 4 : 0}
                   fill={theme.palette.semantics.red}
                 />
               ))}
@@ -723,7 +813,7 @@ export default function ValidatorSessionHistoryTimelineChart({
           />
           <Legend
             verticalAlign="top"
-            content={() => renderLegend(theme)}
+            content={() => renderLegend(theme, hasCollation)}
             height={24}
           />
         </ComposedChart>
@@ -754,7 +844,14 @@ export default function ValidatorSessionHistoryTimelineChart({
             alignItems: "center",
           }}
         >
-          <Box sx={{ width: "100%", display: "flex", mb: "8px" }}>
+          <Box
+            sx={{
+              width: "100%",
+              display: "flex",
+              mb: "8px",
+              minHeight: 44,
+            }}
+          >
             {data.map((d, i) => (
               <Box
                 key={i}
@@ -762,7 +859,8 @@ export default function ValidatorSessionHistoryTimelineChart({
                   flex: 1,
                   minWidth: 0,
                   display: "flex",
-                  justifyContent: "center",
+                  flexDirection: "column",
+                  alignItems: "center",
                 }}
               >
                 {d.isPara ? (
@@ -785,7 +883,6 @@ export default function ValidatorSessionHistoryTimelineChart({
                             content: '""',
                             position: "absolute",
                             left: "50%",
-                            // below the button, with some space to the dot
                             bottom: -4,
                             width: "50%",
                             height: 2,
@@ -807,11 +904,21 @@ export default function ValidatorSessionHistoryTimelineChart({
                     </IconButton>
                   </Tooltip>
                 ) : null}
+                {d.isPara && historySession === d.session ? (
+                  <Typography
+                    variant="caption"
+                    sx={{
+                      mt: "6px",
+                      fontSize: "0.8rem",
+                      lineHeight: 1,
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    {d.session.format()}
+                  </Typography>
+                ) : null}
               </Box>
             ))}
-          </Box>
-          <Box>
-            <Typography variant="caption">para-validator sessions</Typography>
           </Box>
         </Box>
       ) : <Box sx={{ height: 28 }} />}

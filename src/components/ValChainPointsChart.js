@@ -103,19 +103,21 @@ export function useChainOpenSlot(address, chainKey, skip) {
   };
 }
 
-export default function ValChainPointsChart({ address }) {
+export default function ValChainPointsChart({ address, sessionIndex }) {
   const theme = useTheme();
   const selectedChain = useSelector(selectChain);
   const currentSession = useSelector(selectSessionCurrent);
+  const isHistory = !isUndefined(sessionIndex);
+  const session = isHistory ? sessionIndex : currentSession;
   const skip = !isCollationAvailable(selectedChain);
   const validator = useSelector((state) =>
-    selectValidatorBySessionAndAddress(state, currentSession, address),
+    selectValidatorBySessionAndAddress(state, session, address),
   );
-  const elapsed = useSessionElapsed("rc", currentSession);
+  const elapsed = useSessionElapsed("rc", isHistory ? undefined : session);
   const open = {
-    ah: useChainOpenSlot(address, "ah", skip),
-    pp: useChainOpenSlot(address, "pp", skip),
-    bu: useChainOpenSlot(address, "bu", skip),
+    ah: useChainOpenSlot(address, "ah", skip || isHistory),
+    pp: useChainOpenSlot(address, "pp", skip || isHistory),
+    bu: useChainOpenSlot(address, "bu", skip || isHistory),
   };
 
   if (isUndefined(validator)) {
@@ -174,9 +176,11 @@ export default function ValChainPointsChart({ address }) {
       <Box sx={{ px: 1 }}>
         <Typography variant="h6">Points per service</Typography>
         <Typography variant="subtitle2">
-          {`Since the Relay session ${currentSession.format()}${
-            !isUndefined(elapsed) ? ` started (~${elapsedDisplay(elapsed)} ago)` : ""
-          }`}
+          {isHistory
+            ? `During the Relay session ${session.format()}`
+            : `Since the Relay session ${session.format()}${
+                !isUndefined(elapsed) ? ` started (~${elapsedDisplay(elapsed)} ago)` : ""
+              }`}
         </Typography>
       </Box>
       <ResponsiveContainer width="100%">

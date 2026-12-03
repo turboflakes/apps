@@ -2,6 +2,7 @@ import {
   createAction,
   createSlice,
   createEntityAdapter,
+  createSelector,
   isAnyOf,
 } from "@reduxjs/toolkit";
 import isUndefined from "lodash/isUndefined";
@@ -20,7 +21,11 @@ import {
 } from "../../util/math";
 // import { isValidAddress, addressSS58 } from "../../util/crypto";
 import { socketActions } from "./socketSlice";
-import { selectSessionByIndex } from "./sessionsSlice";
+import {
+  selectSessionByIndex,
+  selectSessionCurrent,
+  buildSessionIdsArrayHelper,
+} from "./sessionsSlice";
 import { selectIsLiveMode } from "../layout/layoutSlice";
 import { selectValGroupMvrBySessionAndGroupId } from "./valGroupsSlice";
 import { selectChainInfo } from "../chain/chainSlice";
@@ -274,6 +279,48 @@ export const {
 
 export const selectValidatorBySessionAndAddress = (state, session, address) =>
   selectValidatorById(state, `${session}_${address}`);
+
+const SESSIONS_PER_ERA = 6;
+
+export const selectEraRelayIds = createSelector(
+  [
+    (state) => selectSessionCurrent(state),
+    (_state, sessionIndex) => sessionIndex,
+    (state, sessionIndex) =>
+      selectSessionByIndex(
+        state,
+        isUndefined(sessionIndex) ? selectSessionCurrent(state) : sessionIndex,
+      ),
+  ],
+  (currentSession, sessionIndex, session) => {
+    const isHistory = !isUndefined(sessionIndex);
+    const baseSession = isHistory ? sessionIndex : currentSession;
+    const eraFirst = baseSession - Math.max((session?.esix ?? 1) - 1, 0);
+    const previousSessions = Math.max(currentSession - eraFirst, 0);
+    const relayIds = isHistory
+      ? Array.from(
+          { length: Math.min(SESSIONS_PER_ERA, previousSessions) },
+          (_, i) => eraFirst + i,
+        )
+      : [
+          ...buildSessionIdsArrayHelper(currentSession - 1, previousSessions),
+          currentSession,
+        ];
+    return { isHistory, session, relayIds, previousSessions };
+  },
+);
+
+export const selectEraRelayValidators = createSelector(
+  [
+    (state, _address, sessionIndex) =>
+      selectEraRelayIds(state, sessionIndex).relayIds,
+    (state) => state.validators.entities,
+    (_state, address) => address,
+  ],
+  (relayIds, entities, address) =>
+    relayIds.map((id) => entities[`${id}_${address}`]),
+);
+
 export const selectValidatorsByAddressAndSessions = (
   state,
   address,

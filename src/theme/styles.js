@@ -353,6 +353,12 @@ let theme = createTheme({
     MuiDataGrid: {
       styleOverrides: {
         root: {
+          backgroundColor: "#FFF",
+          width: "100%",
+          borderRadius: 0,
+          border: 0,
+          "& .MuiDataGrid-footerContainer": { borderTop: 0 },
+          "& .MuiDataGrid-cell:focus": { border: 0 },
           "& .MuiDataGrid-columnHeader:focus, & .MuiDataGrid-columnHeader:focus-within":
             { outline: "none" },
           "& .MuiDataGrid-cell:focus, & .MuiDataGrid-cell:focus-within": {

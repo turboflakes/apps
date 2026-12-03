@@ -12,18 +12,16 @@ import {
   YAxis,
   CartesianGrid,
   Tooltip,
+  ReferenceLine,
   ResponsiveContainer,
 } from "recharts";
 import { useChainOpenSlot } from "./ValChainPointsChart";
 import {
   useGetValidatorsQuery,
-  selectValidatorBySessionAndAddress,
+  selectEraRelayIds,
+  selectEraRelayValidators,
 } from "../features/api/validatorsSlice";
-import {
-  selectSessionByIndex,
-  selectSessionCurrent,
-  buildSessionIdsArrayHelper,
-} from "../features/api/sessionsSlice";
+import { useGetSessionByIndexQuery } from "../features/api/sessionsSlice";
 import { selectChain } from "../features/chain/chainSlice";
 import { isCollationAvailable, getCollationChainName } from "../constants";
 
@@ -57,21 +55,14 @@ const renderTooltip = (props) => {
 
 // Blocks authored and expected by a stash in a system chain on each relay
 // session of the era, from the same data as `ValChainBlocksDonutChart`
-export default function ValChainBlocksLineChart({ address, chainKey }) {
+export default function ValChainBlocksLineChart({ address, chainKey, sessionIndex }) {
   const theme = useTheme();
   const selectedChain = useSelector(selectChain);
-  const currentSession = useSelector(selectSessionCurrent);
-  const session = useSelector((state) =>
-    selectSessionByIndex(state, currentSession),
-  );
   const skip = !isCollationAvailable(selectedChain);
-
-  // relay sessions of the era, up to the current one
-  const previousSessions = Math.max((session?.esix ?? 1) - 1, 0);
-  const relayIds = [
-    ...buildSessionIdsArrayHelper(currentSession - 1, previousSessions),
-    currentSession,
-  ];
+  const { isHistory, session, relayIds, previousSessions } = useSelector(
+    (state) => selectEraRelayIds(state, sessionIndex),
+  );
+  useGetSessionByIndexQuery({ index: sessionIndex }, { skip: !isHistory });
   useGetValidatorsQuery(
     {
       address,
@@ -80,13 +71,10 @@ export default function ValChainBlocksLineChart({ address, chainKey }) {
       summary: false,
       fetch_peers: true,
     },
-    { skip: skip || previousSessions < 1 },
+    { skip: skip || isUndefined(session) || previousSessions < 1 },
   );
   const relayValidators = useSelector(
-    (state) =>
-      relayIds.map((id) =>
-        selectValidatorBySessionAndAddress(state, id, address),
-      ),
+    (state) => selectEraRelayValidators(state, address, sessionIndex),
     shallowEqual,
   );
   const { paraId } = useChainOpenSlot(address, chainKey, skip);
@@ -118,7 +106,7 @@ export default function ValChainBlocksLineChart({ address, chainKey }) {
       <Box sx={{ px: 1 }}>
         <Typography variant="h6">Blocks per session</Typography>
         <Typography variant="subtitle2" sx={{ height: 16 }}>
-          {`At ${getCollationChainName(selectedChain, chainKey)} since era ${session.eix.format()} started`}
+          {`At ${getCollationChainName(selectedChain, chainKey)} per Relay session ${isHistory ? "during" : "since"} era ${session.eix.format()}${isHistory ? "" : " started"}`}
         </Typography>
       </Box>
       <Box sx={{ flex: 1, minHeight: 0 }}>
@@ -147,6 +135,13 @@ export default function ValChainBlocksLineChart({ address, chainKey }) {
               width={32}
               axisLine={{ stroke: "#C8C9CC", strokeWidth: 1 }}
             />
+            {isHistory && data.some((d) => d.six === sessionIndex) ? (
+              <ReferenceLine
+                x={sessionIndex}
+                stroke={theme.palette.neutrals[200]}
+                strokeWidth={2}
+              />
+            ) : null}
             <Tooltip content={renderTooltip} />
             <Line
               isAnimationActive={false}
