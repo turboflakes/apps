@@ -37,21 +37,17 @@ const renderTooltip = (props) => {
   return null;
 };
 
-export default function GradesPieChart({data, size, dark, showNetworkIcon}) {
+export default function GradesPieChart({data, size, dark, showNetworkIcon, children}) {
   const theme = useTheme();
   const selectedChain = useSelector(selectChain);
   return (
     <Box
         sx={{
-          // p: 2,
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'flex-end',
           alignItems: 'flex-end',
           width: size === "lg" ? 288 : (size === "md" ? 208 : 64),
-          // height: '100%',
-          // borderRadius: 3,
-          // boxShadow: 'rgba(149, 157, 165, 0.2) 0px 8px 24px'
         }}
         >
           <Box sx={{display: 'flex', justifyContent: 'center', alignItems: 'center', position: 'relative'}}>
@@ -59,7 +55,6 @@ export default function GradesPieChart({data, size, dark, showNetworkIcon}) {
               <Box sx={{
                 position: 'absolute',
                 display: 'flex', justifyContent: 'center', alignItems: 'center',
-                bgcolor: '#fff',
                 width: 254,
                 height: 254,
                 borderRadius: "50%",
@@ -121,6 +116,7 @@ export default function GradesPieChart({data, size, dark, showNetworkIcon}) {
                 wrapperStyle={{ zIndex: 100 }}
                 content={renderTooltip} />
             </PieChart>
+            {children}
         </Box>
     </Box>
   );

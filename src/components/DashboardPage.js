@@ -15,12 +15,15 @@ import PoolsValidatorsRankingBox from "./PoolsValidatorsRankingBox";
 import NetVerticalTabs from "./NetVerticalTabs";
 import GradesBox from "./GradesBox";
 import NetPoolHistoryBox from "./NetPoolHistoryBox";
+import CollationTopGradeBadge from "./CollationTopGradeBadge";
 import onetSVG from "../assets/onet.svg";
 import { selectSessionCurrent } from "../features/api/sessionsSlice";
 import { selectMaxHistorySessions } from "../features/layout/layoutSlice";
 import { selectIsSocketConnected } from "../features/api/socketSlice";
 import { selectChain } from "../features/chain/chainSlice";
 import { getNetworkName, getNetworkURL } from "../constants";
+
+const CHAIN_KEYS = ["bu", "pp", "ah"];
 
 const SKILLS = [
   "explorer",
@@ -147,7 +150,25 @@ export default function DashboardPage() {
           </Grid>
 
           <Grid sx={{ mt: 8 }} item xs={5}>
-            <GradesBox sessionIndex={currentSession} size="lg" />
+            <GradesBox sessionIndex={currentSession} size="lg">
+              {CHAIN_KEYS.map((chainKey, i) => {
+                const angle = ((90 + i * 34) * Math.PI) / 180;
+                return (
+                  <Box
+                    key={chainKey}
+                    sx={{
+                      position: "absolute",
+                      left: 136 + 134 * Math.cos(angle),
+                      top: 136 + 134 * Math.sin(angle),
+                      // the donut of the badge (48px) is centered on the edge
+                      transform: "translate(-50%, -24px)",
+                    }}
+                  >
+                    <CollationTopGradeBadge chainKey={chainKey} />
+                  </Box>
+                );
+              })}
+            </GradesBox>
           </Grid>
 
           <Grid item xs={12} sx={{ my: 2 }}>

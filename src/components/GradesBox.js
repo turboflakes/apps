@@ -19,7 +19,7 @@ import { selectGradesBySession } from "../features/api/sessionsSlice";
 
 const grades = ["A+", "A", "B+", "B", "C+", "C", "D+", "D", "F"];
 
-export default function GradesBox({ sessionIndex, size }) {
+export default function GradesBox({ sessionIndex, size, children }) {
   const theme = useTheme();
   useGetValidatorsQuery(
     {
@@ -100,20 +100,17 @@ export default function GradesBox({ sessionIndex, size }) {
   return (
     <Box
       sx={{
-        // m: 2,
         p: 2,
         display: "flex",
         flexDirection: "column",
-        // justifyContent: 'center',
-        // alignItems: 'center',
         width: "100%",
         height: 320,
-        // borderRadius: 3,
-        // boxShadow: 'rgba(149, 157, 165, 0.2) 0px 8px 24px'
       }}
     >
       <Box sx={{ display: "flex" }}>
-        <GradesPieChart data={gradesData} size={size} showNetworkIcon />
+        <GradesPieChart data={gradesData} size={size} showNetworkIcon>
+          {children}
+        </GradesPieChart>
         <Box
           sx={{ ml: 4, display: "flex", flexDirection: "column", width: 144 }}
         >
