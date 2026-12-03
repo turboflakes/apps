@@ -84,6 +84,9 @@ export default function ValHeaderBox({address, sessionIndex, isLoading}) {
           }}>
             <Grid container spacing={2}>
               {/* first row */}
+              {isLiveMode && !(disputesTotal > 0) ? (
+                <Grid item xs={12} md={3} sx={{ display: { xs: 'none', md: 'block' } }} />
+              ) : null}
               <Grid item xs={12} md={3}>
                 {isLiveMode ?
                   <ValStateBox address={address} sessionIndex={sessionIndex} /> :
@@ -94,15 +97,23 @@ export default function ValHeaderBox({address, sessionIndex, isLoading}) {
                     <ValAuthoredBlocksBox address={address} /> :
                     <ValAuthoredBlocksHistoryBox address={address} maxSessions={maxHistorySessions} /> }
               </Grid>
-              <Grid item xs={12} md={isLiveMode ? 3 : 3}>
+              {disputesTotal > 0 ? (
+                <Grid item xs={12} md={3}>
                   {isLiveMode ?
-                    <ValSessionPointsBox address={address} /> :
-                    <ValEraPointsHistoryBox address={address} maxSessions={maxHistorySessions} /> }
-              </Grid>
+                    <ValDisputesBox address={address} /> :
+                    <ValDisputesHistoryBox address={address} maxSessions={maxHistorySessions} />}
+                </Grid>
+              ) : (
+                !isLiveMode ? (
+                  <Grid item xs={12} md={3}>
+                    <ValInclusionBox address={address} maxSessions={maxHistorySessions} />
+                  </Grid>
+                ) : null
+              )}
               <Grid item xs={12} md={3}>
                   {isLiveMode ?
-                    <ValEraPointsBox address={address} /> :
-                    <ValInclusionBox address={address} maxSessions={maxHistorySessions} /> }
+                  <ValEraPointsBox address={address} /> :
+                  <ValParaInclusionBox address={address} maxSessions={maxHistorySessions} /> }
               </Grid>
               {/* second row */}
               <Grid item xs={12} md={3}>
@@ -122,15 +133,9 @@ export default function ValHeaderBox({address, sessionIndex, isLoading}) {
                     <ValBackingPointsHistoryBox address={address} maxSessions={maxHistorySessions} /> }
               </Grid>
               <Grid item xs={12} md={3}>
-                { disputesTotal > 0 ? (
-                    isLiveMode ?
-                      <ValDisputesBox address={address} />  :
-                      <ValDisputesHistoryBox address={address} maxSessions={maxHistorySessions}/>
-                  ) : (
-                    !isLiveMode ?
-                      <ValParaInclusionBox address={address} maxSessions={maxHistorySessions} /> :
-                      null
-                  ) }
+                {isLiveMode ?
+                    <ValSessionPointsBox address={address} /> :
+                    <ValEraPointsHistoryBox address={address} maxSessions={maxHistorySessions} /> }
               </Grid>
             </Grid>
           </Box>

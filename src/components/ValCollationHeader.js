@@ -4,6 +4,7 @@ import Grid from "@mui/material/Grid";
 import ValCollationSlotBox from "./ValCollationSlotBox";
 import ValCollationBlocksBox from "./ValCollationBlocksBox";
 import ValCollationPointsBox from "./ValCollationPointsBox";
+import ValCollationPointsHistoryBox from "./ValCollationPointsHistoryBox";
 import ValCollationMcrBox from "./ValCollationMcrBox";
 import ValCollationEraPointsBox from "./ValCollationEraPointsBox";
 import ValCollationInclusionBox from "./ValCollationInclusionBox";
@@ -48,8 +49,19 @@ export default function ValCollationHeader({ address, isLiveMode, maxSessions })
           <Grid item xs={12} md={3}>
             <ValCollationMcrBox address={address} maxSessions={sessions} />
           </Grid>
+          {!isLiveMode ? (
+            <Grid item xs={12} md={3}>
+                <ValCollationInclusionBox address={address} maxSessions={maxSessions} />
+            </Grid>) : null }
           <Grid item xs={12} md={3}>
-            <ValCollationPointsBox address={address} maxSessions={sessions} />
+            {isLiveMode ? (
+              <ValCollationPointsBox address={address} />
+            ) : (
+              <ValCollationPointsHistoryBox
+                address={address}
+                maxSessions={maxSessions}
+              />
+            )}
           </Grid>
           <Grid item xs={12} md={3}>
             {isLiveMode ? (
@@ -61,10 +73,6 @@ export default function ValCollationHeader({ address, isLiveMode, maxSessions })
               />
             )}
           </Grid>
-          {!isLiveMode ? (
-            <Grid item xs={12} md={3}>
-                <ValCollationInclusionBox address={address} maxSessions={maxSessions} />
-            </Grid>) : null }
         </Grid >
       </Grid >
     </React.Fragment>
