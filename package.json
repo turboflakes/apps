@@ -1,6 +1,6 @@
 {
   "name": "apps",
-  "version": "0.31.2",
+  "version": "0.32.0",
   "homepage": "https://apps.turboflakes.io",
   "private": true,
   "dependencies": {
