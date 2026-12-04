@@ -5,7 +5,6 @@ import isUndefined from "lodash/isUndefined";
 import Paper from "@mui/material/Paper";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
-import Skeleton from "@mui/material/Skeleton";
 import {
   AreaChart,
   Area,
@@ -16,6 +15,7 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import PoolHistoryToggle from "./PoolHistoryToggle";
+import OnetWatermarkBox from "./OnetWatermarkBox";
 import UpdatedAtBlockNumber from "./UpdatedAtBlockNumber";
 import { useGetPoolsQuery } from "../features/api/poolsSlice";
 import {
@@ -28,7 +28,7 @@ import {
 import { selectPoolBySessionAndPoolId } from "../features/api/poolsSlice";
 import { selectMaxHistorySessions } from "../features/layout/layoutSlice";
 import { selectChainInfo } from "../features/chain/chainSlice";
-import { stakeDisplay, convertToIU } from "../util/display";
+import { stakeDisplay } from "../util/display";
 
 const LABEL = {
   members: "Members",
@@ -126,16 +126,17 @@ export default function NetPoolHistoryBox({ sessionIndex, skip }) {
 
   if (isFetching) {
     return (
-      <Skeleton
-        variant="rounded"
+      <Box
         sx={{
+          position: "relative",
           width: "100%",
           height: 409,
           borderRadius: 3,
           boxShadow: "rgba(149, 157, 165, 0.2) 0px 8px 24px",
-          bgcolor: "white",
         }}
-      />
+      >
+        <OnetWatermarkBox />
+      </Box>
     );
   }
 
@@ -167,14 +168,10 @@ export default function NetPoolHistoryBox({ sessionIndex, skip }) {
         pt: 2,
         pl: 2,
         display: "flex",
-        // justifyContent: 'space-between',
         flexDirection: "column",
-        // alignItems: 'center',
         width: "100%",
         height: 409,
         borderRadius: 3,
-        // borderTopLeftRadius: '24px',
-        // borderTopRightRadius: '24px',
         boxShadow: "rgba(149, 157, 165, 0.2) 0px 8px 24px",
       }}
     >

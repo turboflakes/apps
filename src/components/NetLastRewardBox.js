@@ -6,7 +6,6 @@ import groupBy from 'lodash/groupBy';
 import Paper from '@mui/material/Paper';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
-import Skeleton from '@mui/material/Skeleton';
 import { ComposedChart, Bar, XAxis, YAxis, Tooltip, Cell, Rectangle, ResponsiveContainer } from 'recharts';
 import {
   useGetSessionsQuery,
@@ -15,6 +14,7 @@ import {
   selectChainInfo
 } from '../features/chain/chainSlice';
 import { stakeDisplay } from '../util/display';
+import OnetWatermarkBox from './OnetWatermarkBox';
 
  const renderTooltip = (props, theme, chainInfo) => {
   const { active, payload } = props;
@@ -56,13 +56,17 @@ export default function NetTotalStakedBox({sessionIndex, maxSessions}) {
   const {data, isSuccess, isFetching } = useGetSessionsQuery({from: sessionIndex - maxSessions, to: sessionIndex - 1, netstats: true}, {refetchOnMountOrArgChange: true, skip: isNaN(sessionIndex)});
 
   if (isFetching || isUndefined(data) || isUndefined(chainInfo)) {
-    return (<Skeleton variant="rounded" sx={{
-      width: '100%',
-      height: 256,
-      borderRadius: 3,
-      boxShadow: 'rgba(149, 157, 165, 0.2) 0px 8px 24px',
-      bgcolor: 'white'
-    }} />)
+    return (
+      <Box sx={{
+        position: 'relative',
+        width: '100%',
+        height: 256,
+        borderRadius: 3,
+        boxShadow: 'rgba(149, 157, 165, 0.2) 0px 8px 24px',
+      }}>
+        <OnetWatermarkBox />
+      </Box>
+    )
   }
 
   if (!isSuccess) {
@@ -89,14 +93,10 @@ export default function NetTotalStakedBox({sessionIndex, maxSessions}) {
         pt: 2,
         pl: 2,
         display: 'flex',
-        // justifyContent: 'space-between',
         flexDirection: 'column',
-        // alignItems: 'center',
         width: '100%',
         height: 256,
         borderRadius: 3,
-        // borderTopLeftRadius: '24px',
-        // borderTopRightRadius: '24px',
         boxShadow: 'rgba(149, 157, 165, 0.2) 0px 8px 24px',
       }}
       >

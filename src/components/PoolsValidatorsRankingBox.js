@@ -14,8 +14,8 @@ import Identicon from '@polkadot/react-identicon';
 import Skeleton from '@mui/material/Skeleton';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import Tooltip from './Tooltip';
-import Spinner from './Spinner';
 import PaginationBox from './PaginationBox';
+import OnetWatermarkBox from './OnetWatermarkBox';
 import {
   useGetValidatorsQuery,
   selectValidatorPoolCounterBySessionAndAddress,
@@ -126,20 +126,16 @@ export default function PoolsValidatorsRankingBox({sessionIndex, maxSessions, sk
         </Box>
       </Box>
       <Box sx={{ height: 308, display: 'flex', flexDirection: 'column'}}>
-        {isFetching ?
-          <Box sx={{ height:"100%", display: 'flex', justifyContent: 'center', alignItems: 'center'}}>
-            <Spinner size={32}/>
-          </Box>
-          : (isSuccess ?
+        {isSuccess && !isFetching ?
             <List dense sx={{
               overflow: 'auto',
             }}>
               {ranking.slice(page * PAGE_SIZE, (page * PAGE_SIZE) + PAGE_SIZE).map((v, i) =>
                 (<ItemButtom key={i} address={v.address} sessionIndex={sessionIndex} rank={i + (page * PAGE_SIZE) + 1} />))}
-            </List> : null)
-        }
+            </List> : null}
       </Box>
       <PaginationBox page={page} totalSize={RANK_SIZE} pageSize={PAGE_SIZE} onChange={handlePageChange} />
+      {skip || isFetching ? <OnetWatermarkBox /> : null}
       {/* bottom left corner of the box, same height and bottom padding as the pagination buttons (30px) */}
       <Box sx={{ position: 'absolute', left: 16, bottom: 16, height: 30, display: 'flex', alignItems: 'center' }}>
         <Tooltip
