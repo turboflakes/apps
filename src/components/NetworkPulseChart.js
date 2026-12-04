@@ -198,10 +198,10 @@ export default function NetworkPulseChart({ sessionIndex, skip }) {
           />
         </Box>
         <Typography variant="caption" sx={{ alignSelf: "flex-end" }}>
-          network pulse in the last{" "}
+          network pulse over the last{" "}
           {isUndefined(avgBlockTime)
             ? `${blocks.length} finalized blocks`
-            : `~${elapsedDisplay(blocks.length * avgBlockTime)}`}
+            : `~${elapsedDisplay(blocks.length * avgBlockTime).replace(/ 0min$/, "")}`}
         </Typography>
       </Box>
       <Box sx={{ height: "100%" }}>
