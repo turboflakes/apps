@@ -14,6 +14,7 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from "recharts";
+import OnetWatermarkBox from "./OnetWatermarkBox";
 import {
   useGetSlotsQuery,
   useGetSlotCurrentQuery,
@@ -113,7 +114,19 @@ export default function CollatorsCumulativePointsChart({ chainKey }) {
     });
 
   if (isUndefined(session) || !data.length) {
-    return null;
+    return (
+      <Box
+        sx={{
+          position: "relative",
+          width: "100%",
+          height: 320,
+          borderRadius: 3,
+          boxShadow: "rgba(149, 157, 165, 0.2) 0px 8px 24px",
+        }}
+      >
+        <OnetWatermarkBox />
+      </Box>
+    );
   }
 
   return (
