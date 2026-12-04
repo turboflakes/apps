@@ -1,5 +1,6 @@
 import * as React from "react";
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
+import { useNavigate } from "react-router-dom";
 import { useTheme } from "@mui/material/styles";
 import Grid from "@mui/material/Grid";
 import Box from "@mui/material/Box";
@@ -18,10 +19,18 @@ import NetPoolHistoryBox from "./NetPoolHistoryBox";
 import CollationTopGradeBadge from "./CollationTopGradeBadge";
 import onetSVG from "../assets/onet.svg";
 import { selectSessionCurrent } from "../features/api/sessionsSlice";
-import { selectMaxHistorySessions } from "../features/layout/layoutSlice";
+import {
+  selectMaxHistorySessions,
+  pageChanged,
+  chainKeyChanged,
+} from "../features/layout/layoutSlice";
 import { selectIsSocketConnected } from "../features/api/socketSlice";
 import { selectChain } from "../features/chain/chainSlice";
-import { getNetworkName, getNetworkURL } from "../constants";
+import {
+  getNetworkName,
+  getNetworkURL,
+  isCollationAvailable,
+} from "../constants";
 
 const CHAIN_KEYS = ["bu", "pp", "ah"];
 
@@ -36,6 +45,8 @@ const SKILLS = [
 
 export default function DashboardPage() {
   const theme = useTheme();
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
   const [index, setIndex] = React.useState(0);
   const selectedChain = useSelector(selectChain);
   const isSocketConnected = useSelector(selectIsSocketConnected);
@@ -51,6 +62,12 @@ export default function DashboardPage() {
     }, 6000);
     return () => clearInterval(interval);
   }, [index]);
+
+  const handleGradesClick = () => {
+    dispatch(chainKeyChanged("rc"));
+    dispatch(pageChanged("insights"));
+    navigate("/insights");
+  };
 
   if (!isSocketConnected) {
     // TODO websocket/network disconnected page
@@ -150,17 +167,20 @@ export default function DashboardPage() {
           </Grid>
 
           <Grid sx={{ mt: 8 }} item xs={5}>
-            <GradesBox sessionIndex={currentSession} size="lg">
-              {CHAIN_KEYS.map((chainKey, i) => {
+            <GradesBox
+              sessionIndex={currentSession}
+              size="lg"
+              onClick={handleGradesClick}
+            >
+              {isCollationAvailable(selectedChain) && CHAIN_KEYS.map((chainKey, i) => {
                 const angle = ((90 + i * 34) * Math.PI) / 180;
                 return (
                   <Box
                     key={chainKey}
                     sx={{
                       position: "absolute",
-                      left: 136 + 134 * Math.cos(angle),
-                      top: 136 + 134 * Math.sin(angle),
-                      // the donut of the badge (48px) is centered on the edge
+                      left: 136 + 138 * Math.cos(angle),
+                      top: 136 + 138 * Math.sin(angle),
                       transform: "translate(-50%, -24px)",
                     }}
                   >

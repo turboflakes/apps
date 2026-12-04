@@ -43,14 +43,14 @@ export default function CollationTopGradeBadge({ chainKey }) {
   const grades = collators
     .map((c) => gradeByRatios(undefined, undefined, calculateMCR(c.eb, c.pb)))
     .filter((g) => g !== "-");
-  // the grade with the most collators
   const counts = grades.reduce(
     (acc, g) => ({ ...acc, [g]: (acc[g] ?? 0) + 1 }),
     {},
   );
   const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
 
-  const handleOnClick = () => {
+  const handleOnClick = (event) => {
+    event.stopPropagation();
     dispatch(chainKeyChanged(chainKey));
     dispatch(pageChanged("collators"));
     navigate("/collators");
@@ -69,17 +69,18 @@ export default function CollationTopGradeBadge({ chainKey }) {
       }}
     >
       {isUndefined(top) ? (
-        <Skeleton variant="circular" width={SIZE} height={SIZE} />
+        // including the 2px border of the badge
+        <Skeleton variant="circular" width={SIZE + 4} height={SIZE + 4} />
       ) : (
-        // a disc with a thin border behind the donut
         <Box
           sx={{
             position: "relative",
             width: SIZE,
             height: SIZE,
             borderRadius: "50%",
-            bgcolor: theme.palette.background.paper,
-            border: `1px solid ${theme.palette.divider}`,
+            border: `2px solid ${theme.palette.background.paper}`,
+            background: `radial-gradient(circle closest-side, ${theme.palette.background.paper} 20%, #E6E6E4 72%)`,
+            boxShadow: 'rgba(255, 255, 255, 0.1) 0px 1px 1px 0px inset, rgba(50, 50, 93, 0.25) 0px 50px 100px -20px, rgba(0, 0, 0, 0.3) 0px 30px 60px -30px',
             boxSizing: "content-box",
           }}
         >
@@ -113,8 +114,6 @@ export default function CollationTopGradeBadge({ chainKey }) {
               top: "50%",
               left: "50%",
               transform: "translate(-50%, -50%)",
-              fontSize: 11,
-              fontWeight: "bold",
               color: theme.palette.primary.main,
               pointerEvents: "none",
             }}
@@ -125,7 +124,7 @@ export default function CollationTopGradeBadge({ chainKey }) {
       )}
       <Typography
         variant="caption"
-        sx={{ mt: 0.5, fontSize: 10, fontWeight: "bold", whiteSpace: "nowrap" }}
+        sx={{ mt: 0.5, whiteSpace: "nowrap" }}
       >
         {name}
       </Typography>

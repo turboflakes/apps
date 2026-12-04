@@ -19,7 +19,7 @@ import { selectGradesBySession } from "../features/api/sessionsSlice";
 
 const grades = ["A+", "A", "B+", "B", "C+", "C", "D+", "D", "F"];
 
-export default function GradesBox({ sessionIndex, size, children }) {
+export default function GradesBox({ sessionIndex, size, onClick, children }) {
   const theme = useTheme();
   useGetValidatorsQuery(
     {
@@ -108,14 +108,18 @@ export default function GradesBox({ sessionIndex, size, children }) {
       }}
     >
       <Box sx={{ display: "flex" }}>
-        <GradesPieChart data={gradesData} size={size} showNetworkIcon>
+        <GradesPieChart
+          data={gradesData}
+          size={size}
+          onClick={onClick}
+          showNetworkName
+        >
           {children}
         </GradesPieChart>
         <Box
           sx={{ ml: 4, display: "flex", flexDirection: "column", width: 144 }}
         >
           <Box sx={{ ml: 1, display: "flex" }}>
-            {/* <Typography variant="caption">validator grades</Typography> */}
             <Tooltip
               disableFocusListener
               placement="bottom-end"
@@ -134,13 +138,6 @@ export default function GradesBox({ sessionIndex, size, children }) {
             {gradesData.map((g, i) => (
               <ListItem
                 key={i}
-                sx={
-                  {
-                    // bgcolor: theme.palette.grade[g],
-                    // borderBottom: `1px solid ${theme.palette.divider}`,
-                    // '+ :last-child': { borderBottom: 'none'}
-                  }
-                }
                 secondaryAction={
                   <Typography variant="caption">{`${Math.round(g.value * 100) / 100}%`}</Typography>
                 }
