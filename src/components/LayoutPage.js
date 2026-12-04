@@ -108,6 +108,9 @@ const leftDrawerHeaderHeight = 176;
 const LeftDrawer = styled(MuiDrawer, {
   shouldForwardProp: (prop) => prop !== "open",
 })(({ theme, open, chain }) => ({
+  "& .MuiListItemButton-root": {
+    borderRadius: 0,
+  },
   "& .MuiDrawer-paper": {
     position: "relative",
     whiteSpace: "nowrap",
