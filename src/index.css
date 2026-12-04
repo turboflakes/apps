@@ -50,3 +50,14 @@ pre {
   font-weight: 700;
   font-style: normal;
 }
+
+/* used by the status dots, eg. `animation: pulse 1s infinite ease-in-out alternate` */
+@keyframes pulse {
+  from,
+  to {
+    transform: scale3d(1, 1, 1);
+  }
+  50% {
+    transform: scale3d(1.05, 1.05, 1.05);
+  }
+}
