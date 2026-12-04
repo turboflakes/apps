@@ -6,7 +6,7 @@ import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import Container from "@mui/material/Container";
 import Link from "@mui/material/Link";
-import SessionPerformance600Timeline from "./SessionPerformance600Timeline";
+import NetworkPulseChart from "./NetworkPulseChart";
 import NetTotalStakedBox from "./NetTotalStakedBox";
 import NetLastRewardBox from "./NetLastRewardBox";
 import HistoryErasMenu from "./HistoryErasMenu";
@@ -172,7 +172,7 @@ export default function DashboardPage() {
           </Grid>
 
           <Grid item xs={12} sx={{ my: 2 }}>
-            <SessionPerformance600Timeline
+            <NetworkPulseChart
               sessionIndex={currentSession}
               skip={isNaN(currentSession)}
             />

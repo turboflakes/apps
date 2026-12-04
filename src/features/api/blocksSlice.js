@@ -77,7 +77,7 @@ export const socketBlocksReceived = createAction("blocks/blocksReceived");
 // Slice
 export const blocksAdapter = createEntityAdapter({
   selectId: (data) => data.block_number,
-  sortComparer: (a, b) => a.block_number > b.block_number,
+  sortComparer: (a, b) => a.block_number - b.block_number,
 });
 
 export const matchBlockReceived = isAnyOf(
