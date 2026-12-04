@@ -122,32 +122,70 @@ export default function DashboardPage() {
                     }}
                   ></Box>
                   <Box sx={{ width: 544, ml: 2 }}>
-                    <Typography component="h1" variant="h3" align="left">
+                    <Box
+                      sx={{
+                        display: "inline-flex",
+                        flexDirection: "column",
+                        alignItems: "flex-start",
+                      }}
+                    >
+                      <Box sx={{ width: 0, minWidth: "100%" }}>
+                        {/* `textLength` stretches or shrinks the text to the width */}
+                        <svg width="100%" height={16}>
+                          <text
+                            x="0"
+                            y="12"
+                            textLength="100%"
+                            lengthAdjust="spacingAndGlyphs"
+                            fill={theme.typography.caption.color}
+                            style={{
+                              fontFamily: theme.typography.caption.fontFamily,
+                              fontSize: theme.typography.caption.fontSize,
+                            }}
+                          >
+                            substrate blockchain analytics
+                          </text>
+                        </svg>
+                      </Box>
                       <Typography
-                        component="div"
-                        variant="h5"
-                        sx={{ fontWeight: 400 }}
+                        variant="h2"
+                        component="h1"
+                        sx={{
+                          fontSize: "4.5rem",
+                          fontWeight: 900,
+                          lineHeight: 1,
+                          whiteSpace: "nowrap",
+                        }}
                       >
-                        Substrate Blockchain Analytics
+                        ONE-T
                       </Typography>
-                      {`ONE-T // ${SKILLS[index]} bot`}
                       <Typography component="div" variant="subtitle">
-                        by Turboflakes
+                        by{" "}
+                        <Link
+                          href="https://turboflakes.io"
+                          target="_blank"
+                          rel="noreferrer"
+                          color="inherit"
+                          underline="hover"
+                        >
+                          Turboflakes
+                        </Link>
                       </Typography>
-                    </Typography>
+                    </Box>
                   </Box>
                 </Box>
-                <Typography sx={{ my: 4 }} variant="subtitle1" align="left">
-                  Monitor and explore the{" "}
+                <Typography
+                  sx={{ my: 4, fontSize: "1.25rem", lineHeight: 1.6 }}
+                  variant="subtitle1"
+                  align="left"
+                >
+                  {`Explore the `}
                   <Link
                     sx={{
                       fontWeight: 600,
                       textDecoration: "underline",
                       textDecorationThickness: 4,
-                      textDecorationColor:
-                        selectedChain === "polkadot"
-                          ? theme.palette.polkadot
-                          : theme.palette.background.secondary,
+                      textDecorationColor: theme.palette.background.secondary,
                       "&:hover": {
                         textDecorationThickness: 5,
                       },
@@ -158,15 +196,12 @@ export default function DashboardPage() {
                     color="inherit"
                   >
                     {getNetworkName(selectedChain)}
-                  </Link>{" "}
-                  network — search for your favourite Validators or Nomination
-                  Pools and visualize historic or realtime blockchain data
-                  analytics
+                  </Link>
+                  {` network. Discover ${isCollationAvailable(selectedChain) ? "Metanodes, Validators and Collators" : "Validators and Nomination pools"}, monitor their performance, and explore historical and real-time analytics.`}
                 </Typography>
               </Box>
             </Box>
           </Grid>
-
           <Grid sx={{ mt: 8 }} item xs={5}>
             <GradesBox
               sessionIndex={currentSession}
