@@ -14,6 +14,7 @@ import HistoryErasMenu from "./HistoryErasMenu";
 import ValidatorsRankingBox from "./ValidatorsRankingBox";
 import PoolsValidatorsRankingBox from "./PoolsValidatorsRankingBox";
 import NetVerticalTabs from "./NetVerticalTabs";
+import CollationChainsSlotsLane from "./CollationChainsSlotsLane";
 import GradesBox from "./GradesBox";
 import NetPoolHistoryBox from "./NetPoolHistoryBox";
 import CollationTopGradeBadge from "./CollationTopGradeBadge";
@@ -198,7 +199,14 @@ export default function DashboardPage() {
             />
           </Grid>
 
-          <Grid item xs={12}>
+          {isCollationAvailable(selectedChain) ? (
+            <Grid item xs={12}>
+              <CollationChainsSlotsLane />
+            </Grid>
+          ) : null}
+
+          {/* with the grid spacing, 64px of clear space above */}
+          <Grid item xs={12} sx={{ mt: 6 }}>
             <Grid container spacing={2}>
               <Grid item xs={12}>
                 <Box

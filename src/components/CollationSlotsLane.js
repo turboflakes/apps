@@ -1,27 +1,16 @@
 import * as React from "react";
-import { useNavigate } from "react-router-dom";
-import { useSelector, useDispatch, shallowEqual } from "react-redux";
+import { useSelector, shallowEqual } from "react-redux";
 import { useTheme } from "@mui/material/styles";
 import isUndefined from "lodash/isUndefined";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
-import Divider from "@mui/material/Divider";
-import Tooltip from "@mui/material/Tooltip";
 import { selectAllSlotsAH } from "../features/api/slotsAHSlice";
 import { useGetSlotsQuery, useGetSlotCurrentQuery, selectSlotCurrentByChain } from "../features/api/slotsSlice";
 import { selectAllSlotsPP } from "../features/api/slotsPPSlice";
 import { selectAllSlotsBU } from "../features/api/slotsBUSlice";
-import { selectCollatorByChainSessionAndAddress } from "../features/api/collatorsSlice";
-import {
-  selectChain,
-  selectChainInfo,
-  addressChanged,
-} from "../features/chain/chainSlice";
-import { pageChanged } from "../features/layout/layoutSlice";
-import { selectValProfileByAddress } from "../features/api/valProfilesSlice";
+import { selectChain } from "../features/chain/chainSlice";
 import { isCollationAvailable, getCollationBlocksPerSlot } from "../constants";
-import { nameDisplayMiddle } from "../util/display";
-import { chainAddress } from "../util/crypto";
+import CollationSlotTooltip, { OwnerName } from "./CollationSlotTooltip";
 
 const selectSlots = {
   ah: selectAllSlotsAH,
@@ -29,96 +18,7 @@ const selectSlots = {
   bu: selectAllSlotsBU,
 };
 
-function OwnerName({ address, chainKey, session, len = 16 }) {
-  const dispatch = useDispatch();
-  const navigate = useNavigate();
-  const chainInfo = useSelector(selectChainInfo);
-  const valProfile = useSelector((state) =>
-    selectValProfileByAddress(state, address),
-  );
-  const isMetanode = useSelector(
-    (state) =>
-      selectCollatorByChainSessionAndAddress(state, chainKey, session, address)
-        ?.kind === "v",
-  );
-  const name = nameDisplayMiddle(
-    valProfile?.identity
-      ? valProfile._identity
-      : (chainAddress(address, chainInfo?.ss58Format) ?? "-"),
-    len,
-  );
-
-  const handleClick = () => {
-    dispatch(addressChanged(address));
-    dispatch(pageChanged(`validator/${address}`));
-    navigate(`/validator/${address}`);
-  };
-
-  return (
-    <Box
-      component="span"
-      onClick={isMetanode ? handleClick : undefined}
-      sx={
-        isMetanode
-          ? { cursor: "pointer", "&:hover": { textDecoration: "underline" } }
-          : undefined
-      }
-    >
-      {name}
-    </Box>
-  );
-}
-
-const renderTooltip = (slot, total, theme, isCurrent) => (
-  <Box>
-    <Typography component="div" variant="caption" color="inherit">
-      <b>{isCurrent ? `Current Slot ${slot.ix}` :
-        (slot.is_short ? `Shorter Slot ${slot.ix}` : `Slot ${slot.ix}`)}</b>
-    </Typography>
-    <Typography
-      component="div"
-      variant="caption"
-      color="inherit"
-      paragraph
-    >
-      owned by{" "}
-      <OwnerName
-        address={slot.address}
-        chainKey={slot.chain_key}
-        session={slot.session}
-      />
-    </Typography>
-    <Divider sx={{ my: 1 }} />
-    <Typography component="div" variant="caption" color="inherit">
-      <b>
-        {slot.is_short ? `${slot.ab.length.format()} blocks authored` :
-          `${slot.ab.length.format()} of ${total} blocks authored`}
-      </b>
-    </Typography>
-    {slot.ab.length > 0 ? (
-      <Typography component="div" variant="caption" color="inherit">
-        {`#${slot.ab[0]} to #${slot.ab[slot.ab.length - 1]}`}
-      </Typography>
-    ) : null}
-    {!isCurrent &&
-    !(slot.is_short && slot.ab.length > 0) &&
-    slot.ab.length < total ? (
-      <Typography component="div" variant="caption" color="inherit">
-        <span
-          style={{
-            marginRight: "8px",
-            color: theme.palette.semantics.red,
-          }}
-        >
-          ●
-        </span>
-        {(total - slot.ab.length).format()} blocks missed
-      </Typography>
-    ) : null}
-  </Box>
-);
-
-export default function CollationSlotsLaneHeader({ chainKey, numberSlots = 16, hideTitle = false, hideCurrentLabel = false }) {
+export default function CollationSlotsLane({ chainKey, numberSlots = 16, hideTitle = false, hideCurrentLabel = false, fullColor }) {
   const theme = useTheme();
   const selectedChain = useSelector(selectChain);
   const skip = !isCollationAvailable(selectedChain);
@@ -149,7 +49,7 @@ export default function CollationSlotsLaneHeader({ chainKey, numberSlots = 16, h
   }
 
   const colors = {
-    full: theme.palette.neutrals[200],
+    full: fullColor ?? theme.palette.neutrals[200],
     partial: theme.palette.neutrals[100],
     none: theme.palette.semantics.red,
   };
@@ -179,27 +79,14 @@ export default function CollationSlotsLaneHeader({ chainKey, numberSlots = 16, h
 
     cells.push(
       slot ? (
-        <Tooltip
+        <CollationSlotTooltip
           key={ix}
-          arrow
-          componentsProps={{
-            tooltip: {
-              sx: {
-                bgcolor: "#fff",
-                color: "inherit",
-                p: 2,
-                m: 0,
-                borderRadius: 1,
-                boxShadow:
-                  "rgba(50, 50, 93, 0.25) 0px 2px 5px -1px, rgba(0, 0, 0, 0.3) 0px 1px 3px -1px",
-              },
-            },
-            arrow: { sx: { color: "#fff" } },
-          }}
-          title={renderTooltip(slot, total, theme, slot.ix === openIx)}
+          slot={slot}
+          total={total}
+          isCurrent={slot.ix === openIx}
         >
           {cell}
-        </Tooltip>
+        </CollationSlotTooltip>
       ) : (
         cell
       ),
