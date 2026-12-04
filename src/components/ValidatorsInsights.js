@@ -6,8 +6,8 @@ export default function ValidatorsInsights({ sessionIndex, skip, chartsHidden, o
   return (
     <Paper
       sx={{
+        position: "relative",
         p: 2,
-        // m: 2,
         display: "flex",
         flexDirection: "column",
         width: "100%",

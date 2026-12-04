@@ -22,6 +22,7 @@ import DetailsIcon from "./DetailsIcon";
 import GridIdentityLink from "./GridIdentityLink";
 import IdentityFilter from "./IdentityFilter";
 import InsightsInfoLegend from "./InsightsInfoLegend";
+import OnetWatermarkBox from "./OnetWatermarkBox";
 import { gradeByRatios } from "../util/grade";
 import { commissionDisplayNumber, commissionDisplay } from "../util/display";
 import { selectValidatorsInsightsBySessions } from "../features/api/validatorsSlice";
@@ -457,8 +458,8 @@ export default function ValidatorsHistoryDataGrid({
   const [columnsAnchor, setColumnsAnchor] = React.useState(null);
   const chainInfo = useSelector(selectChainInfo);
 
-  if (isUndefined(rows)) {
-    return null;
+  if (isFetching || isUndefined(rows)) {
+    return <OnetWatermarkBox />;
   }
 
   const rowsFiltered1 = showOnlyPV ? rows.filter((v) => !isNull(v.mvr)) : rows;
