@@ -15,20 +15,12 @@ import {
 import { Typography } from "@mui/material";
 import OnetWatermarkBox from "./OnetWatermarkBox";
 import { useAvgBlockTime } from "./AvgBlockTime";
+import { elapsedDisplay } from "../util/display";
 
 import {
   useGetBlocksQuery,
   selectLastXBlocks,
 } from "../features/api/blocksSlice";
-
-// approximate duration of `seconds`, e.g. `~45min`, `~1hr` or `~1.5hr`.
-// NOTE: from 55 minutes it is shown in hours
-const formatDuration = (seconds) => {
-  const minutes = Math.round(seconds / 60);
-  return minutes < 55
-    ? `~${minutes}min`
-    : `~${Math.round(seconds / 360) / 10}hr`;
-};
 
 function LegendButton({ color, label, toggleLabel, onToggle }) {
   return (
@@ -209,7 +201,7 @@ export default function NetworkPulseChart({ sessionIndex, skip }) {
           network pulse in the last{" "}
           {isUndefined(avgBlockTime)
             ? `${blocks.length} finalized blocks`
-            : formatDuration(blocks.length * avgBlockTime)}
+            : `~${elapsedDisplay(blocks.length * avgBlockTime)}`}
         </Typography>
       </Box>
       <Box sx={{ height: "100%" }}>

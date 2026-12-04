@@ -4,7 +4,6 @@ import isUndefined from "lodash/isUndefined";
 import Paper from "@mui/material/Paper";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
-import Skeleton from "@mui/material/Skeleton";
 import {
   AreaChart,
   Area,
@@ -17,6 +16,8 @@ import {
 } from "recharts";
 import NetStatToggle from "./NetStatToggle";
 import NetValChartLegend from "./NetValChartLegend";
+import OnetWatermarkBox from "./OnetWatermarkBox";
+import UpdatedAtBlockNumber from "./UpdatedAtBlockNumber";
 import { useGetSessionsQuery } from "../features/api/sessionsSlice";
 
 import { convertToIU } from "../util/display";
@@ -78,16 +79,18 @@ export default function NetPointsValidatorsBox({ sessionIndex, maxSessions }) {
 
   if (isFetching || isUndefined(data)) {
     return (
-      <Skeleton
-        variant="rounded"
+      // the same dimensions as the box
+      <Box
         sx={{
+          position: "relative",
           width: "100%",
           height: "100%",
           borderRadius: 3,
           boxShadow: "rgba(149, 157, 165, 0.2) 0px 8px 24px",
-          bgcolor: "white",
         }}
-      />
+      >
+        <OnetWatermarkBox />
+      </Box>
     );
   }
 
@@ -240,15 +243,9 @@ export default function NetPointsValidatorsBox({ sessionIndex, maxSessions }) {
           </AreaChart>
         </ResponsiveContainer>
       </Box>
-      <Typography
-        variant="caption"
-        align="right"
-        sx={{ mb: 1, mr: 3, color: theme.palette.grey[400] }}
-      >
-        {!isUndefined(latest)
-          ? `latest data collected at block #${latest.netstats.block_number}`
-          : ""}
-      </Typography>
+      <UpdatedAtBlockNumber
+        blockNumber={latest?.netstats?.block_number}
+      />
     </Paper>
   );
 }

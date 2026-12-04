@@ -16,6 +16,7 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import PoolHistoryToggle from "./PoolHistoryToggle";
+import UpdatedAtBlockNumber from "./UpdatedAtBlockNumber";
 import { useGetPoolsQuery } from "../features/api/poolsSlice";
 import {
   selectPoolMembersBySessions,
@@ -262,17 +263,11 @@ export default function NetPoolHistoryBox({ sessionIndex, skip }) {
           </AreaChart>
         </ResponsiveContainer>
       </Box>
-      <Typography
-        variant="caption"
-        align="right"
-        sx={{ mb: 1, mr: 3, color: theme.palette.grey[400] }}
-      >
-        {!isUndefined(pool)
-          ? !isUndefined(pool.stats)
-            ? `latest data collected at block #${pool.stats.block_number}`
-            : ""
-          : ""}
-      </Typography>
+      {/* the blocks of the pools are of the asset hub */}
+      <UpdatedAtBlockNumber
+        chainKey="ah"
+        blockNumber={pool?.stats?.block_number}
+      />
     </Paper>
   );
 }
