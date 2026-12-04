@@ -130,7 +130,7 @@ export default function ValidatorsCumulativePointsChart({ sessionIndex }) {
               domain={["dataMin", "dataMax"]}
               tick={{ fontSize: 10 }}
               tickFormatter={(v) => Number(v).format()}
-              axisLine={{ stroke: "#C8C9CC", strokeWidth: 1 }}
+              axisLine={{ stroke: theme.palette.grey[300], strokeWidth: 1 }}
             />
             <YAxis
               style={{ fontSize: "0.8rem" }}
@@ -138,7 +138,7 @@ export default function ValidatorsCumulativePointsChart({ sessionIndex }) {
               tickLine={false}
               width={48}
               tickFormatter={(v) => compact.format(v)}
-              axisLine={{ stroke: "#C8C9CC", strokeWidth: 1 }}
+              axisLine={{ stroke: theme.palette.grey[300], strokeWidth: 1 }}
             />
             <Tooltip content={renderTooltip} />
             <Line

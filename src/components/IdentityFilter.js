@@ -27,7 +27,7 @@ export default function SubsetFilter() {
   return (
     <TextField
       sx={{
-        // backgroundColor: theme.palette.neutrals[100],
+        // backgroundColor: theme.palette.grey[100],
         borderRadius: 30,
         width: 528
       }}

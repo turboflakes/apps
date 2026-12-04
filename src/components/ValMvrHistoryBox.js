@@ -105,7 +105,7 @@ export default function ValMvrHistoryBox({address, maxSessions, showDark, noChar
         boxShadow: showDark ? 'none' : 'rgba(149, 157, 165, 0.2) 0px 8px 24px'
       }}>
       <Box sx={{ pl: 1, pr: 1, display: 'flex', flexDirection: 'column', alignItems: 'left', maxWidth: '128px'}}>
-        <Typography variant="caption" color={showDark ? theme.palette.neutrals[200] : 'default'} sx={{whiteSpace: 'nowrap'}}>missed vote ratio</Typography>
+        <Typography variant="caption" color={showDark ? theme.palette.grey[300] : 'default'} sx={{whiteSpace: 'nowrap'}}>missed vote ratio</Typography>
         <Typography variant="h5" color={showDark ? theme.palette.text.secondary : 'default'}>
           {!isUndefined(mvr) ? Math.round(mvr * 10000) / 10000 : '-'}
         </Typography>

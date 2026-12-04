@@ -80,9 +80,9 @@ export default function PointsByParachainsChart() {
             bottom: 5,
           }}
         >
-          <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#6F7072" />
-          <XAxis style={{ fontSize: '0.8rem' }} stroke="#6F7072" />
-          <YAxis style={{ fontSize: '0.8rem' }} dataKey="name" type="category" stroke="#6F7072" />
+          <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke={theme.palette.grey[500]} />
+          <XAxis style={{ fontSize: '0.8rem' }} stroke={theme.palette.grey[500]} />
+          <YAxis style={{ fontSize: '0.8rem' }} dataKey="name" type="category" stroke={theme.palette.grey[500]} />
           <Tooltip />
           <Legend />
           <Bar dataKey="points" barSize={8}>

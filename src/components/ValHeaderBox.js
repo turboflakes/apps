@@ -79,7 +79,7 @@ export default function ValHeaderBox({address, sessionIndex, isLoading}) {
             borderRadius: 3,
             // boxShadow: 'rgba(149, 157, 165, 0.2) 0px 8px 24px',
             // background: theme.palette.gradients.light180,
-            // border: `1px solid ${theme.palette.neutrals[200]}`,
+            // border: `1px solid ${theme.palette.grey[300]}`,
             // boxShadow: 'rgba(0, 0, 0, 0.02) 0px 1px 3px 0px, rgba(27, 31, 35, 0.15) 0px 0px 0px 1px;'
           }}>
             <Grid container spacing={2}>

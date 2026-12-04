@@ -216,8 +216,8 @@ export default function NetPoolHistoryBox({ sessionIndex, skip }) {
               angle={-30}
               tickMargin={8}
               style={{ fontSize: "0.75rem", whiteSpace: "nowrap" }}
-              axisLine={{ stroke: "#C8C9CC", strokeWidth: 1 }}
-              tickLine={{ stroke: "#C8C9CC", strokeWidth: 1 }}
+              axisLine={{ stroke: theme.palette.grey[300], strokeWidth: 1 }}
+              tickLine={{ stroke: theme.palette.grey[300], strokeWidth: 1 }}
             />
 
             <YAxis
@@ -227,8 +227,8 @@ export default function NetPoolHistoryBox({ sessionIndex, skip }) {
               dataKey={key}
               domain={["dataMin", "dataMax"]}
               style={{ fontSize: "0.75rem", whiteSpace: "nowrap" }}
-              axisLine={{ stroke: "#C8C9CC", strokeWidth: 1 }}
-              tickLine={{ stroke: "#C8C9CC", strokeWidth: 1 }}
+              axisLine={{ stroke: theme.palette.grey[300], strokeWidth: 1 }}
+              tickLine={{ stroke: theme.palette.grey[300], strokeWidth: 1 }}
               tickFormatter={(a) =>
                 ["reward", "staked"].includes(key)
                   ? stakeDisplay(a, selectedChainInfo, 0, true, false, true)

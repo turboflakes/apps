@@ -58,7 +58,7 @@ export default function GradesPieChart({data, size, dark, showNetworkName, onCli
                 width: 254,
                 height: 254,
                 borderRadius: "50%",
-                background: `radial-gradient(circle closest-side, ${theme.palette.background.paper} 20%, #E6E6E4 72%)`,
+                background: `radial-gradient(circle closest-side, ${theme.palette.background.paper} 20%, ${theme.palette.grey[200]} 72%)`,
                 boxShadow: 'rgba(255, 255, 255, 0.1) 0px 1px 1px 0px inset, rgba(50, 50, 93, 0.25) 0px 50px 100px -20px, rgba(0, 0, 0, 0.3) 0px 30px 60px -30px',
                 }}>
                 {/* TODO: Add logo or network name here */}
@@ -99,14 +99,14 @@ export default function GradesPieChart({data, size, dark, showNetworkName, onCli
                 /> : null}
               {!showNetworkName ?
                 (size === "md" ?
-                  <text x="50%" y="50%" fill={dark ? theme.palette.text.secondary : '#343434'} style={{
+                  <text x="50%" y="50%" fill={dark ? theme.palette.text.secondary : theme.palette.grey[800]} style={{
                     fontFamily: theme.typography.h2.fontFamily,
                     fontSize: theme.typography.h2.fontSize,
                     color: dark ? theme.palette.text.secondary : 'default'
                     }} textAnchor={'middle'} dominantBaseline="central">
                     {data.slice().sort((a, b) => b.value - a.value)[0].name}
                   </text> :
-                  <text x="50%" y="50%" fill={dark ? theme.palette.text.secondary : '#343434'} style={{
+                  <text x="50%" y="50%" fill={dark ? theme.palette.text.secondary : theme.palette.grey[800]} style={{
                     fontFamily: theme.typography.caption.fontFamily,
                     fontSize: theme.typography.caption.fontSize,
                     color: theme.typography.caption.color,
@@ -117,7 +117,7 @@ export default function GradesPieChart({data, size, dark, showNetworkName, onCli
               }
               {!showNetworkName ?
                 (size === "md" ?
-                  <text x="50%" y="58%" fill={dark ? theme.palette.text.secondary : '#343434'} style={{
+                  <text x="50%" y="58%" fill={dark ? theme.palette.text.secondary : theme.palette.grey[800]} style={{
                     fontFamily: theme.typography.caption.fontFamily,
                     fontSize: theme.typography.caption.fontSize,
                     color: dark ? theme.palette.text.secondary : 'default'

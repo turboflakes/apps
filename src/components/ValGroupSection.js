@@ -71,7 +71,7 @@ export default function ValGroupSection({address, sessionIndex}) {
       <Box sx={{ display: "flex", justifyContent: "space-between" }}>
         <Box sx={{ p: 2 }}>
           <Typography variant="h4" >Val. Group {groupId}</Typography>
-          <Typography variant="subtitle" sx={{ color: theme.palette.neutrals[300] }}>At session {sessionIndex.format()}</Typography>
+          <Typography variant="subtitle" sx={{ color: theme.palette.grey[700] }}>At session {sessionIndex.format()}</Typography>
         </Box>
         {primary?.is_collator ? <ChainToggle /> : null}
       </Box>
@@ -103,7 +103,7 @@ export default function ValGroupSection({address, sessionIndex}) {
                 <Box sx={{ pl: 1, pr: 1, display: 'flex', flexDirection: 'column', alignItems: 'center'}}>
                   <Box sx={{ display: 'flex' }} >
                     <Box>
-                      <img src={getChainLogo(selectedChain, paraId)} style={{ width: 32, height: 32, marginRight: 8, marginBottom: 4, backgroundColor: '#F7F7FA', borderRadius: 16}} alt={"logo"}/>
+                      <img src={getChainLogo(selectedChain, paraId)} style={{ width: 32, height: 32, marginRight: 8, marginBottom: 4, backgroundColor: theme.palette.grey[50], borderRadius: 16}} alt={"logo"}/>
                     </Box>
                     <Typography variant="h5" gutterBottom>{chainName}</Typography>
                   </Box>

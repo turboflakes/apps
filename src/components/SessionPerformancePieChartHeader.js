@@ -82,7 +82,7 @@ export default function SessionPerformancePieChartHeader() {
               <Cell
                 key={`cell-${index}`}
                 strokeWidth={0}
-                stroke={theme.palette.neutrals[300]}
+                stroke={theme.palette.grey[700]}
                 fill={
                   index === 0
                     ? theme.palette.text.primary

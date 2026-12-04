@@ -49,21 +49,21 @@ export default function PageBreadcrumbs() {
         sx={{
           display: "block",
           fontSize: 16,
-          color: theme.palette.neutrals[200],
+          color: theme.palette.grey[300],
           cursor: "pointer",
         }}
       />
       {match ? (
-        <Typography variant="caption" color={theme.palette.neutrals[200]}>
+        <Typography variant="caption" color={theme.palette.grey[300]}>
           VAL. PROFILE
         </Typography>
       ) : null}
       {match ? (
-        <Typography variant="caption" color={theme.palette.neutrals[300]}>
+        <Typography variant="caption" color={theme.palette.grey[700]}>
           {valProfile?.identity ? valProfile._identity : stashDisplay(stash, 6)}
         </Typography>
       ) : currentPageLabel ? (
-        <Typography variant="caption" color={theme.palette.neutrals[300]}>
+        <Typography variant="caption" color={theme.palette.grey[700]}>
           {currentPageLabel}
         </Typography>
       ) : null}

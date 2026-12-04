@@ -70,10 +70,10 @@ const renderTooltip = (props, valIdentities) => {
   return null;
 };
 
-const renderParachainLabel = (value, i) => {
+const renderParachainLabel = (value, i, theme) => {
   return (
     <g>
-      <text style={{fontSize: "0.8rem", textAlign: "left"}} x={40} y={ i === 0 ? 50 : 30} fill="#666" textAnchor="middle" dominantBaseline="middle">
+      <text style={{fontSize: "0.8rem", textAlign: "left"}} x={40} y={ i === 0 ? 50 : 30} fill={theme.palette.grey[600]} textAnchor="middle" dominantBaseline="middle">
         {value}
       </text>
     </g>
@@ -156,7 +156,7 @@ export default function ValGroupParachainsChart({sessionIndex, groupId}) {
                 }}
                 style={{
                   borderRadius: '24px',
-                  backgroundColor: isLiveMode && d[0].pid === currentParaId ? theme.palette.neutrals[100] : 'transparent'
+                  backgroundColor: isLiveMode && d[0].pid === currentParaId ? theme.palette.grey[100] : 'transparent'
                 }}
               >
                 { i === 0 ? 
@@ -188,7 +188,7 @@ export default function ValGroupParachainsChart({sessionIndex, groupId}) {
                   tick={false}
                   tickLine={false}
                   axisLine={false}
-                  label={() => renderParachainLabel(isChainSupported(selectedChain, paraIdsSorted[i]) ? getChainNameShort(selectedChain, paraIdsSorted[i], 12) : paraIdsSorted[i], i)}
+                  label={() => renderParachainLabel(isChainSupported(selectedChain, paraIdsSorted[i]) ? getChainNameShort(selectedChain, paraIdsSorted[i], 12) : paraIdsSorted[i], i, theme)}
                 />
                 <ZAxis type="number" dataKey="z" range={[0, 256]} domain={[0, maxRange]} />
                 {/* <ZAxis type="number" dataKey="w" zAxisId={1} unit="votes missed" range={[0, 200]} domain={[0, 7]} /> */}

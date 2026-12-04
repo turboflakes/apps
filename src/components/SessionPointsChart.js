@@ -141,7 +141,7 @@ export default function SessionPointsChart() {
                 // tickCount={5}
                 // tickFormatter={renderXAxis}
                 tickLine={false}
-                axisLine={{stroke: '#C8C9CC', strokeWidth: 1}}
+                axisLine={{stroke: theme.palette.grey[300], strokeWidth: 1}}
                 // axisLine={false}
                 // tickLine={{ transform: 'translate(0, -6)' }}
               />

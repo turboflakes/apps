@@ -108,7 +108,7 @@ const renderTooltip = (props, identiy, theme) => {
                         marginRight: "8px",
                         color:
                           theme.palette.grade[data.collationGrade] ??
-                          theme.palette.neutrals[300],
+                          theme.palette.grey[700],
                       }}
                     >
                       ❚
@@ -269,7 +269,7 @@ const renderTooltip = (props, identiy, theme) => {
                       marginRight: "8px",
                       color:
                         theme.palette.grade[data.collationGrade] ??
-                        theme.palette.neutrals[300],
+                        theme.palette.grey[700],
                     }}
                   >
                     ❚
@@ -313,7 +313,7 @@ const renderLegend = (theme, hasCollation) => {
       {hasCollation ? (
         <Typography variant="caption" color="inherit" sx={{ mr: 1 }}>
           <span
-            style={{ marginRight: "8px", color: theme.palette.neutrals[300] }}
+            style={{ marginRight: "8px", color: theme.palette.grey[700] }}
           >
             ❚
           </span>
@@ -587,7 +587,7 @@ export default function ValidatorSessionHistoryTimelineChart({
             <ReferenceArea
               x1={historySession}
               x2={historySession}
-              fill={theme.palette.neutrals[200]}
+              fill={theme.palette.grey[300]}
               fillOpacity={0.5}
               ifOverflow="visible"
             />
@@ -598,7 +598,7 @@ export default function ValidatorSessionHistoryTimelineChart({
             yAxisId="rightAuth"
             orientation="right"
             style={{ fontSize: "0.8rem", whiteSpace: "nowrap" }}
-            axisLine={{ stroke: "#C8C9CC", strokeWidth: 1, width: 100 }}
+            axisLine={{ stroke: theme.palette.grey[300], strokeWidth: 1, width: 100 }}
             hide={true}
           />
           <Area
@@ -607,13 +607,13 @@ export default function ValidatorSessionHistoryTimelineChart({
             dataKey="isAuth"
             activeDot={false}
             dot={false}
-            fill={theme.palette.neutrals[100]}
+            fill={theme.palette.grey[100]}
             strokeWidth={0}
           />
 
           <ReferenceLine
             x={historySession}
-            stroke={theme.palette.neutrals[300]}
+            stroke={theme.palette.grey[700]}
             strokeWidth={2}
           />
 
@@ -622,7 +622,7 @@ export default function ValidatorSessionHistoryTimelineChart({
             style={{ fontSize: "0.8rem" }}
             dataKey="session"
             type="category"
-            axisLine={{ stroke: "#C8C9CC", strokeWidth: 1 }}
+            axisLine={{ stroke: theme.palette.grey[300], strokeWidth: 1 }}
             angle={-30}
             tickMargin={8}
           />
@@ -630,7 +630,7 @@ export default function ValidatorSessionHistoryTimelineChart({
             type="number"
             width={64}
             style={{ fontSize: "0.8rem", whiteSpace: "nowrap" }}
-            axisLine={{ stroke: "#C8C9CC", strokeWidth: 1, width: 100 }}
+            axisLine={{ stroke: theme.palette.grey[300], strokeWidth: 1, width: 100 }}
           />
           <Bar
             dataKey="abPoints"
@@ -699,7 +699,7 @@ export default function ValidatorSessionHistoryTimelineChart({
 
                 fill={
                   theme.palette.grade[entry.collationGrade] ??
-                  theme.palette.neutrals[300]
+                  theme.palette.grey[700]
                 }
               />
             ))}
@@ -711,7 +711,7 @@ export default function ValidatorSessionHistoryTimelineChart({
             orientation="right"
             width={64}
             style={{ fontSize: "0.8rem", whiteSpace: "nowrap" }}
-            axisLine={{ stroke: "#C8C9CC", strokeWidth: 1, width: 100 }}
+            axisLine={{ stroke: theme.palette.grey[300], strokeWidth: 1, width: 100 }}
           />
           <Line
             yAxisId="rightMVR"
@@ -776,7 +776,7 @@ export default function ValidatorSessionHistoryTimelineChart({
               hide={true}
               width={64}
               style={{ fontSize: "0.8rem", whiteSpace: "nowrap" }}
-              axisLine={{ stroke: "#C8C9CC", strokeWidth: 1, width: 100 }}
+              axisLine={{ stroke: theme.palette.grey[300], strokeWidth: 1, width: 100 }}
             />
           ) : null}
           {totalDisputes > 0 ? (

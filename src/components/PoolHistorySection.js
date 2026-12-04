@@ -123,7 +123,7 @@ export default function PoolHistorySection({sessionIndex, poolId}) {
               dataKey={key}
               domain={['dataMin', 'dataMax']}
               style={{ fontSize: '0.75rem', whiteSpace: 'nowrap' }}
-              axisLine={{stroke: '#C8C9CC', strokeWidth: 1, width: 100}}
+              axisLine={{stroke: theme.palette.grey[300], strokeWidth: 1, width: 100}}
               tickFormatter={(a) => ["reward", "staked"].includes(key) ? stakeDisplay(a, selectedChainInfo, 0, true, false) : a}
               // tickCount={5}
               // tick={false}

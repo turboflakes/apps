@@ -149,8 +149,8 @@ export default function ValChainPointsChart({ address, sessionIndex }) {
                   validator.para?.bitfields?.bu,
                 ),
               )
-            ] ?? theme.palette.neutrals[200])
-          : theme.palette.neutrals[200],
+            ] ?? theme.palette.grey[300])
+          : theme.palette.grey[300],
     },
     ...CHAINS.map(([chainKey, name]) => {
       const { paraId, pt, pointsPerBlock } = open[chainKey];
@@ -176,8 +176,8 @@ export default function ValChainPointsChart({ address, sessionIndex }) {
         fill: !isUndefined(stats)
           ? (theme.palette.grade[
               gradeByRatios(undefined, undefined, calculateMCR(stats.eb, stats.pb))
-            ] ?? theme.palette.neutrals[200])
-          : theme.palette.neutrals[200],
+            ] ?? theme.palette.grey[300])
+          : theme.palette.grey[300],
       };
     }),
   ];
@@ -217,7 +217,7 @@ export default function ValChainPointsChart({ address, sessionIndex }) {
           />
           <XAxis
             style={{ fontSize: "0.8rem" }}
-            axisLine={{ stroke: "#C8C9CC", strokeWidth: 1 }}
+            axisLine={{ stroke: theme.palette.grey[300], strokeWidth: 1 }}
             type="number"
           />
           <YAxis
@@ -226,7 +226,7 @@ export default function ValChainPointsChart({ address, sessionIndex }) {
             type="category"
             tickLine={false}
             width={96}
-            axisLine={{ stroke: "#C8C9CC", strokeWidth: 1 }}
+            axisLine={{ stroke: theme.palette.grey[300], strokeWidth: 1 }}
           />
           <Bar
             dataKey="missed"

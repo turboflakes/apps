@@ -83,7 +83,7 @@ export default function SessionPerformancePieChart() {
               endAngle={0}
             >
               {pieData.map((entry, index) => (
-                <Cell key={`cell-${index}`} strokeWidth={0} stroke={theme.palette.neutrals[300]}
+                <Cell key={`cell-${index}`} strokeWidth={0} stroke={theme.palette.grey[700]}
                   fill={index === 0 ? theme.palette.text.primary : theme.palette.grey[200] } />
               ))}
             </Pie>

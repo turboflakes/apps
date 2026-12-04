@@ -32,8 +32,8 @@ function CandidateChip({stash, onClick}) {
 
   return (
     <Chip sx={{ 
-      '&:hover': { bgcolor: theme.palette.neutrals[100], opacity: 1 }, 
-      bgcolor: theme.palette.neutrals[200], opacity: 0.8, 
+      '&:hover': { bgcolor: theme.palette.grey[100], opacity: 1 }, 
+      bgcolor: theme.palette.grey[300], opacity: 0.8, 
       mb: theme.spacing(1), width: 144, justifyContent: 'flex-start'}} 
       onClick={() => onClick(stash)}
       label={nameDisplay(valProfile?.identity ? valProfile._identity : stashDisplay(chainAddress(stash, chainInfo.ss58Format), 4), 12)} 

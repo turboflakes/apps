@@ -231,14 +231,14 @@ export default function ValChainPointsHistogramChart({
             dataKey="label"
             interval="preserveStartEnd"
             style={{ fontSize: "0.8rem" }}
-            axisLine={{ stroke: "#C8C9CC", strokeWidth: 1 }}
+            axisLine={{ stroke: theme.palette.grey[300], strokeWidth: 1 }}
           />
           <YAxis
             allowDecimals={false}
             width={32}
             tickLine={false}
             style={{ fontSize: "0.8rem" }}
-            axisLine={{ stroke: "#C8C9CC", strokeWidth: 1 }}
+            axisLine={{ stroke: theme.palette.grey[300], strokeWidth: 1 }}
           />
           <Bar dataKey="collators" radius={[4, 4, 0, 0]}>
             {data.map((entry) => (
@@ -246,8 +246,8 @@ export default function ValChainPointsHistogramChart({
                 key={entry.label}
                 fill={
                   entry.isStash
-                    ? theme.palette.neutrals[300]
-                    : theme.palette.neutrals[200]
+                    ? theme.palette.grey[700]
+                    : theme.palette.grey[300]
                 }
               />
             ))}

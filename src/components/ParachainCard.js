@@ -116,7 +116,7 @@ function ParachainCardContent({ sessionIndex, paraId }) {
                   width: 32,
                   height: 32,
                   marginRight: 8,
-                  backgroundColor: "#F7F7FA",
+                  backgroundColor: theme.palette.grey[50],
                   borderRadius: 16,
                 }}
                 alt={"logo"}

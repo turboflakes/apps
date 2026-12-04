@@ -82,12 +82,12 @@ const renderTooltip = (props) => {
   return null;
 };
 
-const renderLegend = (props) => {
+const renderLegend = (props, theme) => {
   const { payload } = props;
   if (payload[1]) {
     return (
       <Box sx={{
-        bgcolor: "#ccc",
+        bgcolor: theme.palette.grey[300],
         // ml: '20px'
       }}
       margin={{
@@ -145,14 +145,14 @@ export default function ValGroupChart() {
             }}
             barSize={20}
           >
-            <XAxis style={{ fontSize: '0.8rem' }} dataKey="x" stroke="#6F7072" 
+            <XAxis style={{ fontSize: '0.8rem' }} dataKey="x" stroke={theme.palette.grey[500]} 
               tickFormatter={renderXAxis}
               tickLine={false} 
-              axisLine={{stroke: '#C8C9CC', strokeWidth: 1}}
+              axisLine={{stroke: theme.palette.grey[300], strokeWidth: 1}}
             />
             <YAxis style={{ fontSize: '0.8rem' }} 
               tickLine={false}
-              axisLine={{stroke: '#C8C9CC', strokeWidth: 1}}
+              axisLine={{stroke: theme.palette.grey[300], strokeWidth: 1}}
                />
             {/* <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#6F7072" /> */}
             <Tooltip 

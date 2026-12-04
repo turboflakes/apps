@@ -126,19 +126,19 @@ export default function ValChainBlocksLineChart({ address, chainKey, sessionInde
               tickLine={true}
               tick={{ fontSize: 10 }}
               tickFormatter={(v) => Number(v).format()}
-              axisLine={{ stroke: "#C8C9CC", strokeWidth: 1 }}
+              axisLine={{ stroke: theme.palette.grey[300], strokeWidth: 1 }}
             />
             <YAxis
               style={{ fontSize: "0.8rem" }}
               allowDecimals={false}
               tickLine={false}
               width={32}
-              axisLine={{ stroke: "#C8C9CC", strokeWidth: 1 }}
+              axisLine={{ stroke: theme.palette.grey[300], strokeWidth: 1 }}
             />
             {isHistory && data.some((d) => d.six === sessionIndex) ? (
               <ReferenceLine
                 x={sessionIndex}
-                stroke={theme.palette.neutrals[200]}
+                stroke={theme.palette.grey[300]}
                 strokeWidth={2}
               />
             ) : null}
@@ -147,7 +147,7 @@ export default function ValChainBlocksLineChart({ address, chainKey, sessionInde
               isAnimationActive={false}
               type="monotone"
               dataKey="eb"
-              stroke={theme.palette.neutrals[300]}
+              stroke={theme.palette.grey[700]}
               strokeDasharray="4 4"
               dot={false}
             />

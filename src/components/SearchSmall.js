@@ -47,7 +47,7 @@ export default function SearchSmall({width = 512}) {
         onSubmit={handleSubmit}>
         <TextField
           sx={{
-            // backgroundColor: theme.palette.neutrals[100],
+            // backgroundColor: theme.palette.grey[100],
             borderRadius: 30,
             width,
           }}

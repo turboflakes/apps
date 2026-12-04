@@ -286,7 +286,7 @@ export default function CollatorsDataGrid({ chainKey, chartsHidden, onToggleChar
           "& .MuiDataGrid-cell:focus": { border: 0 },
           // collator that owns the current slot
           "& .current-slot, & .current-slot:hover": {
-            bgcolor: theme.palette.neutrals[200],
+            bgcolor: theme.palette.grey[300],
           },
         }}
         getRowClassName={(params) =>

@@ -122,8 +122,8 @@ export default function SessionPerformanceTimeline({sessionIndex}) {
           >
             <defs>
               <linearGradient id="colorUv" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#0B1317" stopOpacity={0.6}/>
-                <stop offset="95%" stopColor="#F1F1F0" stopOpacity={0.5}/>
+                <stop offset="5%" stopColor={theme.palette.grey[900]} stopOpacity={0.6}/>
+                <stop offset="95%" stopColor={theme.palette.grey[100]} stopOpacity={0.5}/>
               </linearGradient>
             </defs>
             {/* <CartesianGrid strokeDasharray="3 3" /> */}
@@ -141,7 +141,7 @@ export default function SessionPerformanceTimeline({sessionIndex}) {
                 wrapperStyle={{ zIndex: 100 }}
                 content={props => renderTooltip(props, theme)} />
             <Line isAnimationActive={false} type="monotone" dataKey="bvr"
-              strokeWidth={2} stroke="#0B1317" fill="#F1F1F0" dot={false} />
+              strokeWidth={2} stroke={theme.palette.grey[900]} fill={theme.palette.grey[100]} dot={false} />
           </LineChart>
         </ResponsiveContainer>
       </Box>

@@ -112,7 +112,7 @@ export default function ValCollationSlotBox({ address, chainKey, name }) {
         width: "100%",
         height: 80,
         borderRadius: 3,
-        bgcolor: isOwner ? (theme) => theme.palette.neutrals[200] : "default",
+        bgcolor: isOwner ? (theme) => theme.palette.grey[300] : "default",
         boxShadow: "rgba(149, 157, 165, 0.2) 0px 8px 24px",
       }}
     >
@@ -183,9 +183,9 @@ export default function ValCollationSlotBox({ address, chainKey, name }) {
                   bgcolor: (theme) =>
                     isOwner
                       ? i < (slot.ab?.length ?? 0)
-                        ? theme.palette.neutrals[300]
-                        : theme.palette.neutrals[100]
-                      : theme.palette.neutrals[200],
+                        ? theme.palette.grey[700]
+                        : theme.palette.grey[100]
+                      : theme.palette.grey[300],
                 }}
               />
             ))}

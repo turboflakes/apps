@@ -144,8 +144,8 @@ export default function ValAddressProfile({
                   variant="caption"
                   color={
                     showDark
-                      ? theme.palette.neutrals[200]
-                      : theme.palette.neutrals[300]
+                      ? theme.palette.grey[300]
+                      : theme.palette.grey[700]
                   }
                 >
                   {chainAddress(address, chainInfo.ss58Format)}
@@ -206,8 +206,8 @@ export default function ValAddressProfile({
                     gutterBottom
                     color={
                       showDark
-                        ? theme.palette.neutrals[200]
-                        : theme.palette.neutrals[300]
+                        ? theme.palette.grey[300]
+                        : theme.palette.grey[700]
                     }
                   >
                     commission
@@ -241,8 +241,8 @@ export default function ValAddressProfile({
                   gutterBottom
                   color={
                     showDark
-                      ? theme.palette.neutrals[200]
-                      : theme.palette.neutrals[300]
+                      ? theme.palette.grey[300]
+                      : theme.palette.grey[700]
                   }
                 >
                   bonded
@@ -283,8 +283,8 @@ export default function ValAddressProfile({
                   gutterBottom
                   color={
                     showDark
-                      ? theme.palette.neutrals[200]
-                      : theme.palette.neutrals[300]
+                      ? theme.palette.grey[300]
+                      : theme.palette.grey[700]
                   }
                 >
                   nominators
@@ -316,8 +316,8 @@ export default function ValAddressProfile({
                   gutterBottom
                   color={
                     showDark
-                      ? theme.palette.neutrals[200]
-                      : theme.palette.neutrals[300]
+                      ? theme.palette.grey[300]
+                      : theme.palette.grey[700]
                   }
                 >
                   nominators stake

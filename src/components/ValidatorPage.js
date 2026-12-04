@@ -115,8 +115,8 @@ export default function ValidatorPage() {
   if (!isValid || isError || isProfileError || (hasData && isUndefined(validator))) {
     return (
       <PageMessage>
-        <Typography variant="h6" sx={{color: theme.palette.neutrals[200]}}>The stash address was not found.</Typography>
-        <Typography variant="h6" sx={{color: theme.palette.neutrals[200]}}>{document.location.href}</Typography>
+        <Typography variant="h6" sx={{color: theme.palette.grey[300]}}>The stash address was not found.</Typography>
+        <Typography variant="h6" sx={{color: theme.palette.grey[300]}}>{document.location.href}</Typography>
       </PageMessage>
     )
   }
@@ -124,7 +124,7 @@ export default function ValidatorPage() {
   if (!isSocketConnected || (isAppLoadingValidator && (!hasData || isUndefined(validator)))) {
     return (
       <PageMessage>
-        <Typography variant="h6" sx={{color: theme.palette.neutrals[200]}}>loading...</Typography>
+        <Typography variant="h6" sx={{color: theme.palette.grey[300]}}>loading...</Typography>
       </PageMessage>
     )
   }

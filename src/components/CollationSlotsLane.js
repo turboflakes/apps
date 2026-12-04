@@ -49,8 +49,8 @@ export default function CollationSlotsLane({ chainKey, numberSlots = 16, hideTit
   }
 
   const colors = {
-    full: fullColor ?? theme.palette.neutrals[200],
-    partial: theme.palette.neutrals[100],
+    full: fullColor ?? theme.palette.grey[300],
+    partial: theme.palette.grey[100],
     none: theme.palette.semantics.red,
   };
   const colorOf = (slot) =>
@@ -70,9 +70,9 @@ export default function CollationSlotsLane({ chainKey, numberSlots = 16, hideTit
           height: 16,
           minWidth: 0,
           borderRadius: "1px",
-          bgcolor: slot ? colorOf(slot) : theme.palette.neutrals[100],
+          bgcolor: slot ? colorOf(slot) : theme.palette.grey[100],
           borderLeft:
-            ix === start ? `2px solid ${theme.palette.neutrals[300]}` : undefined,
+            ix === start ? `2px solid ${theme.palette.grey[700]}` : undefined,
         }}
       />
     );

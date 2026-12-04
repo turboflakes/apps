@@ -230,7 +230,7 @@ export default function NetworkPulseChart({ sessionIndex, skip }) {
               yAxisId="yVotes"
               strokeWidth={1}
               stroke={series.color}
-              fill="#F1F1F0"
+              fill={theme.palette.grey[100]}
               dot={false}
             />
           </LineChart>

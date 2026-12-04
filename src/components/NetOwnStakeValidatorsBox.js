@@ -232,15 +232,15 @@ export default function NetOwnStakeValidatorsBox({
               angle={-30}
               tickMargin={8}
               style={{ fontSize: "0.75rem", whiteSpace: "nowrap" }}
-              axisLine={{ stroke: "#C8C9CC", strokeWidth: 1 }}
-              tickLine={{ stroke: "#C8C9CC", strokeWidth: 1 }}
+              axisLine={{ stroke: theme.palette.grey[300], strokeWidth: 1 }}
+              tickLine={{ stroke: theme.palette.grey[300], strokeWidth: 1 }}
             />
             <YAxis
               type="number"
               // domain={['dataMin', 'dataMax']}
               style={{ fontSize: "0.75rem", whiteSpace: "nowrap" }}
-              axisLine={{ stroke: "#C8C9CC", strokeWidth: 1 }}
-              tickLine={{ stroke: "#C8C9CC", strokeWidth: 1 }}
+              axisLine={{ stroke: theme.palette.grey[300], strokeWidth: 1 }}
+              tickLine={{ stroke: theme.palette.grey[300], strokeWidth: 1 }}
               tickFormatter={(a) =>
                 stakeDisplay(a, selectedChainInfo, 0, true, false, true)
               }

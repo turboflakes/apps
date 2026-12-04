@@ -148,7 +148,7 @@ function AppsOptions({ openLeftDrawer, onToolClicked, onAppChanged }) {
           m: 0,
           p: 0,
           pl: theme.spacing(3 / 2),
-          color: theme.palette.neutrals[300],
+          color: theme.palette.grey[700],
         }}
       >
         {openLeftDrawer ? `Other Apps & Tools` : `Apps`}
@@ -334,7 +334,7 @@ function ValidatorOptions({ openLeftDrawer, onValidatorClicked }) {
           m: 0,
           p: 0,
           pl: theme.spacing(3 / 2),
-          color: theme.palette.neutrals[300],
+          color: theme.palette.grey[700],
         }}
       >
         {openLeftDrawer ? `Turboflakes Validators` : `Vals`}
@@ -473,7 +473,7 @@ function OnetOptions({
           m: 0,
           p: 0,
           pl: theme.spacing(3 / 2),
-          color: theme.palette.neutrals[300],
+          color: theme.palette.grey[700],
         }}
       >
         {openLeftDrawer ? `Pages` : `Page`}

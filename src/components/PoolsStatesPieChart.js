@@ -78,14 +78,14 @@ export default function PoolsStatesPieChart({data, size, dark}) {
               </Pie>
               {
                 (size === "md" ?
-                  <text x="50%" y="50%" fill={dark ? theme.palette.text.secondary : '#343434'} style={{ 
+                  <text x="50%" y="50%" fill={dark ? theme.palette.text.secondary : theme.palette.grey[800]} style={{ 
                     fontFamily: theme.typography.h2.fontFamily,
                     fontSize: theme.typography.h2.fontSize,
                     color: dark ? theme.palette.text.secondary : 'default'
                     }} textAnchor={'middle'} dominantBaseline="central">
                     {pieData.slice().sort((a, b) => b.value - a.value)[0].name}
                   </text> : 
-                  <text x="50%" y="50%" fill={dark ? theme.palette.text.secondary : '#343434'} style={{ 
+                  <text x="50%" y="50%" fill={dark ? theme.palette.text.secondary : theme.palette.grey[800]} style={{ 
                     fontFamily: theme.typography.caption.fontFamily,
                     fontSize: theme.typography.caption.fontSize,
                     fontWeight: 'bold'

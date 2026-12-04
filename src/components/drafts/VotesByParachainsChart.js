@@ -97,13 +97,13 @@ export default function VotesByParachainsChart() {
           }}
           barSize={20}
         >
-          <XAxis style={{ fontSize: '0.8rem' }} dataKey="name" stroke="#6F7072" />
+          <XAxis style={{ fontSize: '0.8rem' }} dataKey="name" stroke={theme.palette.grey[500]} />
           <YAxis style={{ fontSize: '0.8rem' }} />
-          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#6F7072" />
+          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={theme.palette.grey[500]} />
           <Tooltip />
           <Legend />
-          <Bar dataKey="implicit" stackId="stack" fill="#343434" />
-          <Bar dataKey="explicit" stackId="stack" fill="#C8C9CC" />
+          <Bar dataKey="implicit" stackId="stack" fill={theme.palette.grey[800]} />
+          <Bar dataKey="explicit" stackId="stack" fill={theme.palette.grey[300]} />
           <Bar dataKey="missed" stackId="stack" fill="#ED1C24" />
         </BarChart>
       </ResponsiveContainer>

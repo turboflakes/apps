@@ -35,7 +35,7 @@ const renderLegend = (theme) => (
   <Box sx={{ mt: -1, mr: 9, display: "flex", justifyContent: "flex-end" }}>
     <Typography variant="caption" color="inherit" sx={{ mr: 1 }}>
       <span
-        style={{ marginRight: "8px", color: theme.palette.neutrals[200] }}
+        style={{ marginRight: "8px", color: theme.palette.grey[300] }}
       >
         ●
       </span>
@@ -43,7 +43,7 @@ const renderLegend = (theme) => (
     </Typography>
     <Typography variant="caption" color="inherit" sx={{ mr: 1 }}>
       <span
-        style={{ marginRight: "8px", color: theme.palette.neutrals[300] }}
+        style={{ marginRight: "8px", color: theme.palette.grey[700] }}
       >
         ●
       </span>
@@ -195,14 +195,14 @@ export default function CollatorsHistoryTimeline({ chainKey, maxSessions }) {
           <XAxis
             dataKey="session"
             style={{ fontSize: "0.8rem" }}
-            axisLine={{ stroke: "#C8C9CC", strokeWidth: 1 }}
+            axisLine={{ stroke: theme.palette.grey[300], strokeWidth: 1 }}
             angle={-30}
             tickMargin={8}
           />
           <YAxis
             width={AXIS_WIDTH}
             style={{ fontSize: "0.8rem", whiteSpace: "nowrap" }}
-            axisLine={{ stroke: "#C8C9CC", strokeWidth: 1 }}
+            axisLine={{ stroke: theme.palette.grey[300], strokeWidth: 1 }}
           />
           <Tooltip
             cursor={{ fill: theme.palette.divider }}
@@ -221,8 +221,8 @@ export default function CollatorsHistoryTimeline({ chainKey, maxSessions }) {
                 key={entry.session}
                 fill={
                   isSelected(entry.session)
-                    ? theme.palette.neutrals[300]
-                    : theme.palette.neutrals[200]
+                    ? theme.palette.grey[700]
+                    : theme.palette.grey[300]
                 }
               />
             ))}
