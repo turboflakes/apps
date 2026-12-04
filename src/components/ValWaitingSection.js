@@ -7,6 +7,7 @@ import Typography from "@mui/material/Typography";
 import ValidatorsWaitingBox from "./ValidatorsWaitingBox";
 import CommissionBox from "./CommissionBox";
 import OwnStakeBox from "./OwnStakeBox";
+import OnetWatermarkBox from "./OnetWatermarkBox";
 import {
   selectAddress,
   addressChanged,
@@ -60,7 +61,11 @@ export default function ValWaitingSection() {
 
   if (!isSocketConnected || !isSuccess || !isSessionSuccess) {
     // TODO websocket/network disconnected page
-    return <Box sx={{ m: 2, minHeight: "100vh" }}></Box>;
+    return (
+      <Box sx={{ position: "relative", m: 2, height: "80vh", borderRadius: 3 }}>
+        <OnetWatermarkBox />
+      </Box>
+    );
   }
 
   return (

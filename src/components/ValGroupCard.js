@@ -8,6 +8,7 @@ import Typography from '@mui/material/Typography';
 import SectionDivider from './SectionDivider';
 import L4PieChart from './L4PieChart';
 import ValGroupList from './ValGroupList';
+import OnetWatermarkBox from './OnetWatermarkBox';
 import {
   selectChain,
 } from '../features/chain/chainSlice';
@@ -35,7 +36,27 @@ function createPieDataB(e, i, m) {
   return { e, i, m };
 }
 
-export default function ValGroupCard({sessionIndex, groupId}) {
+function ValGroupCardLoading() {
+  return (
+    <Box
+      sx={{
+        position: "relative",
+        width: "100%",
+        height: 408,
+        borderRadius: 3,
+        boxShadow: "rgba(149, 157, 165, 0.2) 0px 8px 24px",
+      }}
+    >
+      <OnetWatermarkBox />
+    </Box>
+  );
+}
+
+export default function ValGroupCard({ isLoading, ...props }) {
+  return isLoading ? <ValGroupCardLoading /> : <ValGroupCardContent {...props} />;
+}
+
+function ValGroupCardContent({sessionIndex, groupId}) {
   // const theme = useTheme();
   const selectedChain = useSelector(selectChain);
   const paraId = useSelector(state => selectValGroupParaIdBySessionAndGroupId(state, sessionIndex, groupId));

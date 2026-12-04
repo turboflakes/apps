@@ -15,6 +15,7 @@ import Identicon from "@polkadot/react-identicon";
 import GridIdentityLink from "./GridIdentityLink";
 import DetailsIcon from "./DetailsIcon";
 import IdentityFilter from "./IdentityFilter";
+import OnetWatermarkBox from "./OnetWatermarkBox";
 import { selectChainCollators } from "../features/api/collatorsSlice";
 import { useGetSlotCurrentQuery, selectSlotCurrentByChain } from "../features/api/slotsSlice";
 import { selectAll as selectValProfilesAll } from "../features/api/valProfilesSlice";
@@ -196,8 +197,8 @@ export default function CollatorsDataGrid({ chainKey, chartsHidden, onToggleChar
     [collators, slot],
   );
 
-  if (isUndefined(chainInfo)) {
-    return null;
+  if (isUndefined(chainInfo) || !collators.length) {
+    return <OnetWatermarkBox />;
   }
 
   // filter by identity (when a profile is available) or by address

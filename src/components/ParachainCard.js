@@ -1,6 +1,6 @@
 import * as React from "react";
 import { useSelector } from "react-redux";
-import moment from "moment";
+// import moment from "moment";
 import { useTheme } from "@mui/material/styles";
 import isUndefined from "lodash/isUndefined";
 import isNull from "lodash/isNull";
@@ -10,6 +10,7 @@ import Typography from "@mui/material/Typography";
 import Divider from "@mui/material/Divider";
 import BackingPieChart from "./BackingPieChart";
 import ValGroupList from "./ValGroupList";
+import OnetWatermarkBox from "./OnetWatermarkBox";
 import { selectChain } from "../features/chain/chainSlice";
 import {
   selectParachainBySessionAndParaId,
@@ -22,7 +23,27 @@ function createBackingPieData(e, i, m, n) {
   return { e, i, m, n };
 }
 
-export default function ParachainCard({ sessionIndex, paraId }) {
+function ParachainCardLoading() {
+  return (
+    <Box
+      sx={{
+        position: "relative",
+        width: "100%",
+        height: 408,
+        borderRadius: 3,
+        boxShadow: "rgba(149, 157, 165, 0.2) 0px 8px 24px",
+      }}
+    >
+      <OnetWatermarkBox />
+    </Box>
+  );
+}
+
+export default function ParachainCard({ isLoading, ...props }) {
+  return isLoading ? <ParachainCardLoading /> : <ParachainCardContent {...props} />;
+}
+
+function ParachainCardContent({ sessionIndex, paraId }) {
   const theme = useTheme();
   const selectedChain = useSelector(selectChain);
   const parachain = useSelector((state) =>
@@ -36,7 +57,7 @@ export default function ParachainCard({ sessionIndex, paraId }) {
   );
 
   if (!parachain) {
-    return null;
+    return <ParachainCardLoading />;
   }
 
   // if (!isNull(parachain.group)) {

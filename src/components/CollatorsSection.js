@@ -69,6 +69,7 @@ export default function CollatorsSection() {
         <Grid item xs={chartsHidden ? 12 : 10}>
           <Paper
             sx={{
+              position: "relative",
               p: 2,
               display: "flex",
               flexDirection: "column",
