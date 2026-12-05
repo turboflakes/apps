@@ -231,7 +231,8 @@ export default function NetPointsValidatorsBox({ sessionIndex, maxSessions }) {
               type="monotone"
               stackId="1"
               dataKey="total"
-              strokeWidth={0}
+              strokeWidth={2}
+              stroke={theme.palette.text.primary}
               fill={theme.palette.grey[300]}
             />
 

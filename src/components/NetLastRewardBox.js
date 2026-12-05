@@ -35,12 +35,12 @@ import OnetWatermarkBox from './OnetWatermarkBox';
             <b>Last Reward</b>
           </Typography>
           <Typography component="div" variant="caption" color="inherit">
-            <i>{`era #${data.era.format()}`}</i>
+            {`era ${data.era.format()}`}
           </Typography>
         </Box>
         <Box sx={{ minWidth: '192px'}}>
           <Typography component="div" variant="caption">
-            <span style={{ marginRight: '8px', color: theme.palette.semantics.green }}>●</span>Last Reward: <b>{stakeDisplay(data.last_rewarded, chainInfo, 8, true, true, true)}</b>
+            <span style={{ marginRight: '8px', color: theme.palette.grey[300] }}>●</span>Last Reward: <b>{stakeDisplay(data.last_rewarded, chainInfo, 8, true, true, true)}</b>
           </Typography>
         </Box>
       </Box>
@@ -139,7 +139,7 @@ export default function NetTotalStakedBox({sessionIndex, maxSessions}) {
               {
                 timelineData.map((entry, index) => (
                 <Cell key={`cell-${index}`} cursor="pointer"
-                  fill={theme.palette.semantics.green} />))
+                  fill={theme.palette.grey[300]} />))
               }
             </Bar>
             {/* <Line isAnimationActive={false} type="monotone" dataKey="total_issuance"

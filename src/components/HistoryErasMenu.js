@@ -72,11 +72,11 @@ export default function HistoryErasMenu() {
   const selectedChain = useSelector(selectChain);
   const maxHistoryEras = useSelector(selectMaxHistoryEras);
   const open = Boolean(anchorEl);
-  
+
   const handleClick = (event) => {
     setAnchorEl(event.currentTarget);
   };
-  
+
   const handleClose = (event) => {
     setAnchorEl(null);
     if (!isUndefined(event.target.value)) {
@@ -88,10 +88,7 @@ export default function HistoryErasMenu() {
     <React.Fragment>
       <Button
         id="history-button"
-        sx={{ ...theme.typography.caption, 
-          width: 128,
-          // textTransform: 'none', 
-          fontWeight: 600,
+        sx={{ ...theme.typography.caption,
           color: theme.palette.text.primary,
           '& > .MuiButton-endIcon': {
             ml: 0
@@ -118,7 +115,7 @@ export default function HistoryErasMenu() {
         onClose={handleClose}
       >
         {OPTIONS(selectedChain).map((o, i) => (
-          <MenuItem key={i} value={o.value} onClick={handleClose} 
+          <MenuItem key={i} value={o.value} onClick={handleClose}
             sx={{width: 128}}
             disableRipple dense>
             {o.description}

@@ -34,12 +34,12 @@ import OnetWatermarkBox from './OnetWatermarkBox';
             <b>Total Staked vs Total Issuance</b>
           </Typography>
           <Typography component="div" variant="caption" color="inherit">
-            <i>{`session #${data.session.format()}`}</i>
+            {`session ${data.session.format()}`}
           </Typography>
         </Box>
         <Box sx={{ minWidth: '192px'}}>
           <Typography component="div" variant="caption">
-            <span style={{ marginRight: '8px', color: theme.palette.semantics.red }}>●</span>Total Issuance: <b>{stakeDisplay(data.total_issuance, chainInfo, 4, true, true, true)}</b>
+            <span style={{ marginRight: '8px', color: theme.palette.grey[300] }}>●</span>Total Issuance: <b>{stakeDisplay(data.total_issuance, chainInfo, 4, true, true, true)}</b>
           </Typography>
           <Typography component="div" variant="caption">
             <span style={{ marginRight: '8px', color: theme.palette.grey[900] }}>●</span>Total Staked: <b>{stakeDisplay(data.total_staked, chainInfo, 4, true, true, true)}</b> ({Math.round(data.total_staked / data.total_issuance * 100 )}%)
@@ -156,7 +156,7 @@ export default function NetTotalStakedBox({sessionIndex, maxSessions}) {
                 wrapperStyle={{ zIndex: 100 }}
                 content={props => renderTooltip(props, theme, chainInfo)} />
             <Line yAxisId="total_issuance_id" isAnimationActive={false} type="monotone" dataKey="total_issuance"
-              strokeWidth={2} stroke={theme.palette.semantics.red} dot={false} />
+              strokeWidth={2} stroke={theme.palette.grey[300]} dot={false} />
             <Line yAxisId="total_staked_id" isAnimationActive={false} type="monotone" dataKey="total_staked"
               strokeWidth={2} stroke={theme.palette.grey[900]} dot={false} />
           </LineChart>

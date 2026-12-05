@@ -40,7 +40,7 @@ import {
         </Box>
         <Box sx={{ minWidth: '192px'}}>
           <Typography component="div" variant="caption">
-            <span style={{ marginRight: '8px', color: theme.palette.grey[400] }}>❚</span>Chilled: <b>{data.chilled} validators</b> ({Math.round((data.chilled * 10000 ) / data.total) / 100}%)
+            <span style={{ marginRight: '8px', color: theme.palette.grey[300] }}>❚</span>Chilled: <b>{data.chilled} validators</b> ({Math.round((data.chilled * 10000 ) / data.total) / 100}%)
           </Typography>
         </Box>
       </Box>
@@ -54,7 +54,7 @@ function ChartLegend({theme}) {
   return (
     <Box sx={{display: 'flex', justifyContent: 'flex-end', mr: 4}}>
       <Typography variant="caption" color="inherit">
-        <span style={{ marginRight: '8px', color: theme.palette.grey[400] }}>❚</span>Chilled validators
+        <span style={{ marginRight: '8px', color: theme.palette.grey[300] }}>❚</span>Chilled validators
       </Typography>
     </Box>
   );
@@ -151,7 +151,7 @@ export default function NetChilledValidatorsBox({sessionIndex, maxSessions}) {
               {
                 data.map((entry, index) => (
                 <Cell key={`cell-${index}`} cursor="pointer"
-                  fill={theme.palette.grey[400]} />))
+                  fill={theme.palette.grey[300]} />))
               }
             </Bar>
 
