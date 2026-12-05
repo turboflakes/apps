@@ -32,11 +32,11 @@ import SocialIcons from "./SocialIcons";
 import VersionsBox from "./VersionsBox";
 import onetSVG from "../assets/onet.svg";
 import nomiSVG from "../assets/nomi.svg";
-import crunchSVG from "../assets/crunchbot.svg";
+import crunchWEBP from "../assets/crunchbot.webp";
 import scoutySVG from "../assets/scouty.svg";
 import claimitSVG from "../assets/claimit_logo.svg";
-import sunoSVG from "../assets/suno_logo_dark.svg";
-import corematchSVG from "../assets/corematch_logo_border.svg";
+import sunoWEBP from "../assets/suno_logo_dark.webp";
+import corematchWEBP from "../assets/corematch_logo_border.webp";
 // import polkadotSVG from "../assets/polkadot_icon.svg";
 // import kusamaSVG from "../assets/kusama_icon.svg";
 import turboflakesSVG from "../assets/logo/logo_mark_black_subtract_turboflakes_.svg";
@@ -162,10 +162,11 @@ function AppsOptions({ openLeftDrawer, onToolClicked, onAppChanged }) {
           sx={{ ml: theme.spacing(-1 / 2), py: theme.spacing(1 / 2) }}
         >
           <img
-            src={sunoSVG}
+            src={sunoWEBP}
             style={{
               width: 32,
               height: 32,
+              objectFit: "contain",
             }}
             alt={"suno"}
           />
@@ -207,10 +208,11 @@ function AppsOptions({ openLeftDrawer, onToolClicked, onAppChanged }) {
           sx={{ ml: theme.spacing(-1 / 2), py: theme.spacing(1 / 2) }}
         >
           <img
-            src={crunchSVG}
+            src={crunchWEBP}
             style={{
               width: 32,
               height: 32,
+              objectFit: "contain",
             }}
             alt={"crunch"}
           />
@@ -283,10 +285,11 @@ function AppsOptions({ openLeftDrawer, onToolClicked, onAppChanged }) {
           sx={{ ml: theme.spacing(-1 / 2), py: theme.spacing(1 / 2) }}
         >
           <img
-            src={corematchSVG}
+            src={corematchWEBP}
             style={{
               width: 32,
               height: 32,
+              objectFit: "contain",
             }}
             alt={"corematch"}
           />
@@ -341,7 +344,11 @@ function ValidatorOptions({ openLeftDrawer, onValidatorClicked }) {
       </ListSubheader>
 
       {getTurboValidators(selectedChain).map((v, i) => (
-        <ListItemButton key={i} onClick={() => onValidatorClicked(v.stash)}>
+        <ListItemButton
+          key={i}
+          onClick={() => onValidatorClicked(v.stash)}
+          disableRipple
+        >
           <ListItemIcon
             sx={{
               ml: theme.spacing(-1 / 2),
@@ -351,10 +358,11 @@ function ValidatorOptions({ openLeftDrawer, onValidatorClicked }) {
             }}
           >
             <img
-              src={v.svg}
+              src={v.image}
               style={{
                 width: 32,
                 height: 32,
+                objectFit: "contain",
               }}
               alt={v.name}
             />
