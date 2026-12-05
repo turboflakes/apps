@@ -5,12 +5,12 @@ import { useTheme } from "@mui/material/styles";
 import { Typography } from "@mui/material";
 import Box from "@mui/material/Box";
 import SectionDivider from "./SectionDivider";
-import Skeleton from "@mui/material/Skeleton";
 import Identicon from "@polkadot/react-identicon";
 import IconButton from "@mui/material/IconButton";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCopy, faCheck } from "@fortawesome/free-solid-svg-icons";
 import GradeIcon from "./GradeIcon";
+import OnetWatermarkBox from "./OnetWatermarkBox";
 import metanodeFile from "../assets/metanode.webp";
 import {
   selectSessionCurrent,
@@ -66,18 +66,16 @@ export default function ValAddressProfile({
 
   if (isFetching || isUndefined(valProfile) || isUndefined(chainInfo)) {
     return (
-      <Skeleton
-        variant="rounded"
+      <Box
         sx={{
+          position: "relative",
           width: "100%",
           height: 212,
           borderRadius: 3,
-          // boxShadow: 'rgba(149, 157, 165, 0.2) 0px 8px 24px',
-          bgcolor: showDark
-            ? theme.palette.background.secondary
-            : theme.palette.background.primary,
         }}
-      />
+      >
+        <OnetWatermarkBox />
+      </Box>
     );
   }
 
@@ -186,7 +184,13 @@ export default function ValAddressProfile({
             <SectionDivider dark={showDark} sx={{ my: 2 }} />
             <Box sx={{ display: "flex", width: "100%" }}>
               {isMetanode ? (
-                <Box sx={{ mr: theme.spacing(2), display: "flex", alignItems: "center" }}>
+                <Box
+                  sx={{
+                    mr: theme.spacing(2),
+                    display: "flex",
+                    alignItems: "center",
+                  }}
+                >
                   <img
                     src={metanodeFile}
                     style={{ width: "auto", height: 64 }}
