@@ -25,6 +25,7 @@ import { selectChain, selectChainInfo } from "../features/chain/chainSlice";
 import { selectIsLiveMode } from "../features/layout/layoutSlice";
 import { stakeDisplay, stashDisplay } from "../util/display";
 import { chainAddress } from "../util/crypto";
+import { getTurboValidators } from "../constants";
 
 export default function ValAddressProfile({
   address,
@@ -84,6 +85,10 @@ export default function ValAddressProfile({
     return null;
   }
 
+  const turboValidator = getTurboValidators(selectedChain)?.find(
+    (v) => v.stash === chainAddress(address, chainInfo.ss58Format),
+  );
+
   return (
     <Box
       sx={{
@@ -109,7 +114,7 @@ export default function ValAddressProfile({
           justifyContent: "space-between",
         }}
       >
-        <Box sx={{ display: "flex" }}>
+        <Box sx={{ display: "flex", flex: 1 }}>
           <Box sx={{ mt: theme.spacing(1 / 2) }}>
             <Identicon
               style={{ marginRight: theme.spacing(1) }}
@@ -118,7 +123,7 @@ export default function ValAddressProfile({
               theme={"polkadot"}
             />
           </Box>
-          <Box>
+          <Box sx={{ flex: 1 }}>
             <Box
               sx={{
                 maxWidth: 556,
@@ -162,6 +167,21 @@ export default function ValAddressProfile({
                   </IconButton>
                 </Typography>
               </Box>
+              {turboValidator ? (
+                <Box
+                  sx={{
+                    ml: theme.spacing(2),
+                    display: "flex",
+                    alignItems: "center",
+                  }}
+                >
+                  <img
+                    src={turboValidator.image}
+                    style={{ width: "auto", height: 64 }}
+                    alt={turboValidator.name}
+                  />
+                </Box>
+              ) : null}
             </Box>
             <SectionDivider dark={showDark} sx={{ my: 2 }} />
             <Box sx={{ display: "flex", width: "100%" }}>
