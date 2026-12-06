@@ -71,6 +71,16 @@ export default function DashboardPage() {
     navigate("/insights");
   };
 
+  const introLinkSx = {
+    fontWeight: 600,
+    textDecoration: "underline",
+    textDecorationThickness: 4,
+    textDecorationColor: theme.palette.background.secondary,
+    "&:hover": {
+      textDecorationThickness: 5,
+    },
+  };
+
   if (!isSocketConnected) {
     // TODO websocket/network disconnected page
     return <Box sx={{ m: 2, minHeight: "100vh" }}></Box>;
@@ -182,15 +192,7 @@ export default function DashboardPage() {
                 >
                   {`Explore the `}
                   <Link
-                    sx={{
-                      fontWeight: 600,
-                      textDecoration: "underline",
-                      textDecorationThickness: 4,
-                      textDecorationColor: theme.palette.background.secondary,
-                      "&:hover": {
-                        textDecorationThickness: 5,
-                      },
-                    }}
+                    sx={introLinkSx}
                     href={getNetworkURL(selectedChain)}
                     target="_blank"
                     rel="noreferrer"
@@ -199,6 +201,20 @@ export default function DashboardPage() {
                     {getNetworkName(selectedChain)}
                   </Link>
                   {` network. Discover ${isCollationAvailable(selectedChain) ? "Metanodes, Validators and Collators" : "Validators and Nomination pools"}, monitor their performance, and explore historical and real-time analytics.`}
+                  {` `}
+                  <Link
+                    component="button"
+                    onClick={handleGradesClick}
+                    sx={{
+                      ...introLinkSx,
+                      font: "inherit",
+                      fontWeight: 600,
+                      verticalAlign: "baseline",
+                    }}
+                    color="inherit"
+                  >
+                    View insights →
+                  </Link>
                 </Typography>
               </Box>
             </Box>
