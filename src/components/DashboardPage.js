@@ -8,6 +8,7 @@ import Typography from "@mui/material/Typography";
 import Container from "@mui/material/Container";
 import Link from "@mui/material/Link";
 import NetworkPulseChart from "./NetworkPulseChart";
+import BestBlockAuthorArc from "./BestBlockAuthorArc";
 import NetTotalStakedBox from "./NetTotalStakedBox";
 import NetLastRewardBox from "./NetLastRewardBox";
 import HistoryErasMenu from "./HistoryErasMenu";
@@ -208,6 +209,9 @@ export default function DashboardPage() {
               size="lg"
               onClick={handleGradesClick}
             >
+              <Box sx={{ position: "absolute", left: 136, top: 136 }}>
+                <BestBlockAuthorArc />
+              </Box>
               {isCollationAvailable(selectedChain) && CHAIN_KEYS.map((chainKey, i) => {
                 const angle = ((90 + i * 34) * Math.PI) / 180;
                 return (

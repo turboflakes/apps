@@ -12,48 +12,98 @@ import { socketActions } from "./socketSlice";
 import { selectSessionByIndex } from "./sessionsSlice";
 import { calculateMVR, calculateBAR } from "../../util/math";
 
+const toBlockChain = (chain_key) =>
+  ["ah", "pp", "bu"].includes(chain_key) ? chain_key : "rc";
+
+// message to subscribe or unsubscribe the best block of a chain
+const bestBlockMessage = (method, { chain_key, author }) => {
+  return socketActions.messageQueued(
+    JSON.stringify({
+      method,
+      params: [
+        "best",
+        "0",
+        toBlockChain(chain_key),
+        ...(author ? ["author"] : []),
+      ],
+    }),
+  );
+};
+
+// message to subscribe or unsubscribe the finalized block of a chain
+// - system chains (asset hub, people, bulletin) are subscribed by chain key
+//   without the block from the previous session
+// - relay chain subscribes to finalized block and from previous session at the same index
+const finalizedBlockMessage = (method, { chain_key, author }) => {
+  const isSystemChain = ["ah", "pp", "bu"].includes(chain_key);
+  return socketActions.messageQueued(
+    JSON.stringify({
+      method,
+      params: [
+        ...(isSystemChain
+          ? ["finalized", "0", chain_key, "stats"]
+          : ["finalized", "1"]),
+        ...(author ? ["author"] : []),
+      ],
+    }),
+  );
+};
+
+const BLOCK_MESSAGES = {
+  best: bestBlockMessage,
+  finalized: finalizedBlockMessage,
+};
+
+// whether another cached request still needs the same block subscription
+const isBlockStillRequested = (state, { blockId, chain_key, author }) =>
+  Object.values(state[apiSlice.reducerPath].queries).some(
+    (query) =>
+      query?.endpointName === "getBlock" &&
+      query.originalArgs?.blockId === blockId &&
+      toBlockChain(query.originalArgs.chain_key) === toBlockChain(chain_key) &&
+      !!query.originalArgs.author === !!author,
+  );
+
 export const extendedApi = apiSlice.injectEndpoints({
   tagTypes: ["Blocks"],
   endpoints: (builder) => ({
     getBlocks: builder.query({
-      query: ({ session, stats }) => ({
+      query: ({ session, stats, author }) => ({
         url: `/blocks`,
-        params: { session, stats },
+        params: { session, stats, author },
       }),
       providesTags: (result, error, arg) => [{ type: "Blocks", id: arg }],
     }),
     getBlock: builder.query({
-      query: ({ blockId, stats, chain_key }) => ({
+      query: ({ blockId, stats, chain_key, author }) => ({
         url: `/blocks/${blockId}`,
-        params: { stats, chain_key },
+        params: { stats, chain_key, author },
       }),
       providesTags: (result, error, arg) => [{ type: "Blocks", id: arg }],
+      // unsubscribes the best and finalized blocks when the cached request is
+      // removed, unless another one shares the same subscription
+      async onCacheEntryAdded(
+        params,
+        { getState, dispatch, cacheEntryRemoved },
+      ) {
+        const message = BLOCK_MESSAGES[params.blockId];
+        if (isUndefined(message)) {
+          return;
+        }
+        await cacheEntryRemoved;
+        if (!isBlockStillRequested(getState(), params)) {
+          dispatch(message("unsubscribe_block", params));
+        }
+      },
       async onQueryStarted(params, { getState, dispatch, queryFulfilled }) {
         try {
           // const { data } = await queryFulfilled;
           await queryFulfilled;
           // `onSuccess` subscribe for updates
           if (params.blockId === "finalized") {
-            // system chains (asset hub, people, bulletin) are subscribed by chain key
-            // without the block from the previous session
-            // relay chain: subscribe to finalized block and from previous session at the same index
-            const isSystemChain = ["ah", "pp", "bu"].includes(params.chain_key);
-            let msg = JSON.stringify({
-              method: "subscribe_block",
-              params: isSystemChain
-                ? ["finalized", "0", params.chain_key, "stats"]
-                : ["finalized", "1"],
-            });
-            dispatch(socketActions.messageQueued(msg));
+            dispatch(finalizedBlockMessage("subscribe_block", params));
           } else if (params.blockId === "best") {
-            const isSystemChain = ["ah", "pp", "bu"].includes(params.chain_key);
-            let msg = JSON.stringify({
-              method: "subscribe_block",
-              params: isSystemChain
-                ? ["best", "0", params.chain_key]
-                : ["best"],
-            });
-            dispatch(socketActions.messageQueued(msg));
+            dispatch(bestBlockMessage("subscribe_block", params));
           }
         } catch (err) {
           // `onError` side-effect

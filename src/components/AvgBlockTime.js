@@ -33,7 +33,10 @@ export function useAvgBlockTime(chain_key = "rc") {
   const isReady = chain_key === "rc" || isCollationAvailable(selectedChain);
 
   useGetBlockQuery(
-    { blockId: "best", ...(chain_key !== "rc" ? { chain_key } : {}) },
+    {
+      blockId: "best",
+      ...(chain_key !== "rc" ? { chain_key } : { author: true }),
+    },
     { skip: !isReady },
   );
   const blocks = useSelector(selectors[chain_key]);
