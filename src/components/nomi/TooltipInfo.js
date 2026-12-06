@@ -39,7 +39,7 @@ export default function TooltipInfo({title, description, scaleDescription, resul
         </Box>
       }
       >
-      <InfoOutlinedIcon sx={{ ml: 1, width: theme.spacing(2), height: theme.spacing(2), color: theme.palette.neutrals[200]}}/>
+      <InfoOutlinedIcon sx={{ ml: 1, width: theme.spacing(2), height: theme.spacing(2), color: theme.palette.grey[300]}}/>
     </Tooltip>
   );
 }

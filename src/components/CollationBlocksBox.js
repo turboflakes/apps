@@ -71,7 +71,7 @@ export default function CollationBlocksBox({ chainKey, name }) {
           sx={{ whiteSpace: "nowrap", lineHeight: 0.875 }}
         >
           {!isUndefined(slot) && slot.ab?.length
-            ? `last #${Math.max(...slot.ab).format()}`
+            ? `last #${Math.max(...slot.ab)}`
             : "-"}
         </Typography>
       </Box>

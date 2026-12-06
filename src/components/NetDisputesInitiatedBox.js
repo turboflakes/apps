@@ -5,7 +5,10 @@ import isUndefined from 'lodash/isUndefined'
 import Paper from '@mui/material/Paper';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
-import Skeleton from '@mui/material/Skeleton';
+import OnetWatermarkBox from './OnetWatermarkBox';
+import UpdatedAtBlockNumber, {
+  latestNetstatsBlock,
+} from './UpdatedAtBlockNumber';
 import { ComposedChart, XAxis, YAxis, Tooltip, CartesianGrid, Legend,
   Bar, Rectangle, Cell, ResponsiveContainer } from 'recharts';
 
@@ -62,13 +65,20 @@ export default function NetDisputesInitiatedBox({sessionIndex, maxSessions}) {
   const {data, isSuccess, isFetching} = useGetSessionsQuery({from: sessionIndex - maxSessions, to: sessionIndex - 1, stats: true, netstats: true}, {skip: isNaN(sessionIndex)});
 
   if (isFetching || isUndefined(data)) {
-    return (<Skeleton variant="rounded" sx={{
-      width: '100%',
-      height: '100%',
-      borderRadius: 3,
-      boxShadow: 'rgba(149, 157, 165, 0.2) 0px 8px 24px',
-      bgcolor: 'white'
-    }} />)
+    return (
+      // the same dimensions as the box
+      <Box
+        sx={{
+          position: 'relative',
+          width: '100%',
+          height: '100%',
+          borderRadius: 3,
+          boxShadow: 'rgba(149, 157, 165, 0.2) 0px 8px 24px',
+        }}
+      >
+        <OnetWatermarkBox />
+      </Box>
+    )
   }
 
   if (!isSuccess) {
@@ -126,14 +136,14 @@ export default function NetDisputesInitiatedBox({sessionIndex, maxSessions}) {
 
             <XAxis dataKey="session" angle={-30} tickMargin={8}
               style={{ fontSize: '0.75rem', whiteSpace: 'nowrap' }}
-              axisLine={{stroke: '#C8C9CC', strokeWidth: 1}}
-              tickLine={{stroke: '#C8C9CC', strokeWidth: 1}}
+              axisLine={{stroke: theme.palette.grey[300], strokeWidth: 1}}
+              tickLine={{stroke: theme.palette.grey[300], strokeWidth: 1}}
               />
             <YAxis type="number"
               // domain={['dataMin', 'dataMax']}
               style={{ fontSize: '0.75rem', whiteSpace: 'nowrap' }}
-              axisLine={{stroke: '#C8C9CC', strokeWidth: 1}}
-              tickLine={{stroke: '#C8C9CC', strokeWidth: 1}}
+              axisLine={{stroke: theme.palette.grey[300], strokeWidth: 1}}
+              tickLine={{stroke: theme.palette.grey[300], strokeWidth: 1}}
               />
             <Bar dataKey="disputes"
               barSize={8} shape={<Rectangle radius={[8, 8, 0, 0]} />} >
@@ -153,9 +163,9 @@ export default function NetDisputesInitiatedBox({sessionIndex, maxSessions}) {
           </ComposedChart>
         </ResponsiveContainer>
       </Box>
-      <Typography variant='caption' align='right' sx={{mb: 1, mr: 3, color: theme.palette.grey[400]}}>
-        {!isUndefined(data[data.length-1].netstats) ? `latest data collected at block #${data[data.length-1].netstats.block_number}` : ""}
-      </Typography>
+      <UpdatedAtBlockNumber
+        blockNumber={latestNetstatsBlock(data)}
+      />
     </Paper>
   );
 }

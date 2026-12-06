@@ -40,7 +40,7 @@ const FINALIZED_SELECTORS = {
 // Number of blocks between the best and the finalized block of a chain
 export default function FinalityLagBoxHeader({ dark, chain_key = "rc" }) {
   const theme = useTheme();
-  const chainParams = chain_key !== "rc" ? { chain_key } : {};
+  const chainParams = chain_key !== "rc" ? { chain_key } : { author: true };
   const { isFetching: isBestFetching } = useGetBlockQuery(
     { blockId: "best", ...chainParams },
     { refetchOnMountOrArgChange: true },

@@ -79,14 +79,14 @@ function StepWelcome() {
           </Box>
         </Box>
         <Typography color='secondary' variant='h5' gutterBottom>What is this?</Typography>
-        <Typography sx={{ color: theme.palette.neutrals[200] }} paragraph>
+        <Typography sx={{ color: theme.palette.grey[300] }} paragraph>
         This tool — <b>NOMI</b> — is designed to actively involve Nominators in Native Staking offering a unique and enhanced nomination experience. It uses <Link href="https://en.wikipedia.org/wiki/Multiple-criteria_decision_analysis" target="_blank" rel="noreferrer" color="inherit">Multi-Criteria Decision Analysis</Link>, 
         which is an open and transparent approach for evaluating numerous conflicting traits in the decision-making process. For the analysis, validator data is collected at the last block of a session. The most recent synchronization occurred {`${blocks_counter}`} blocks ago. 
         </Typography>
-        <Typography sx={{ color: theme.palette.neutrals[200] }} paragraph>
+        <Typography sx={{ color: theme.palette.grey[300] }} paragraph>
         <b>NOMI</b> takes into account five validator-specific traits and their weights, which are determined by your personal preferences. It's user-friendly and aims to help you focus on what truly matters and makes sense to you.
         </Typography>
-        <Typography sx={{ color: theme.palette.neutrals[200] }} gutterBottom>
+        <Typography sx={{ color: theme.palette.grey[300] }} gutterBottom>
         As a brief tutorial on how this tool works, you will be prompted in each upcoming step to choose a weight that aligns with your highest priority. So, let's get started :)
         </Typography>
       </Box>
@@ -126,7 +126,7 @@ function StepWeight({title, titleDescription, question, questionCaption, value, 
             value={weight}
           />
         </Box>
-        {/* <Typography sx={{ color: theme.palette.neutrals[200] }} color='secondary' variant='caption' gutterBottom>
+        {/* <Typography sx={{ color: theme.palette.grey[300] }} color='secondary' variant='caption' gutterBottom>
         {questionCaption}
         </Typography> */}
       </Box>
@@ -168,23 +168,23 @@ function StepFinish({onClose, onReset}) {
           <Typography variant="subtitle" color='secondary'>{`See the bouncing DOTs in the background? As per your preferences, they represent the ${addresses.length} highest-ranked Validators.`}</Typography>
         </Box>
         <Typography color='secondary' variant='h5' gutterBottom>What can I do next?</Typography>
-        <Typography sx={{ color: theme.palette.neutrals[200] }} variant='subtitle' paragraph>
+        <Typography sx={{ color: theme.palette.grey[300] }} variant='subtitle' paragraph>
         Each bouncing DOT is clickable — amoung other things you can obtain the identity and history performance about the validator. You can also include the validator in your list of nomination candidates and start the nomination process directly from this tool when you're ready.
         </Typography>
         <Typography color='secondary' variant='h5' gutterBottom>Can I change my preferences once more?</Typography>
-        <Typography sx={{ color: theme.palette.neutrals[200] }} variant='subtitle' paragraph>
+        <Typography sx={{ color: theme.palette.grey[300] }} variant='subtitle' paragraph>
         Absolutely, feel free to <i>Reset</i> and iterate as many times as you wish, explore all the criterias, filters, and ranges available from the menus and toolbars in the background. <b>NOMI</b> is just another tool to help your own nomination research.
         </Typography>
         <Typography color='secondary' variant='h5' gutterBottom>Did you run into issues, or have questions?</Typography>
-        <Typography sx={{ color: theme.palette.neutrals[200] }} variant='subtitle' paragraph>
+        <Typography sx={{ color: theme.palette.grey[300] }} variant='subtitle' paragraph>
         You can always report an issue <Link href="https://github.com/turboflakes/apps/issues" target="_blank" rel="noreferrer" color="inherit">here</Link>, send an email to <Link href="mailto:support@turboflakes.io" rel="noreferrer" color="inherit">support@turboflakes.io</Link> or reach me out on [matrix].
         </Typography>
         <Typography color='secondary' variant='h5' gutterBottom>{`Have you bonded less than the minimum to earn rewards, < 500 DOTs?`}</Typography>
-        <Typography sx={{ color: theme.palette.neutrals[200] }} paragraph>
+        <Typography sx={{ color: theme.palette.grey[300] }} paragraph>
         Nomination Pools are much more a better fit for you than direct staking. Look for ONE-T Nomination Pools <Link href="https://one-t.turboflakes.io/#/polkadot" target="_blank" rel="noreferrer" color="inherit">here</Link> to find out more.
         </Typography>
         {/* <Typography color='secondary' variant='h5' gutterBottom>Do you enjoy this tool, or did it help you?</Typography>
-        <Typography sx={{ color: theme.palette.neutrals[200] }} variant='subtitle' paragraph>
+        <Typography sx={{ color: theme.palette.grey[300] }} variant='subtitle' paragraph>
         You can always star the repository in <Link href="https://github.com/turboflakes/apps" target="_blank" rel="noreferrer" color="inherit">Github</Link> and help us share it with the Polkadot community and beyond.
         </Typography> */}
       </Box>
@@ -306,7 +306,7 @@ export default function WelcomeStepper({onClose, showDark}) {
           </Box>
         </React.Fragment>
       )}
-        <Typography sx={{ position: 'absolute', bottom: theme.spacing(1), color: theme.palette.neutrals[300]}} 
+        <Typography sx={{ position: 'absolute', bottom: theme.spacing(1), color: theme.palette.grey[700]}} 
           color='secondary' variant='caption' gutterBottom>
             Disclaimer: NOMI is a complementary tool, always DYOR: Do Your Own Research.
         </Typography>

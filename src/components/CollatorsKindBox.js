@@ -64,8 +64,8 @@ export default function CollatorsKindBox({ chainKey, onSwitch }) {
 
   const fills = {
     v: theme.palette.primary.main,
-    i: theme.palette.neutrals[200],
-    p: theme.palette.neutrals[100],
+    i: theme.palette.grey[300],
+    p: theme.palette.grey[100],
   };
   const data = KINDS.map(([kind, label]) => {
     const quantity = collators.filter((c) => c.kind === kind).length;
@@ -142,7 +142,7 @@ export default function CollatorsKindBox({ chainKey, onSwitch }) {
               <text
                 x="50%"
                 y="50%"
-                fill="#343434"
+                fill={theme.palette.grey[800]}
                 style={{
                   fontFamily: theme.typography.h2.fontFamily,
                   fontSize: theme.typography.h2.fontSize,
@@ -155,7 +155,7 @@ export default function CollatorsKindBox({ chainKey, onSwitch }) {
               <text
                 x="50%"
                 y="58%"
-                fill="#343434"
+                fill={theme.palette.grey[800]}
                 style={{
                   fontFamily: theme.typography.caption.fontFamily,
                   fontSize: theme.typography.caption.fontSize,

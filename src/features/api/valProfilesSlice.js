@@ -1,20 +1,18 @@
 import {
   createSlice,
   createEntityAdapter,
-  current
 } from '@reduxjs/toolkit'
 import isUndefined from 'lodash/isUndefined'
 import apiSlice from './apiSlice'
-import { 
+import {
   matchValidatorsReceived,
 } from './validatorsSlice'
-import { 
+import {
   matchBoardsReceived,
  } from './boardsSlice'
-import {
-  selectBoardAddressesBySessionAndHash
-} from '../api/boardsSlice'
-import { stashDisplay, commissionDisplay } from '../../util/display'
+import { stashDisplay, commissionDisplay, nameDisplayMiddle } from '../../util/display'
+import { chainAddress } from '../../util/crypto'
+import { selectChainInfo } from '../chain/chainSlice'
 import { gradient } from '../../util/gradients';
 
 export const extendedApi = apiSlice.injectEndpoints({
@@ -45,13 +43,13 @@ const valProfilesSlice = createSlice({
   extraReducers(builder) {
   builder
     .addMatcher(extendedApi.endpoints.getValidatorProfileByAddress.matchFulfilled, (state, action) => {
-      adapter.upsertOne(state, { 
-        ...action.payload, 
+      adapter.upsertOne(state, {
+        ...action.payload,
         _commission: !!action.payload.commission ? commissionDisplay(action.payload.commission) : '',
-        _identity: !!action.payload.identity ? 
-          (!!action.payload.identity.sub ? 
-            `${action.payload.identity.name}/${action.payload.identity.sub}` : 
-            `${action.payload.identity.name}`) 
+        _identity: !!action.payload.identity ?
+          (!!action.payload.identity.sub ?
+            `${action.payload.identity.name}/${action.payload.identity.sub}` :
+            `${action.payload.identity.name}`)
           : action.payload.stash,
         _ts: + new Date()})
     })
@@ -86,9 +84,9 @@ const valProfilesSlice = createSlice({
           return {
             ...obj,
             _commission: !!validator.profile.commission ? commissionDisplay(validator.profile.commission) : '',
-            _identity: !!validator.profile.identity ? 
-              (!!validator.profile.identity.sub ? 
-                `${validator.profile.identity.name}/${validator.profile.identity.sub}` : 
+            _identity: !!validator.profile.identity ?
+              (!!validator.profile.identity.sub ?
+                `${validator.profile.identity.name}/${validator.profile.identity.sub}` :
                 `${validator.profile.identity.name}`)
               : stashDisplay(validator.profile.stash, 4),
             _ts: + new Date()
@@ -99,7 +97,6 @@ const valProfilesSlice = createSlice({
     .addMatcher(matchBoardsReceived, (state, action) => {
       // NOTE: when a new board is received (NOMI) update/create profiles with a new gradient
       // TODO: don't change gradient if it has already been assigned, this could be obtain from current state
-      let currentState = current(state);
       const profiles = action.payload.data[0].addresses.map(a => {
         const g = gradient();
         return {
@@ -117,7 +114,18 @@ export default valProfilesSlice;
 
 // Selectors
 
-export const { 
+export const {
   selectAll,
-  selectById: selectValProfileByAddress 
+  selectById: selectValProfileByAddress
 } = adapter.getSelectors(state => state.val_profiles)
+
+export const selectAuthorDisplayByAddress = (state, address) => {
+  const chainInfo = selectChainInfo(state)
+  if (!address || isUndefined(chainInfo)) {
+    return undefined
+  }
+  const profile = selectValProfileByAddress(state, address)
+  return profile?.identity
+    ? nameDisplayMiddle(profile._identity, 18)
+    : stashDisplay(chainAddress(address, chainInfo.ss58Format))
+}

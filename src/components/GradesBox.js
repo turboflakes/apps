@@ -16,11 +16,14 @@ import Tooltip from "./Tooltip";
 import GradesInfoBox from "./GradesInfoBox";
 import { useGetValidatorsQuery } from "../features/api/validatorsSlice";
 import { selectGradesBySession } from "../features/api/sessionsSlice";
+import { selectChain } from "../features/chain/chainSlice";
+import { getNetworkName } from "../constants";
 
 const grades = ["A+", "A", "B+", "B", "C+", "C", "D+", "D", "F"];
 
-export default function GradesBox({ sessionIndex, size }) {
+export default function GradesBox({ sessionIndex, size, onClick, children }) {
   const theme = useTheme();
+  const selectedChain = useSelector(selectChain);
   useGetValidatorsQuery(
     {
       session: sessionIndex,
@@ -100,32 +103,32 @@ export default function GradesBox({ sessionIndex, size }) {
   return (
     <Box
       sx={{
-        // m: 2,
         p: 2,
         display: "flex",
         flexDirection: "column",
-        // justifyContent: 'center',
-        // alignItems: 'center',
         width: "100%",
         height: 320,
-        // borderRadius: 3,
-        // boxShadow: 'rgba(149, 157, 165, 0.2) 0px 8px 24px'
       }}
     >
       <Box sx={{ display: "flex" }}>
-        <GradesPieChart data={gradesData} size={size} showNetworkIcon />
+        <GradesPieChart
+          data={gradesData}
+          size={size}
+          onClick={onClick}
+          showNetworkName
+          tooltipTitle={getNetworkName(selectedChain)}
+        >
+          {children}
+        </GradesPieChart>
         <Box
           sx={{ ml: 4, display: "flex", flexDirection: "column", width: 144 }}
         >
           <Box sx={{ ml: 1, display: "flex" }}>
-            {/* <Typography variant="caption">validator grades</Typography> */}
             <Tooltip
               disableFocusListener
               placement="bottom-end"
               componentsProps={{ tooltip: { sx: { maxWidth: 480 } } }}
-              title={
-                <GradesInfoBox />
-              }
+              title={<GradesInfoBox />}
             >
               <InfoOutlinedIcon
                 fontSize="small"
@@ -137,13 +140,6 @@ export default function GradesBox({ sessionIndex, size }) {
             {gradesData.map((g, i) => (
               <ListItem
                 key={i}
-                sx={
-                  {
-                    // bgcolor: theme.palette.grade[g],
-                    // borderBottom: `1px solid ${theme.palette.divider}`,
-                    // '+ :last-child': { borderBottom: 'none'}
-                  }
-                }
                 secondaryAction={
                   <Typography variant="caption">{`${Math.round(g.value * 100) / 100}%`}</Typography>
                 }

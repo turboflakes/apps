@@ -23,6 +23,7 @@ import DetailsIcon from "./DetailsIcon";
 import GridIdentityLink from "./GridIdentityLink";
 import IdentityFilter from "./IdentityFilter";
 import InsightsInfoLegend from "./InsightsInfoLegend";
+import OnetWatermarkBox from "./OnetWatermarkBox";
 import { gradeByRatios } from "../util/grade";
 import { commissionDisplayNumber } from "../util/display";
 import {
@@ -476,7 +477,7 @@ export default function ValidatorsDataGrid({
   const identityFilter = useSelector(selectIdentityFilter);
   const subsetFilter = useSelector(selectSubsetFilter);
 
-  const { isSuccess } = useGetValidatorsQuery(
+  const { isSuccess, isFetching } = useGetValidatorsQuery(
     {
       session: sessionIndex,
       role: "authority",
@@ -519,8 +520,8 @@ export default function ValidatorsDataGrid({
   const [columnsAnchor, setColumnsAnchor] = React.useState(null);
   const chainInfo = useSelector(selectChainInfo);
 
-  if (isUndefined(rows) && !isSuccess) {
-    return null;
+  if (skip || isFetching || (isUndefined(rows) && !isSuccess)) {
+    return <OnetWatermarkBox />;
   }
 
   const rowsFiltered1 = showOnlyPV ? rows.filter((v) => !isNull(v.mvr)) : rows;
@@ -591,15 +592,10 @@ export default function ValidatorsDataGrid({
     <Box
       sx={{
         position: "relative",
-        // p: 2,
-        // m: 2,
         display: "flex",
         flexDirection: "column",
         width: "100%",
         height: "100%",
-        // height: '2768px',
-        // borderRadius: 3,
-        // boxShadow: 'rgba(149, 157, 165, 0.2) 0px 8px 24px'
       }}
     >
       <Box

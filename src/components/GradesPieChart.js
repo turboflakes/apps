@@ -1,15 +1,10 @@
 import * as React from 'react';
-import { useSelector } from 'react-redux';
 import { useTheme } from '@mui/material/styles';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import { PieChart, Pie, Tooltip, Cell } from 'recharts';
-import {
-  selectChain,
-} from '../features/chain/chainSlice';
-import { getNetworkIcon } from '../constants'
 
-const renderTooltip = (props) => {
+export const renderGradeTooltip = (props, unit = "validators", title) => {
   const { active, payload } = props;
   if (active && payload && payload.length) {
     const data = payload[0] && payload[0].payload;
@@ -24,11 +19,13 @@ const renderTooltip = (props) => {
           minWidth: '192px'
          }}
       >
-        <Typography component="div" variant="caption" color="inherit" paragraph>
+        <Typography component="div" variant="caption" color="inherit" paragraph
+          sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
           <b>Grade {data.payload.name}</b>
+          {title ? <span>{title}</span> : null}
         </Typography>
         <Typography component="div" variant="caption" color="inherit">
-        <span style={{ marginRight: '8px', color: data.fill }}>●</span>{data.payload.quantity} validators ({Math.round(data.payload.value*100)/100}%)
+        <span style={{ marginRight: '8px', color: data.fill }}>●</span>{data.payload.quantity} {unit} ({Math.round(data.payload.value*100)/100}%)
         </Typography>
       </Box>
     );
@@ -37,39 +34,41 @@ const renderTooltip = (props) => {
   return null;
 };
 
-export default function GradesPieChart({data, size, dark, showNetworkIcon}) {
+export default function GradesPieChart({data, size, dark, showNetworkName, tooltipTitle, onClick, children}) {
   const theme = useTheme();
-  const selectedChain = useSelector(selectChain);
   return (
     <Box
         sx={{
-          // p: 2,
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'flex-end',
           alignItems: 'flex-end',
           width: size === "lg" ? 288 : (size === "md" ? 208 : 64),
-          // height: '100%',
-          // borderRadius: 3,
-          // boxShadow: 'rgba(149, 157, 165, 0.2) 0px 8px 24px'
         }}
         >
-          <Box sx={{display: 'flex', justifyContent: 'center', alignItems: 'center', position: 'relative'}}>
-            {showNetworkIcon ?
+          <Box
+            onClick={onClick}
+            onKeyDown={onClick ? (e) => e.key === 'Enter' && e.target === e.currentTarget && onClick() : undefined}
+            role={onClick ? 'link' : undefined}
+            tabIndex={onClick ? 0 : undefined}
+            sx={{display: 'flex', justifyContent: 'center', alignItems: 'center', position: 'relative',
+              ...(onClick ? { cursor: 'pointer', borderRadius: '50%' } : {})}}>
+            {showNetworkName ?
               <Box sx={{
                 position: 'absolute',
                 display: 'flex', justifyContent: 'center', alignItems: 'center',
-                bgcolor: '#fff',
                 width: 254,
                 height: 254,
                 borderRadius: "50%",
+                background: `radial-gradient(circle closest-side, ${theme.palette.background.paper} 20%, ${theme.palette.grey[200]} 72%)`,
                 boxShadow: 'rgba(255, 255, 255, 0.1) 0px 1px 1px 0px inset, rgba(50, 50, 93, 0.25) 0px 50px 100px -20px, rgba(0, 0, 0, 0.3) 0px 30px 60px -30px',
                 }}>
-                <img src={getNetworkIcon(selectedChain)}  style={{
-                      width: 80,
-                      height: 80 }} alt={selectedChain}/>
-              </Box> : null}
-            <PieChart width={size === "lg" ? 272 : (size === "md" ? 208 : 64)} height={ size === "lg" ? 272 : (size === "md" ? 272 : (size === "sm" ? 64 : 52))}>
+                {/* TODO: Add logo or network name here */}
+              </Box>
+               : null}
+            <PieChart
+              style={onClick ? { cursor: 'pointer' } : undefined}
+              width={size === "lg" ? 272 : (size === "md" ? 208 : 64)} height={ size === "lg" ? 272 : (size === "md" ? 272 : (size === "sm" ? 64 : 52))}>
             <Pie
                 isAnimationActive={false}
                 dataKey="value"
@@ -77,10 +76,9 @@ export default function GradesPieChart({data, size, dark, showNetworkIcon}) {
                 cx="50%"
                 cy="50%"
                 outerRadius={size === "lg" ? 128 : (size === "md" ? 96 : (size === "sm" ? 32 : 26))}
-                innerRadius={size === "lg" ? 96 : (size === "md" ? 64 : (size === "sm" ? 20 : 18))}
+                innerRadius={size === "lg" ? 92 : (size === "md" ? 64 : (size === "sm" ? 20 : 18))}
                 startAngle={90}
                 endAngle={-360}
-                // label={renderCustomizedLabel}
                 labelLine={false}
               >
                 {data.map((entry, index) => (
@@ -88,16 +86,29 @@ export default function GradesPieChart({data, size, dark, showNetworkIcon}) {
                   stroke={ size === 'xs' ? theme.palette.grey[50] : theme.palette.background.paper} strokeWidth={1} />
                 ))}
               </Pie>
-              {!showNetworkIcon ?
+              {size === 'lg' ?
+                <Pie
+                  isAnimationActive={false}
+                  dataKey="value"
+                  data={[{ value: 1 }]}
+                  cx="50%"
+                  cy="50%"
+                  outerRadius={128}
+                  innerRadius={126}
+                  fill={theme.palette.background.paper}
+                  stroke="none"
+                  style={{ pointerEvents: 'none' }}
+                /> : null}
+              {!showNetworkName ?
                 (size === "md" ?
-                  <text x="50%" y="50%" fill={dark ? theme.palette.text.secondary : '#343434'} style={{
+                  <text x="50%" y="50%" fill={dark ? theme.palette.text.secondary : theme.palette.grey[800]} style={{
                     fontFamily: theme.typography.h2.fontFamily,
                     fontSize: theme.typography.h2.fontSize,
                     color: dark ? theme.palette.text.secondary : 'default'
                     }} textAnchor={'middle'} dominantBaseline="central">
                     {data.slice().sort((a, b) => b.value - a.value)[0].name}
                   </text> :
-                  <text x="50%" y="50%" fill={dark ? theme.palette.text.secondary : '#343434'} style={{
+                  <text x="50%" y="50%" fill={dark ? theme.palette.text.secondary : theme.palette.grey[800]} style={{
                     fontFamily: theme.typography.caption.fontFamily,
                     fontSize: theme.typography.caption.fontSize,
                     color: theme.typography.caption.color,
@@ -106,9 +117,9 @@ export default function GradesPieChart({data, size, dark, showNetworkIcon}) {
                     {`${Math.floor(data.slice().sort((a, b) => b.value - a.value)[0].value)}%`}
                   </text>) : null
               }
-              {!showNetworkIcon ?
+              {!showNetworkName ?
                 (size === "md" ?
-                  <text x="50%" y="58%" fill={dark ? theme.palette.text.secondary : '#343434'} style={{
+                  <text x="50%" y="58%" fill={dark ? theme.palette.text.secondary : theme.palette.grey[800]} style={{
                     fontFamily: theme.typography.caption.fontFamily,
                     fontSize: theme.typography.caption.fontSize,
                     color: dark ? theme.palette.text.secondary : 'default'
@@ -119,8 +130,9 @@ export default function GradesPieChart({data, size, dark, showNetworkIcon}) {
               <Tooltip
                 cursor={{fill: 'transparent'}}
                 wrapperStyle={{ zIndex: 100 }}
-                content={renderTooltip} />
+                content={(props) => renderGradeTooltip(props, "validators", tooltipTitle)} />
             </PieChart>
+            {children}
         </Box>
     </Box>
   );

@@ -4,8 +4,7 @@ import { useSelector, useDispatch } from "react-redux";
 import isUndefined from "lodash/isUndefined";
 import ToggleButton from "@mui/material/ToggleButton";
 import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faLink } from "@fortawesome/free-solid-svg-icons";
+import LinkIcon from "@mui/icons-material/Link";
 import { selectCollatorsSummaryLatest } from "../features/api/collatorsSlice";
 import {
   selectChainKey,
@@ -92,77 +91,40 @@ export default function ChainToggle() {
         aria-label="Relay"
         disableRipple
         disableFocusRipple
-        sx={{
-          px: 2,
-          mr: 1,
-          border: 0,
-          "&.Mui-selected": { borderRadius: 16 },
-          "&.MuiToggleButtonGroup-grouped:not(:last-of-type)": {
-            borderRadius: 16,
-          },
-        }}
+        sx={{ mr: 1 }}
       >
+        <LinkIcon fontSize="small" sx={{ mr: 1 }} />
         Relay
-        <FontAwesomeIcon icon={faLink} style={{ marginLeft: 8 }} />
       </ToggleButton>
       <ToggleButton
         value="ah"
         aria-label="Asset Hub"
         disableRipple
         disableFocusRipple
-        sx={{
-          px: 2,
-          mr: 1,
-          border: 0,
-          "&.Mui-selected": { borderRadius: 16 },
-          "&.MuiToggleButtonGroup-grouped:not(:first-of-type)": {
-            borderRadius: 16,
-          },
-          "&.MuiToggleButtonGroup-grouped:not(:last-of-type)": {
-            borderRadius: 16,
-          },
-        }}
+        sx={{ mr: 1 }}
       >
+        <LinkIcon fontSize="small" sx={{ mr: 1 }} />
         Asset Hub
-        <FontAwesomeIcon icon={faLink} style={{ marginLeft: 8 }} />
       </ToggleButton>
       <ToggleButton
         value="pp"
         aria-label="People"
         disableRipple
         disableFocusRipple
-        sx={{
-          px: 2,
-          mr: 1,
-          border: 0,
-          "&.Mui-selected": { borderRadius: 16 },
-          "&.MuiToggleButtonGroup-grouped:not(:first-of-type)": {
-            borderRadius: 16,
-          },
-          "&.MuiToggleButtonGroup-grouped:not(:last-of-type)": {
-            borderRadius: 16,
-          },
-        }}
+        sx={{ mr: 1 }}
       >
+        <LinkIcon fontSize="small" sx={{ mr: 1 }} />
         People
-        <FontAwesomeIcon icon={faLink} style={{ marginLeft: 8 }} />
       </ToggleButton>
       <ToggleButton
         value="bu"
         aria-label="Bulletin"
         disableRipple
         disableFocusRipple
-        sx={{
-          px: 2,
-          border: 0,
-          "&.Mui-selected": { borderRadius: 16 },
-          "&.MuiToggleButtonGroup-grouped:not(:first-of-type)": {
-            borderRadius: 16,
-          },
-        }}
+        sx={{ mr: 1 }}
       >
+        <LinkIcon fontSize="small" sx={{ mr: 1 }} />
         Bulletin
-        <FontAwesomeIcon icon={faLink} style={{ marginLeft: 8 }} />
       </ToggleButton>
     </ToggleButtonGroup>
   );

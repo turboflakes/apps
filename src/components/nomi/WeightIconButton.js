@@ -22,7 +22,7 @@ export default function WeightIconButton({value, size = 'sm', selected, onClick,
       borderRadius: '50%',
       backgroundColor: (showDark && selected) ? theme.palette.secondary.main : `rgba(11, 19, 23, ${(value + 1) * ((100/6)/100)})`,
       '&:hover': {
-        backgroundColor: showDark ? theme.palette.neutrals[300] : theme.palette.neutrals[300],
+        backgroundColor: showDark ? theme.palette.grey[700] : theme.palette.grey[700],
       }
     }} 
     onClick={(evt) => onClick(evt, value)}

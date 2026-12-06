@@ -32,7 +32,7 @@ export default function FinalizedBlockBoxHeader({ dark, chain_key = "rc" }) {
     {
       blockId: "finalized",
       stats: true,
-      ...(chain_key !== "rc" ? { chain_key } : {}),
+      ...(chain_key !== "rc" ? { chain_key } : { author: true }),
     },
     { refetchOnMountOrArgChange: true },
   );

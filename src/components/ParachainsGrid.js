@@ -25,6 +25,8 @@ import {
 } from '../features/api/sessionsSlice';
 
 const PAGE_SIZE = 16;
+// number of cards shown while loading
+const LOADING_CARDS = 8;
 
 export default function ParachainsGrid({sessionIndex: requestedSession}) {
 	// const theme = useTheme();
@@ -43,10 +45,6 @@ export default function ParachainsGrid({sessionIndex: requestedSession}) {
   const sessionIndex = shownSession.current;
   const paraIds = useSelector(state => selectParachainIdsBySessionSortedBy(state, sessionIndex, sortBy, orderBy, identityFilter));
   const isLiveMode = useSelector(selectIsLiveMode);
-
-  if (!hasLoaded.current) {
-    return null
-  }
 
   const handleSort = (event, newSortBy) => {
     if (isNull(newSortBy)) {
@@ -77,7 +75,7 @@ export default function ParachainsGrid({sessionIndex: requestedSession}) {
               Attestations of Validity by Parachain
             </Typography> :
             <Typography variant="subtitle">
-              Attestations of Validity by Parachain at session {sessionIndex.format()}
+              Attestations of Validity by Parachain at session {sessionIndex?.format()}
             </Typography>}
         </Box>
         <ToggleButtonGroup
@@ -144,7 +142,12 @@ export default function ParachainsGrid({sessionIndex: requestedSession}) {
         <PaginationBox page={page} totalSize={paraIds.length} pageSize={PAGE_SIZE} onChange={handlePageChange} />
       </Box>
       <Grid container spacing={2}>
-        {paraIds.slice(page * PAGE_SIZE, (page * PAGE_SIZE) + PAGE_SIZE).map(paraId => (
+        {/* placeholders while loading */}
+        {!hasLoaded.current ? Array.from({ length: LOADING_CARDS }, (_, i) => (
+          <Grid item xs={12} md={3} key={i}>
+            <ParachainCard isLoading />
+          </Grid>
+        )) : paraIds.slice(page * PAGE_SIZE, (page * PAGE_SIZE) + PAGE_SIZE).map(paraId => (
           <Grid item xs={12} md={3} key={paraId}>
             <ParachainCard sessionIndex={sessionIndex} paraId={paraId} />
           </Grid>

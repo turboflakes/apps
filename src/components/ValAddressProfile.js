@@ -5,12 +5,12 @@ import { useTheme } from "@mui/material/styles";
 import { Typography } from "@mui/material";
 import Box from "@mui/material/Box";
 import SectionDivider from "./SectionDivider";
-import Skeleton from "@mui/material/Skeleton";
 import Identicon from "@polkadot/react-identicon";
 import IconButton from "@mui/material/IconButton";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCopy, faCheck } from "@fortawesome/free-solid-svg-icons";
 import GradeIcon from "./GradeIcon";
+import OnetWatermarkBox from "./OnetWatermarkBox";
 import metanodeFile from "../assets/metanode.webp";
 import {
   selectSessionCurrent,
@@ -25,6 +25,7 @@ import { selectChain, selectChainInfo } from "../features/chain/chainSlice";
 import { selectIsLiveMode } from "../features/layout/layoutSlice";
 import { stakeDisplay, stashDisplay } from "../util/display";
 import { chainAddress } from "../util/crypto";
+import { getTurboValidators } from "../constants";
 
 export default function ValAddressProfile({
   address,
@@ -65,24 +66,26 @@ export default function ValAddressProfile({
 
   if (isFetching || isUndefined(valProfile) || isUndefined(chainInfo)) {
     return (
-      <Skeleton
-        variant="rounded"
+      <Box
         sx={{
+          position: "relative",
           width: "100%",
           height: 212,
           borderRadius: 3,
-          // boxShadow: 'rgba(149, 157, 165, 0.2) 0px 8px 24px',
-          bgcolor: showDark
-            ? theme.palette.background.secondary
-            : theme.palette.background.primary,
         }}
-      />
+      >
+        <OnetWatermarkBox bgcolor="transparent" />
+      </Box>
     );
   }
 
   if (!isSuccess) {
     return null;
   }
+
+  const turboValidator = getTurboValidators(selectedChain)?.find(
+    (v) => v.stash === chainAddress(address, chainInfo.ss58Format),
+  );
 
   return (
     <Box
@@ -109,7 +112,7 @@ export default function ValAddressProfile({
           justifyContent: "space-between",
         }}
       >
-        <Box sx={{ display: "flex" }}>
+        <Box sx={{ display: "flex", flex: 1 }}>
           <Box sx={{ mt: theme.spacing(1 / 2) }}>
             <Identicon
               style={{ marginRight: theme.spacing(1) }}
@@ -118,7 +121,7 @@ export default function ValAddressProfile({
               theme={"polkadot"}
             />
           </Box>
-          <Box>
+          <Box sx={{ flex: 1 }}>
             <Box
               sx={{
                 maxWidth: 556,
@@ -144,8 +147,8 @@ export default function ValAddressProfile({
                   variant="caption"
                   color={
                     showDark
-                      ? theme.palette.neutrals[200]
-                      : theme.palette.neutrals[300]
+                      ? theme.palette.grey[300]
+                      : theme.palette.grey[700]
                   }
                 >
                   {chainAddress(address, chainInfo.ss58Format)}
@@ -162,11 +165,32 @@ export default function ValAddressProfile({
                   </IconButton>
                 </Typography>
               </Box>
+              {turboValidator ? (
+                <Box
+                  sx={{
+                    ml: theme.spacing(2),
+                    display: "flex",
+                    alignItems: "center",
+                  }}
+                >
+                  <img
+                    src={turboValidator.image}
+                    style={{ width: "auto", height: 64 }}
+                    alt={turboValidator.name}
+                  />
+                </Box>
+              ) : null}
             </Box>
             <SectionDivider dark={showDark} sx={{ my: 2 }} />
             <Box sx={{ display: "flex", width: "100%" }}>
               {isMetanode ? (
-                <Box sx={{ mr: theme.spacing(2), display: "flex", alignItems: "center" }}>
+                <Box
+                  sx={{
+                    mr: theme.spacing(2),
+                    display: "flex",
+                    alignItems: "center",
+                  }}
+                >
                   <img
                     src={metanodeFile}
                     style={{ width: "auto", height: 64 }}
@@ -206,8 +230,8 @@ export default function ValAddressProfile({
                     gutterBottom
                     color={
                       showDark
-                        ? theme.palette.neutrals[200]
-                        : theme.palette.neutrals[300]
+                        ? theme.palette.grey[300]
+                        : theme.palette.grey[700]
                     }
                   >
                     commission
@@ -241,8 +265,8 @@ export default function ValAddressProfile({
                   gutterBottom
                   color={
                     showDark
-                      ? theme.palette.neutrals[200]
-                      : theme.palette.neutrals[300]
+                      ? theme.palette.grey[300]
+                      : theme.palette.grey[700]
                   }
                 >
                   bonded
@@ -283,8 +307,8 @@ export default function ValAddressProfile({
                   gutterBottom
                   color={
                     showDark
-                      ? theme.palette.neutrals[200]
-                      : theme.palette.neutrals[300]
+                      ? theme.palette.grey[300]
+                      : theme.palette.grey[700]
                   }
                 >
                   nominators
@@ -316,8 +340,8 @@ export default function ValAddressProfile({
                   gutterBottom
                   color={
                     showDark
-                      ? theme.palette.neutrals[200]
-                      : theme.palette.neutrals[300]
+                      ? theme.palette.grey[300]
+                      : theme.palette.grey[700]
                   }
                 >
                   nominators stake

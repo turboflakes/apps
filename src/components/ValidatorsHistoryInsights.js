@@ -34,8 +34,8 @@ export default function ValidatorsHistoryInsights({ skip, chartsHidden, onToggle
   return (
     <Paper
       sx={{
+        position: "relative",
         p: 2,
-        // m: 2,
         display: "flex",
         flexDirection: "column",
         width: "100%",

@@ -1,26 +1,40 @@
 import * as React from "react";
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
+import { useNavigate } from "react-router-dom";
 import { useTheme } from "@mui/material/styles";
 import Grid from "@mui/material/Grid";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import Container from "@mui/material/Container";
 import Link from "@mui/material/Link";
-import SessionPerformance600Timeline from "./SessionPerformance600Timeline";
+import NetworkPulseChart from "./NetworkPulseChart";
+import BestBlockAuthorArc from "./BestBlockAuthorArc";
 import NetTotalStakedBox from "./NetTotalStakedBox";
 import NetLastRewardBox from "./NetLastRewardBox";
 import HistoryErasMenu from "./HistoryErasMenu";
 import ValidatorsRankingBox from "./ValidatorsRankingBox";
 import PoolsValidatorsRankingBox from "./PoolsValidatorsRankingBox";
 import NetVerticalTabs from "./NetVerticalTabs";
+import CollationChainsSlotsLane from "./CollationChainsSlotsLane";
 import GradesBox from "./GradesBox";
 import NetPoolHistoryBox from "./NetPoolHistoryBox";
+import CollationTopGradeBadge from "./CollationTopGradeBadge";
 import onetSVG from "../assets/onet.svg";
 import { selectSessionCurrent } from "../features/api/sessionsSlice";
-import { selectMaxHistorySessions } from "../features/layout/layoutSlice";
+import {
+  selectMaxHistorySessions,
+  pageChanged,
+  chainKeyChanged,
+} from "../features/layout/layoutSlice";
 import { selectIsSocketConnected } from "../features/api/socketSlice";
 import { selectChain } from "../features/chain/chainSlice";
-import { getNetworkName, getNetworkURL } from "../constants";
+import {
+  getNetworkName,
+  getNetworkURL,
+  isCollationAvailable,
+} from "../constants";
+
+const CHAIN_KEYS = ["bu", "pp", "ah"];
 
 const SKILLS = [
   "explorer",
@@ -33,6 +47,8 @@ const SKILLS = [
 
 export default function DashboardPage() {
   const theme = useTheme();
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
   const [index, setIndex] = React.useState(0);
   const selectedChain = useSelector(selectChain);
   const isSocketConnected = useSelector(selectIsSocketConnected);
@@ -48,6 +64,22 @@ export default function DashboardPage() {
     }, 6000);
     return () => clearInterval(interval);
   }, [index]);
+
+  const handleGradesClick = () => {
+    dispatch(chainKeyChanged("rc"));
+    dispatch(pageChanged("insights"));
+    navigate("/insights");
+  };
+
+  const introLinkSx = {
+    fontWeight: 600,
+    textDecoration: "underline",
+    textDecorationThickness: 4,
+    textDecorationColor: theme.palette.background.secondary,
+    "&:hover": {
+      textDecorationThickness: 5,
+    },
+  };
 
   if (!isSocketConnected) {
     // TODO websocket/network disconnected page
@@ -101,63 +133,135 @@ export default function DashboardPage() {
                     }}
                   ></Box>
                   <Box sx={{ width: 544, ml: 2 }}>
-                    <Typography component="h1" variant="h3" align="left">
+                    <Box
+                      sx={{
+                        display: "inline-flex",
+                        flexDirection: "column",
+                        alignItems: "flex-start",
+                      }}
+                    >
+                      <Box sx={{ width: 0, minWidth: "100%" }}>
+                        {/* `textLength` stretches or shrinks the text to the width */}
+                        <svg width="100%" height={16}>
+                          <text
+                            x="0"
+                            y="12"
+                            textLength="100%"
+                            lengthAdjust="spacingAndGlyphs"
+                            fill={theme.typography.caption.color}
+                            style={{
+                              fontFamily: theme.typography.caption.fontFamily,
+                              fontSize: theme.typography.caption.fontSize,
+                            }}
+                          >
+                            substrate blockchain analytics
+                          </text>
+                        </svg>
+                      </Box>
                       <Typography
-                        component="div"
-                        variant="h5"
-                        sx={{ fontWeight: 400 }}
+                        variant="h2"
+                        component="h1"
+                        sx={{
+                          fontSize: "4.5rem",
+                          fontWeight: 900,
+                          lineHeight: 1,
+                          whiteSpace: "nowrap",
+                        }}
                       >
-                        Substrate Blockchain Analytics
+                        ONE-T
                       </Typography>
-                      {`ONE-T // ${SKILLS[index]} bot`}
                       <Typography component="div" variant="subtitle">
-                        by Turboflakes
+                        by{" "}
+                        <Link
+                          href="https://turboflakes.io"
+                          target="_blank"
+                          rel="noreferrer"
+                          color="inherit"
+                          underline="hover"
+                        >
+                          Turboflakes
+                        </Link>
                       </Typography>
-                    </Typography>
+                    </Box>
                   </Box>
                 </Box>
-                <Typography sx={{ my: 4 }} variant="subtitle1" align="left">
-                  Monitor and explore the{" "}
+                <Typography
+                  sx={{ my: 4, fontSize: "1.25rem", lineHeight: 1.6 }}
+                  variant="subtitle1"
+                  align="left"
+                >
+                  {`Explore the `}
                   <Link
-                    sx={{
-                      fontWeight: 600,
-                      textDecoration: "underline",
-                      textDecorationThickness: 4,
-                      textDecorationColor:
-                        selectedChain === "polkadot"
-                          ? theme.palette.polkadot
-                          : theme.palette.background.secondary,
-                      "&:hover": {
-                        textDecorationThickness: 5,
-                      },
-                    }}
+                    sx={introLinkSx}
                     href={getNetworkURL(selectedChain)}
                     target="_blank"
                     rel="noreferrer"
                     color="inherit"
                   >
                     {getNetworkName(selectedChain)}
-                  </Link>{" "}
-                  network — search for your favourite Validators or Nomination
-                  Pools and visualize historic or realtime blockchain data
-                  analytics
+                  </Link>
+                  {` network. Discover ${isCollationAvailable(selectedChain) ? "Metanodes, Validators and Collators" : "Validators and Nomination pools"}, monitor their performance, and explore historical and real-time analytics.`}
+                  {` `}
+                  <Link
+                    component="button"
+                    onClick={handleGradesClick}
+                    sx={{
+                      ...introLinkSx,
+                      font: "inherit",
+                      fontWeight: 600,
+                      verticalAlign: "baseline",
+                    }}
+                    color="inherit"
+                  >
+                    View insights →
+                  </Link>
                 </Typography>
               </Box>
             </Box>
           </Grid>
-
           <Grid sx={{ mt: 8 }} item xs={5}>
-            <GradesBox sessionIndex={currentSession} size="lg" />
+            <GradesBox
+              sessionIndex={currentSession}
+              size="lg"
+              onClick={handleGradesClick}
+            >
+              <Box sx={{ position: "absolute", left: 136, top: 136 }}>
+                <BestBlockAuthorArc />
+              </Box>
+              {isCollationAvailable(selectedChain) && CHAIN_KEYS.map((chainKey, i) => {
+                const angle = ((90 + i * 34) * Math.PI) / 180;
+                return (
+                  <Box
+                    key={chainKey}
+                    sx={{
+                      position: "absolute",
+                      left: 136 + 138 * Math.cos(angle),
+                      top: 136 + 138 * Math.sin(angle),
+                      transform: "translate(-50%, -24px)",
+                    }}
+                  >
+                    <CollationTopGradeBadge chainKey={chainKey} />
+                  </Box>
+                );
+              })}
+            </GradesBox>
           </Grid>
 
           <Grid item xs={12} sx={{ my: 2 }}>
-            <SessionPerformance600Timeline
+            <NetworkPulseChart
               sessionIndex={currentSession}
               skip={isNaN(currentSession)}
             />
           </Grid>
 
-          <Grid item xs={12}>
+          {isCollationAvailable(selectedChain) ? (
+            <Grid item xs={12}>
+              <CollationChainsSlotsLane />
+            </Grid>
+          ) : null}
+
+          {/* with the grid spacing, 64px of clear space above */}
+          <Grid item xs={12} sx={{ mt: 6 }}>
             <Grid container spacing={2}>
               <Grid item xs={12}>
                 <Box

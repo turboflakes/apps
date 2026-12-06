@@ -8,7 +8,7 @@ import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import ValidatorSessionHistoryTimelineChart from './ValidatorSessionHistoryTimelineChart';
 import OverviewNavTabs from './OverviewNavTabs';
-import ModeSwitch from './ModeSwitch';
+import LiveHistoryToggle from './LiveHistoryToggle';
 import HistoryErasToggle from "./HistoryErasToggle";
 import ValHeaderBox from './ValHeaderBox';
 import ValBodySection from './ValBodySection';
@@ -28,7 +28,6 @@ import {
   selectIsLiveMode,
   selectIsHistoryMode,
   selectMaxHistorySessions,
-  selectMode,
 } from '../features/layout/layoutSlice';
 import {
   selectIsSocketConnected,
@@ -78,7 +77,6 @@ export default function ValidatorPage() {
   const isLiveMode = useSelector(selectIsLiveMode);
   const isHistoryMode = useSelector(selectIsHistoryMode);
   const maxHistorySessions = useSelector(selectMaxHistorySessions);
-  const selectedMode = useSelector(selectMode);
   const sessionIndex = isLiveMode ? currentSession : (!!historySession ? historySession : currentSession);
   const isValid = isValidAddress(stash);
   const { currentData, isError } = useGetValidatorByAddressQuery({
@@ -115,8 +113,8 @@ export default function ValidatorPage() {
   if (!isValid || isError || isProfileError || (hasData && isUndefined(validator))) {
     return (
       <PageMessage>
-        <Typography variant="h6" sx={{color: theme.palette.neutrals[200]}}>The stash address was not found.</Typography>
-        <Typography variant="h6" sx={{color: theme.palette.neutrals[200]}}>{document.location.href}</Typography>
+        <Typography variant="h6" sx={{color: theme.palette.grey[300]}}>The stash address was not found.</Typography>
+        <Typography variant="h6" sx={{color: theme.palette.grey[300]}}>{document.location.href}</Typography>
       </PageMessage>
     )
   }
@@ -124,7 +122,7 @@ export default function ValidatorPage() {
   if (!isSocketConnected || (isAppLoadingValidator && (!hasData || isUndefined(validator)))) {
     return (
       <PageMessage>
-        <Typography variant="h6" sx={{color: theme.palette.neutrals[200]}}>loading...</Typography>
+        <Typography variant="h6" sx={{color: theme.palette.grey[300]}}>loading...</Typography>
       </PageMessage>
     )
   }
@@ -140,7 +138,7 @@ export default function ValidatorPage() {
             <OverviewNavTabs tab={6} isProfile />
             <Box sx={{ display: "flex", alignItems: "center" }}>
               {isHistoryMode ? <HistoryErasToggle /> : null}
-              <ModeSwitch mode={selectedMode} />
+              <LiveHistoryToggle />
             </Box>
           </Box>
         </Grid>

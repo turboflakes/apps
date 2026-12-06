@@ -23,10 +23,10 @@ export default function SessionBox({sessionIndex, dark}) {
   const theme = useTheme();
   const {
     isSuccess: isFinalizedBlockSuccess,
-    isFetching: isFetchingFinalizedBlock} = useGetBlockQuery({blockId: "finalized", stats: true}, {refetchOnMountOrArgChange: true});
+    isFetching: isFetchingFinalizedBlock} = useGetBlockQuery({blockId: "finalized", author: true, stats: true}, {refetchOnMountOrArgChange: true});
   const {
     isSuccess: isBestBlockSuccess,
-    isFetching: isFetchingBlockSuccess} = useGetBlockQuery({blockId: "best"}, {refetchOnMountOrArgChange: true});
+    isFetching: isFetchingBlockSuccess} = useGetBlockQuery({blockId: "best", author: true}, {refetchOnMountOrArgChange: true});
   const {
     isSuccess: isSessionSuccess,
     isFetching: isFetchingSession } = useGetSessionByIndexQuery({index: sessionIndex});

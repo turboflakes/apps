@@ -20,7 +20,7 @@ function CoreBar({ highlight }) {
       sx={{
         width: theme.spacing(1 / 4),
         height: theme.spacing(2),
-        bgcolor: highlight ? "rgb(11, 19, 23)" : "#EEEEEE",
+        bgcolor: highlight ? theme.palette.primary.main : theme.palette.grey[200],
         mr: "2px",
       }}
     ></Box>

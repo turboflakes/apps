@@ -48,10 +48,10 @@ const CustomSlider = styled(Slider)(({ theme }) => ({
   },
   '& .MuiSlider-rail': {
     opacity: 0.5,
-    backgroundColor: '#bfbfbf',
+    backgroundColor: theme.palette.grey[300],
   },
   '& .MuiSlider-mark': {
-    backgroundColor: '#bfbfbf',
+    backgroundColor: theme.palette.grey[300],
     height: 8,
     width: 1,
     '&.MuiSlider-markActive': {
@@ -62,7 +62,7 @@ const CustomSlider = styled(Slider)(({ theme }) => ({
   },
   '& .MuiSlider-markLabel': {
     fontSize: 12,
-    color: '#bfbfbf',
+    color: theme.palette.grey[300],
     '&.MuiSlider-markLabelActive': {
       color: theme.palette.text.primary,
     },

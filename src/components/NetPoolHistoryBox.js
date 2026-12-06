@@ -5,7 +5,6 @@ import isUndefined from "lodash/isUndefined";
 import Paper from "@mui/material/Paper";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
-import Skeleton from "@mui/material/Skeleton";
 import {
   AreaChart,
   Area,
@@ -16,6 +15,8 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import PoolHistoryToggle from "./PoolHistoryToggle";
+import OnetWatermarkBox from "./OnetWatermarkBox";
+import UpdatedAtBlockNumber from "./UpdatedAtBlockNumber";
 import { useGetPoolsQuery } from "../features/api/poolsSlice";
 import {
   selectPoolMembersBySessions,
@@ -27,7 +28,7 @@ import {
 import { selectPoolBySessionAndPoolId } from "../features/api/poolsSlice";
 import { selectMaxHistorySessions } from "../features/layout/layoutSlice";
 import { selectChainInfo } from "../features/chain/chainSlice";
-import { stakeDisplay, convertToIU } from "../util/display";
+import { stakeDisplay } from "../util/display";
 
 const LABEL = {
   members: "Members",
@@ -125,16 +126,17 @@ export default function NetPoolHistoryBox({ sessionIndex, skip }) {
 
   if (isFetching) {
     return (
-      <Skeleton
-        variant="rounded"
+      <Box
         sx={{
+          position: "relative",
           width: "100%",
           height: 409,
           borderRadius: 3,
           boxShadow: "rgba(149, 157, 165, 0.2) 0px 8px 24px",
-          bgcolor: "white",
         }}
-      />
+      >
+        <OnetWatermarkBox />
+      </Box>
     );
   }
 
@@ -166,14 +168,10 @@ export default function NetPoolHistoryBox({ sessionIndex, skip }) {
         pt: 2,
         pl: 2,
         display: "flex",
-        // justifyContent: 'space-between',
         flexDirection: "column",
-        // alignItems: 'center',
         width: "100%",
         height: 409,
         borderRadius: 3,
-        // borderTopLeftRadius: '24px',
-        // borderTopRightRadius: '24px',
         boxShadow: "rgba(149, 157, 165, 0.2) 0px 8px 24px",
       }}
     >
@@ -218,8 +216,8 @@ export default function NetPoolHistoryBox({ sessionIndex, skip }) {
               angle={-30}
               tickMargin={8}
               style={{ fontSize: "0.75rem", whiteSpace: "nowrap" }}
-              axisLine={{ stroke: "#C8C9CC", strokeWidth: 1 }}
-              tickLine={{ stroke: "#C8C9CC", strokeWidth: 1 }}
+              axisLine={{ stroke: theme.palette.grey[300], strokeWidth: 1 }}
+              tickLine={{ stroke: theme.palette.grey[300], strokeWidth: 1 }}
             />
 
             <YAxis
@@ -229,8 +227,8 @@ export default function NetPoolHistoryBox({ sessionIndex, skip }) {
               dataKey={key}
               domain={["dataMin", "dataMax"]}
               style={{ fontSize: "0.75rem", whiteSpace: "nowrap" }}
-              axisLine={{ stroke: "#C8C9CC", strokeWidth: 1 }}
-              tickLine={{ stroke: "#C8C9CC", strokeWidth: 1 }}
+              axisLine={{ stroke: theme.palette.grey[300], strokeWidth: 1 }}
+              tickLine={{ stroke: theme.palette.grey[300], strokeWidth: 1 }}
               tickFormatter={(a) =>
                 ["reward", "staked"].includes(key)
                   ? stakeDisplay(a, selectedChainInfo, 0, true, false, true)
@@ -262,17 +260,11 @@ export default function NetPoolHistoryBox({ sessionIndex, skip }) {
           </AreaChart>
         </ResponsiveContainer>
       </Box>
-      <Typography
-        variant="caption"
-        align="right"
-        sx={{ mb: 1, mr: 3, color: theme.palette.grey[400] }}
-      >
-        {!isUndefined(pool)
-          ? !isUndefined(pool.stats)
-            ? `latest data collected at block #${pool.stats.block_number}`
-            : ""
-          : ""}
-      </Typography>
+      {/* the blocks of the pools are of the asset hub */}
+      <UpdatedAtBlockNumber
+        chainKey="ah"
+        blockNumber={pool?.stats?.block_number}
+      />
     </Paper>
   );
 }

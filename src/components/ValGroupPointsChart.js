@@ -111,11 +111,11 @@ export default function ValGroupPointsChart({sessionIndex, groupId}) {
           }}
         >
           <CartesianGrid strokeDasharray="1 4" vertical={true} horizontal={false} />
-          <XAxis style={{ fontSize: '0.8rem' }} axisLine={{stroke: '#C8C9CC', strokeWidth: 1}} type="number" />
+          <XAxis style={{ fontSize: '0.8rem' }} axisLine={{stroke: theme.palette.grey[300], strokeWidth: 1}} type="number" />
           <YAxis style={{ fontSize: '0.8rem', whiteSpace: 'nowrap' }} dataKey="name" type="category" width={128}
-            axisLine={{stroke: '#C8C9CC', strokeWidth: 1, width: 100}} />
+            axisLine={{stroke: theme.palette.grey[300], strokeWidth: 1, width: 100}} />
           <Bar dataKey="abPoints" stackId="points" barSize={12} fill={theme.palette.secondary.main}  />
-          {/* <Bar dataKey="pvPoints" stackId="points" barSize={12} fill={theme.palette.neutrals[200]} shape={<Rectangle radius={[0, 8, 8, 0]} />}/> */}
+          {/* <Bar dataKey="pvPoints" stackId="points" barSize={12} fill={theme.palette.grey[300]} shape={<Rectangle radius={[0, 8, 8, 0]} />}/> */}
           <Bar dataKey="pvPoints" stackId="points" barSize={12} shape={<Rectangle radius={[0, 8, 8, 0]} />} >
             {
               data.map((entry, index) => (<Cell key={`cell-${index}`}  fill={theme.palette.grade[entry.gradeValue]} />))

@@ -4,7 +4,6 @@ import isUndefined from "lodash/isUndefined";
 import Paper from "@mui/material/Paper";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
-import Skeleton from "@mui/material/Skeleton";
 import {
   AreaChart,
   Area,
@@ -16,6 +15,10 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import NetValChartLegend from "./NetValChartLegend";
+import OnetWatermarkBox from "./OnetWatermarkBox";
+import UpdatedAtBlockNumber, {
+  latestNetstatsBlock,
+} from "./UpdatedAtBlockNumber";
 
 import { useGetSessionsQuery } from "../features/api/sessionsSlice";
 
@@ -105,16 +108,18 @@ export default function NetTotalValidatorsBox({ sessionIndex, maxSessions }) {
 
   if (isFetching || isUndefined(data)) {
     return (
-      <Skeleton
-        variant="rounded"
+      // the same dimensions as the box
+      <Box
         sx={{
+          position: "relative",
           width: "100%",
           height: "100%",
           borderRadius: 3,
           boxShadow: "rgba(149, 157, 165, 0.2) 0px 8px 24px",
-          bgcolor: "white",
         }}
-      />
+      >
+        <OnetWatermarkBox />
+      </Box>
     );
   }
 
@@ -206,15 +211,15 @@ export default function NetTotalValidatorsBox({ sessionIndex, maxSessions }) {
               angle={-30}
               tickMargin={8}
               style={{ fontSize: "0.75rem", whiteSpace: "nowrap" }}
-              axisLine={{ stroke: "#C8C9CC", strokeWidth: 1 }}
-              tickLine={{ stroke: "#C8C9CC", strokeWidth: 1 }}
+              axisLine={{ stroke: theme.palette.grey[300], strokeWidth: 1 }}
+              tickLine={{ stroke: theme.palette.grey[300], strokeWidth: 1 }}
             />
             <YAxis
               type="number"
               // domain={['dataMin', 'dataMax']}
               style={{ fontSize: "0.75rem", whiteSpace: "nowrap" }}
-              axisLine={{ stroke: "#C8C9CC", strokeWidth: 1 }}
-              tickLine={{ stroke: "#C8C9CC", strokeWidth: 1 }}
+              axisLine={{ stroke: theme.palette.grey[300], strokeWidth: 1 }}
+              tickLine={{ stroke: theme.palette.grey[300], strokeWidth: 1 }}
             />
             <Tooltip
               cursor={{ fill: theme.palette.divider }}
@@ -248,7 +253,8 @@ export default function NetTotalValidatorsBox({ sessionIndex, maxSessions }) {
               type="monotone"
               stackId="1"
               dataKey="total"
-              strokeWidth={0}
+              strokeWidth={2}
+              stroke={theme.palette.text.primary}
               fill={theme.palette.grey[300]}
             />
 
@@ -260,15 +266,9 @@ export default function NetTotalValidatorsBox({ sessionIndex, maxSessions }) {
           </AreaChart>
         </ResponsiveContainer>
       </Box>
-      <Typography
-        variant="caption"
-        align="right"
-        sx={{ mb: 1, mr: 3, color: theme.palette.grey[400] }}
-      >
-        {!isUndefined(data[data.length - 1].netstats)
-          ? `latest data collected at block #${data[data.length - 1].netstats.block_number}`
-          : ""}
-      </Typography>
+      <UpdatedAtBlockNumber
+        blockNumber={latestNetstatsBlock(data)}
+      />
     </Paper>
   );
 }

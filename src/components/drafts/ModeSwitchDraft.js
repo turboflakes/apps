@@ -45,7 +45,7 @@ const MaterialUISwitch = styled(Switch)(({ theme }) => ({
       },
       '& + .MuiSwitch-track': {
         opacity: 1,
-        // backgroundColor: theme.palette.mode === 'dark' ? theme.palette.neutrals[300] : theme.palette.neutrals[200],
+        // backgroundColor: theme.palette.mode === 'dark' ? theme.palette.grey[700] : theme.palette.grey[300],
         backgroundColor: theme.palette.semantics.green,
       },
     },
@@ -71,7 +71,7 @@ const MaterialUISwitch = styled(Switch)(({ theme }) => ({
   '& .MuiSwitch-track': {
     opacity: 1,
     width: "100px",
-    backgroundColor: theme.palette.mode === 'dark' ? theme.palette.neutrals[300] : theme.palette.neutrals[200],
+    backgroundColor: theme.palette.mode === 'dark' ? theme.palette.grey[700] : theme.palette.grey[300],
     borderRadius: 20 / 2,
   },
 }));

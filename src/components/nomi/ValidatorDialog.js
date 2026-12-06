@@ -51,7 +51,7 @@ const StyledIconButton = styled(IconButton)(({ theme }) => ({
     border: `1px solid ${theme.palette.text.primary}`,
     backgroundColor: theme.palette.background.secondary,
     '&:hover': {
-      backgroundColor: theme.palette.neutrals[300],
+      backgroundColor: theme.palette.grey[700],
     }
 }));
 

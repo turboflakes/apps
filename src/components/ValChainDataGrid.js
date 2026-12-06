@@ -73,7 +73,7 @@ const defineColumns = (theme, scope, onScopeChange, chainName) => [
     field: "session",
     headerName: "Session",
     type: "number",
-    width: 144,
+    width: 160,
     headerAlign: "right",
     align: "right",
     sortable: false,
@@ -305,10 +305,10 @@ export default function ValChainDataGrid({ address, chainKey, sessionIndex }) {
         sx={{
           mt: 1,
           "& .MuiDataGrid-row.open-slot": {
-            bgcolor: theme.palette.neutrals[200],
+            bgcolor: theme.palette.grey[300],
           },
           "& .MuiDataGrid-row.selected-session": {
-            bgcolor: theme.palette.neutrals[100],
+            bgcolor: theme.palette.grey[100],
             fontWeight: 600,
           },
         }}

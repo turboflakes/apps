@@ -23,6 +23,7 @@ export default function SocialIcons(props) {
   return (
     <Box>
       <IconButton
+        disableRipple
         size="small"
         sx={{
           margin: "0 8px",
@@ -36,6 +37,7 @@ export default function SocialIcons(props) {
         <EmailIcon sx={{ width: 20, height: 20 }} />
       </IconButton>
       <IconButton
+        disableRipple
         color="secondary"
         size="small"
         sx={{
@@ -57,6 +59,7 @@ export default function SocialIcons(props) {
         />
       </IconButton>
       <IconButton
+        disableRipple
         color="secondary"
         size="small"
         sx={{

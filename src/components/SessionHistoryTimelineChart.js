@@ -307,7 +307,7 @@ export default function SessionHistoryTimelineChart({
             yAxisId="rightAuth"
             orientation="right"
             style={{ fontSize: "0.8rem", whiteSpace: "nowrap" }}
-            axisLine={{ stroke: "#C8C9CC", strokeWidth: 1, width: 100 }}
+            axisLine={{ stroke: theme.palette.grey[300], strokeWidth: 1, width: 100 }}
             hide={true}
           />
           <Area
@@ -316,7 +316,7 @@ export default function SessionHistoryTimelineChart({
             dataKey="isAuth"
             activeDot={false}
             dot={false}
-            fill={theme.palette.neutrals[100]}
+            fill={theme.palette.grey[100]}
             strokeWidth={0}
           />
 
@@ -324,13 +324,13 @@ export default function SessionHistoryTimelineChart({
           <ReferenceArea
             x1={isRange ? historyRange[0] : historySession}
             x2={isRange ? historyRange[1] : historySession}
-            fill={theme.palette.neutrals[200]}
+            fill={theme.palette.grey[300]}
             fillOpacity={0.5}
           />
           {!isRange ? (
             <ReferenceLine
               x={historySession}
-              stroke={theme.palette.neutrals[300]}
+              stroke={theme.palette.grey[700]}
               strokeWidth={2}
             />
           ) : null}
@@ -340,7 +340,7 @@ export default function SessionHistoryTimelineChart({
             style={{ fontSize: "0.8rem" }}
             dataKey="session"
             type="category"
-            axisLine={{ stroke: "#C8C9CC", strokeWidth: 1 }}
+            axisLine={{ stroke: theme.palette.grey[300], strokeWidth: 1 }}
             angle={-30}
             tickMargin={8}
           />
@@ -348,7 +348,7 @@ export default function SessionHistoryTimelineChart({
             type="number"
             width={AXIS_WIDTH}
             style={{ fontSize: "0.8rem", whiteSpace: "nowrap" }}
-            axisLine={{ stroke: "#C8C9CC", strokeWidth: 1, width: 100 }}
+            axisLine={{ stroke: theme.palette.grey[300], strokeWidth: 1, width: 100 }}
           />
 
           <Line
@@ -418,7 +418,7 @@ export default function SessionHistoryTimelineChart({
             hide={true}
             width={64}
             style={{ fontSize: "0.8rem", whiteSpace: "nowrap" }}
-            axisLine={{ stroke: "#C8C9CC", strokeWidth: 1, width: 100 }}
+            axisLine={{ stroke: theme.palette.grey[300], strokeWidth: 1, width: 100 }}
           />
           <Bar
             dataKey="disputes"

@@ -32,7 +32,7 @@ export default function SessionPieChart({sessionIndex}) {
   const nBlocksTarget = getBlocksPerSessionTarget(selectedChain);
   const {
     isSuccess: isSuccessFinalizedBlock,
-    isFetching: isFetchingBlockSuccess} = useGetBlockQuery({blockId: "finalized", stats: true});
+    isFetching: isFetchingBlockSuccess} = useGetBlockQuery({blockId: "finalized", author: true, stats: true});
   const {
     isSuccess: isSuccessSession,
     isFetching: isFetchingSession } = useGetSessionByIndexQuery({index: sessionIndex});
@@ -127,7 +127,7 @@ export default function SessionPieChart({sessionIndex}) {
               endAngle={-360}
             >
             {pieEpochData.map((entry, index) => (
-              <Cell key={`cell-${index}`} strokeWidth={0} stroke={theme.palette.neutrals[300]}
+              <Cell key={`cell-${index}`} strokeWidth={0} stroke={theme.palette.grey[700]}
                 fill={index === 0 ? theme.palette.text.primary : theme.palette.grey[200] } />
             ))}
           </Pie>

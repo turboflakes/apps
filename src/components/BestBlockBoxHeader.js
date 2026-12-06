@@ -20,7 +20,7 @@ const SELECTORS = {
 export default function BestBlockBoxHeader({ dark, chain_key = "rc" }) {
   const theme = useTheme();
   const { isSuccess, isFetching } = useGetBlockQuery(
-    { blockId: "best",  ...(chain_key !== "rc" ? { chain_key } : {}), },
+    { blockId: "best", ...(chain_key !== "rc" ? { chain_key } : { author: true }), },
     { refetchOnMountOrArgChange: true },
   );
   const best = useSelector(SELECTORS[chain_key]);

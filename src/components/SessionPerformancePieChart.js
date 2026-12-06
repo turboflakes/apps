@@ -19,7 +19,7 @@ function createData(name, value) {
 
 export default function SessionPerformancePieChart() {
   const theme = useTheme();
-  const {isSuccess, isFetching} = useGetBlockQuery({blockId: "finalized", stats: true});
+  const {isSuccess, isFetching} = useGetBlockQuery({blockId: "finalized", author: true, stats: true});
   const finalized = useSelector(selectFinalizedBlock)
   const previousFinalized = useSelector(selectPreviousFinalizedBlock)
 
@@ -83,7 +83,7 @@ export default function SessionPerformancePieChart() {
               endAngle={0}
             >
               {pieData.map((entry, index) => (
-                <Cell key={`cell-${index}`} strokeWidth={0} stroke={theme.palette.neutrals[300]}
+                <Cell key={`cell-${index}`} strokeWidth={0} stroke={theme.palette.grey[700]}
                   fill={index === 0 ? theme.palette.text.primary : theme.palette.grey[200] } />
               ))}
             </Pie>

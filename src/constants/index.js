@@ -14,18 +14,18 @@ import { prodParasWestend } from "./productionRelayWestend";
 import { chainColors, nodeColors } from "./colors";
 import { chainLogos, nodeLogos, namedLogos } from "../assets/logos";
 import { sanitize } from "../util/sanitize";
-import raidenSVG from "../assets/raiden.svg";
-import gokunSVG from "../assets/gokun.svg";
-import galenSVG from "../assets/galen.svg";
-import cocoSVG from "../assets/coco.svg";
-import momoSVG from "../assets/momo.svg";
-import totoSVG from "../assets/toto.svg";
-import dodoSVG from "../assets/dodo.svg";
-import gogoSVG from "../assets/gogo.svg";
-import jojoSVG from "../assets/jojo.svg";
-import boboSVG from "../assets/bobo.svg";
-import loloSVG from "../assets/lolo.svg";
-import fofoSVG from "../assets/fofo.svg";
+import raidenWEBP from "../assets/raiden.webp";
+import gokunWEBP from "../assets/gokun.webp";
+import galenWEBP from "../assets/galen.webp";
+import cocoWEBP from "../assets/coco.webp";
+import momoWEBP from "../assets/momo.webp";
+import totoWEBP from "../assets/toto.webp";
+import dodoWEBP from "../assets/dodo.webp";
+import gogoWEBP from "../assets/gogo.webp";
+import jojoWEBP from "../assets/jojo.webp";
+import boboWEBP from "../assets/bobo.webp";
+import loloWEBP from "../assets/lolo.webp";
+import fofoWEBP from "../assets/fofo.webp";
 
 // Define Network settings
 const networkSettings = {
@@ -49,17 +49,17 @@ const networkSettings = {
       {
         stash: "12gPFmRqnsDhc9C5DuXyXBFA23io5fSGtKTSAimQtAWgueD2",
         name: "RAIDEN",
-        svg: raidenSVG,
+        image: raidenWEBP,
       },
       {
         stash: "16BEvxYpyRWPaFbtwCPzSCtHVKr1soViaobKojNWBH12U5dk",
         name: "GOKUN",
-        svg: gokunSVG,
+        image: gokunWEBP,
       },
       {
         stash: "145QiuMq8w1vBVXfwDVFxUSchdRZ6W1tTGb1uZ45TcoUskRC",
         name: "GALEN",
-        svg: galenSVG,
+        image: galenWEBP,
       },
     ],
     isCollationAvailable: false,
@@ -92,47 +92,47 @@ const networkSettings = {
       {
         stash: "Fm9FrPpsUZQvRRWgQMQHqdHvGPxq3qfwEyCMi8GqNH6tbEJ",
         name: "GOGO",
-        svg: gogoSVG,
+        image: gogoWEBP,
       },
       {
         stash: "HS4wfui3HrAG3K7UUFsUK4PVd1GXtqRQUdT5vH18gyTe88D",
         name: "JOJO",
-        svg: jojoSVG,
+        image: jojoWEBP,
       },
       {
         stash: "FZsMKYHoQG1dAVhXBMyC7aYFYpASoBrrMYsAn1gJJUAueZX",
         name: "COCO",
-        svg: cocoSVG,
+        image: cocoWEBP,
       },
       {
         stash: "GA7j1FHWXpEU4kavowEte6LWR3NgZ8bkv4spWa9joiQF5R2",
         name: "MOMO",
-        svg: momoSVG,
+        image: momoWEBP,
       },
       {
         stash: "GwJweN3Q8VjBMkd2wWLQsgMXrwmFLD6ihfS146GkmiYg5gw",
         name: "TOTO",
-        svg: totoSVG,
+        image: totoWEBP,
       },
       {
         stash: "FUu6iSzpfStHnbtbzFy2gsnBLttwNgNSULSCQCgMjPfkYwF",
         name: "DODO",
-        svg: dodoSVG,
+        image: dodoWEBP,
       },
       {
         stash: "H2DRrJ1k3L4DyTGsCfhdo4mGNCf2fmx2X1XgePB9yqXvpvc",
         name: "BOBO",
-        svg: boboSVG,
+        image: boboWEBP,
       },
       {
         stash: "G7HPomns9WnruzqbS3JH8gDfef8V1SsbrjQ7qnsckep8ct6",
         name: "LOLO",
-        svg: loloSVG,
+        image: loloWEBP,
       },
       {
         stash: "HtR5DB7uwmQwU49p9XrFNKW35b2EaH8Ac7abAamyUYZyUvX",
         name: "FOFO",
-        svg: fofoSVG,
+        image: fofoWEBP,
       },
     ],
     isCollationAvailable: false,

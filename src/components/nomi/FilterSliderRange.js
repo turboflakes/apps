@@ -57,7 +57,7 @@ const CustomSlider = styled(Slider)(({ theme, showDark }) => ({
     },
   },
   '& .MuiSlider-markLabel': {
-    color: '#bfbfbf',
+    color: theme.palette.grey[300],
     '&.MuiSlider-markLabelActive': {
       color: showDark ? theme.palette.text.secondary : theme.palette.text.primary,
       fontWeight: '600'

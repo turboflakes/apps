@@ -76,12 +76,12 @@ export default function AreaChartParachainsVotes() {
               <stop offset="95%" stopColor="#FFE29D" stopOpacity={0}/>
             </linearGradient>
           </defs>
-          <XAxis style={{ fontSize: '0.8rem' }} dataKey="parachain" stroke="#6F7072" />
+          <XAxis style={{ fontSize: '0.8rem' }} dataKey="parachain" stroke={theme.palette.grey[500]} />
           <YAxis style={{ fontSize: '0.8rem' }} />
-          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#6F7072" />
+          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={theme.palette.grey[500]} />
           <Tooltip />
           <Area type="monotone" dataKey="explicit" stroke="#FFE29D" strokeWidth={3} fillOpacity={1} fill="url(#colorUv)" />
-          <Line type="monotone" dataKey="implicit" stroke="#C8C9CC" strokeWidth={3} dot={false}  />
+          <Line type="monotone" dataKey="implicit" stroke={theme.palette.grey[300]} strokeWidth={3} dot={false}  />
           {/* <Line type="monotone" dataKey="explicit" stroke="#335073" strokeWidth={2} /> */}
           <Bar dataKey="missed" barSize={5} fill="#ED1C24" />
         </ComposedChart>

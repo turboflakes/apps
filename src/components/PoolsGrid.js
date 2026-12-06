@@ -99,7 +99,7 @@ export default function PoolsGrid({sessionIndex}) {
         <Box sx={{ display: 'flex', alignItems: 'center'}}>
           <TextField
             sx={{
-              // backgroundColor: theme.palette.neutrals[100],
+              // backgroundColor: theme.palette.grey[100],
               borderRadius: 30,
               width: 512
             }}

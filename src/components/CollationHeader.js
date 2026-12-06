@@ -19,7 +19,7 @@ import SessionBoxHeader from "./SessionBoxHeader";
 import FinalizedBlockBoxHeader from "./FinalizedBlockBoxHeader";
 import FinalityLagBoxHeader from "./FinalityLagBoxHeader";
 import AvgBlockTimeBoxHeader from "./AvgBlockTimeBoxHeader";
-import CollationSlotsLaneHeader from "./CollationSlotsLaneHeader";
+import CollationSlotsLane from "./CollationSlotsLane";
 
 export default function CollationHeader({ chainKey, name, isCollatorsTab }) {
   const dispatch = useDispatch();
@@ -74,9 +74,9 @@ export default function CollationHeader({ chainKey, name, isCollatorsTab }) {
     </Typography>
   );
   const lane = isLaneFullWidth ? (
-    <CollationSlotsLaneHeader chainKey={chainKey} numberSlots={48} hideTitle={true} />
+    <CollationSlotsLane chainKey={chainKey} numberSlots={48} hideTitle={true} />
   ) : (
-    <CollationSlotsLaneHeader chainKey={chainKey} numberSlots={128} hideTitle={true} />
+    <CollationSlotsLane chainKey={chainKey} numberSlots={128} hideTitle={true} />
   );
   const boxes = (
     <Box sx={{ display: "flex", alignItems: "center" }}>

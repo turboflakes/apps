@@ -117,7 +117,7 @@ export default function ValTotalPointsHistoryBox({address, maxSessions, showDark
         boxShadow: showDark ? 'none' : 'rgba(149, 157, 165, 0.2) 0px 8px 24px'
       }}>
       <Box sx={{ pl: 1, pr: 1, display: 'flex', flexDirection: 'column', alignItems: 'left', maxWidth: '128px'}}>
-        <Typography variant="caption" color={showDark ? theme.palette.neutrals[200] : 'default'} sx={{whiteSpace: 'nowrap'}}>era points (x̅)</Typography>
+        <Typography variant="caption" color={showDark ? theme.palette.grey[300] : 'default'} sx={{whiteSpace: 'nowrap'}}>era points (x̅)</Typography>
         <Typography variant="h5" color={showDark ? theme.palette.text.secondary : 'default'}>
           {!isUndefined(avgPoints) ? avgPoints.format() : '-'}
         </Typography>
@@ -164,7 +164,7 @@ export default function ValTotalPointsHistoryBox({address, maxSessions, showDark
           >
             <InfoOutlinedIcon
               fontSize="small"
-              sx={{ color: showDark ? theme.palette.common.white : theme.palette.neutrals[300] }}
+              sx={{ color: showDark ? theme.palette.common.white : theme.palette.grey[700] }}
             />
           </InfoTooltip>
         </Box>

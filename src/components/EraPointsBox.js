@@ -59,7 +59,7 @@ export default function EraPointsBox() {
         height: 96,
         position: 'relative',
         borderRadius: 3,
-        // bgcolor: theme.palette.neutrals[200],
+        // bgcolor: theme.palette.grey[300],
         bgcolor: theme.palette.background.secondary,
         boxShadow: 'rgba(149, 157, 165, 0.2) 0px 8px 24px'
       }}>

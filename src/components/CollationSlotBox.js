@@ -85,7 +85,7 @@ export default function CollationSlotBox({ chainKey, name }) {
 
   if (!isReady || isUndefined(slot)) {
     return (
-      <CollationEmptyBox bgcolor={(theme) => theme.palette.neutrals[200]} />
+      <CollationEmptyBox bgcolor={(theme) => theme.palette.grey[300]} />
     );
   }
 
@@ -101,7 +101,7 @@ export default function CollationSlotBox({ chainKey, name }) {
         width: "100%",
         height: 80,
         borderRadius: 3,
-        bgcolor: (theme) => theme.palette.neutrals[200],
+        bgcolor: (theme) => theme.palette.grey[300],
         boxShadow: "rgba(149, 157, 165, 0.2) 0px 8px 24px",
       }}
     >
@@ -143,7 +143,7 @@ export default function CollationSlotBox({ chainKey, name }) {
                     width: 8,
                     height: 8,
                     borderRadius: "50%",
-                    bgcolor: (theme) => i < (slot.ab?.length ?? 0) ? theme.palette.neutrals[300] : theme.palette.neutrals[100],
+                    bgcolor: (theme) => i < (slot.ab?.length ?? 0) ? theme.palette.grey[700] : theme.palette.grey[100],
                   }}
                 />
               ))}

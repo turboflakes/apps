@@ -1,4 +1,5 @@
 import * as React from "react";
+import { useTheme } from "@mui/material/styles";
 import { useSelector, useDispatch } from "react-redux";
 import isNull from "lodash/isNull";
 import Box from "@mui/material/Box";
@@ -13,23 +14,25 @@ import {
   predictionChanged,
 } from "../features/api/predictionsSlice";
 
-export const PREDICTION_TARGETS = [400, 320];
+export const PREDICTION_TARGETS = [320];
 
-const invertedSx = {
-  bgcolor: "#0B1317",
+const invertedSx = (theme) => ({
+  bgcolor: theme.palette.grey[700],
   color: "#fff",
   "&:hover, &.Mui-selected, &.Mui-selected:hover": {
-    bgcolor: "#0B1317",
+    bgcolor: theme.palette.grey[700],
     color: "#fff",
   },
-};
+});
 
 export default function PredictionTargetFilter() {
+  const theme = useTheme();
   const dispatch = useDispatch();
   const target = useSelector(selectPredictionSelected);
 
   useGetBlockQuery({
     blockId: "finalized",
+    author: true,
     chain_key: "rc",
     stats: true,
   });
@@ -69,7 +72,7 @@ export default function PredictionTargetFilter() {
               "&.MuiToggleButtonGroup-grouped:not(:first-of-type)": {
                 borderRadius: 16,
               },
-              ...(value === activeSetSize ? invertedSx : {}),
+              ...(value === activeSetSize ? invertedSx(theme) : {}),
             }}
           >
             {`${value === activeSetSize ? "On-chain" : "target"} ${value}`}

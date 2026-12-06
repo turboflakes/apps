@@ -18,10 +18,9 @@ const data = [
   createData('progress', 20),
 ];
 
-const COLORS = ['#343434', '#C8C9CC'];
-
 export default function SessionStatus() {
   const theme = useTheme();
+  const COLORS = [theme.palette.grey[800], theme.palette.grey[300]];
 
   return (
     <Paper

@@ -15,6 +15,7 @@ import Skeleton from "@mui/material/Skeleton";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import Tooltip from "./Tooltip";
 import PaginationBox from "./PaginationBox";
+import OnetWatermarkBox from "./OnetWatermarkBox";
 import {
   useGetValidatorsQuery,
   selectValidatorGradeBySessionAndAddress,
@@ -27,7 +28,7 @@ import {
 import { pageChanged } from "../features/layout/layoutSlice";
 import { selectValProfileByAddress } from "../features/api/valProfilesSlice";
 import { stashDisplay, nameDisplay } from "../util/display";
-import { isNull } from "lodash";
+// import { isNull } from "lodash";
 import { chainAddress } from "../util/crypto";
 import { isDNAvailable } from "../constants";
 
@@ -164,7 +165,7 @@ export default function ValidatorsRankingBox({
 }) {
   const theme = useTheme();
   const selectedChain = useSelector(selectChain);
-  const [subset, setSubset] = React.useState(
+  const [subset] = React.useState(
     isDNAvailable(selectedChain) ? "TVP" : "ALL",
   );
   const [page, setPage] = React.useState(0);
@@ -193,12 +194,13 @@ export default function ValidatorsRankingBox({
     { skip },
   );
 
-  const handleChange = (event, newValue) => {
-    if (isNull(newValue)) {
-      return;
-    }
-    setSubset(newValue);
-  };
+  // NOTE: for the subset toggle, restore it together with `setSubset` and `isNull`
+  // const handleChange = (event, newValue) => {
+  //   if (isNull(newValue)) {
+  //     return;
+  //   }
+  //   setSubset(newValue);
+  // };
 
   const handlePageChange = (page) => {
     setPage(page);
@@ -243,15 +245,7 @@ export default function ValidatorsRankingBox({
         </Box>
       </Box>
       <Box sx={{ flex: 1, minHeight: 594, display: "flex", flexDirection: "column" }}>
-        {isFetching || isPreviousFetching ? (
-          <Box sx={{ display: "flex", flexDirection: "column", gap: 1, py: 1 }}>
-            <Skeleton
-              variant="rounded"
-              height={36}
-              sx={{ borderRadius: 30 }}
-            />
-          </Box>
-        ) : isSuccess ? (
+        {isSuccess && !isFetching && !isPreviousFetching ? (
           <List
             dense
             sx={{
@@ -278,6 +272,7 @@ export default function ValidatorsRankingBox({
         pageSize={PAGE_SIZE}
         onChange={handlePageChange}
       />
+      {skip || isFetching || isPreviousFetching ? <OnetWatermarkBox /> : null}
       {/* top right corner of the box */}
       {/* NOTE: subset toggle (All / DN) not in use for now
       <Box sx={{ position: "absolute", top: 8, right: 8 }}>

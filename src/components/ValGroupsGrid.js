@@ -23,13 +23,17 @@ import {
 } from '../features/layout/layoutSlice';
 
 const PAGE_SIZE = 16;
+// number of cards shown while loading
+const LOADING_CARDS = 8;
 
 export default function ValGroupsGrid({sessionIndex: requestedSession}) {
   const {isSuccess, isFetching} = useGetValidatorsQuery({session: requestedSession, role: 'authority', summary: true, profile: true, discovery: true});
   // the groups of the previous session are shown while the new session is loading
   const shownSession = React.useRef(requestedSession);
+  const hasLoaded = React.useRef(false);
   if (isSuccess && !isFetching) {
     shownSession.current = requestedSession;
+    hasLoaded.current = true;
   }
   const sessionIndex = shownSession.current;
   const [sortBy, setSortBy] = React.useState('group_id');
@@ -68,7 +72,7 @@ export default function ValGroupsGrid({sessionIndex: requestedSession}) {
               Attestations of Validity by Val. Groups
             </Typography> :
             <Typography variant="subtitle">
-              Attestations of Validity by Val. Groups at session {sessionIndex.format()}
+              Attestations of Validity by Val. Groups at session {sessionIndex?.format()}
             </Typography>}
         </Box>
         <ToggleButtonGroup
@@ -135,7 +139,12 @@ export default function ValGroupsGrid({sessionIndex: requestedSession}) {
         <PaginationBox page={page} totalSize={groupIds.length} pageSize={PAGE_SIZE} onChange={handlePageChange} />
       </Box>
       <Grid container spacing={2}>
-        {groupIds.slice(page * PAGE_SIZE, (page * PAGE_SIZE) + PAGE_SIZE).map(groupId => (
+        {/* placeholders while loading */}
+        {!hasLoaded.current ? Array.from({ length: LOADING_CARDS }, (_, i) => (
+          <Grid item xs={12} md={3} key={i}>
+            <ValGroupCard isLoading />
+          </Grid>
+        )) : groupIds.slice(page * PAGE_SIZE, (page * PAGE_SIZE) + PAGE_SIZE).map(groupId => (
           <Grid item xs={12} md={3} key={groupId}>
             <ValGroupCard sessionIndex={sessionIndex} groupId={groupId} />
           </Grid>

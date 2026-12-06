@@ -188,8 +188,8 @@ export default function SessionPerformance600Timeline({ sessionIndex, skip }) {
           >
             <defs>
               <linearGradient id="colorUv" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#0B1317" stopOpacity={0.6} />
-                <stop offset="95%" stopColor="#F1F1F0" stopOpacity={0.5} />
+                <stop offset="5%" stopColor={theme.palette.grey[900]} stopOpacity={0.6} />
+                <stop offset="95%" stopColor={theme.palette.grey[100]} stopOpacity={0.5} />
               </linearGradient>
             </defs>
             {/* <CartesianGrid strokeDasharray="3 3" /> */}
@@ -233,8 +233,8 @@ export default function SessionPerformance600Timeline({ sessionIndex, skip }) {
               dataKey="votes"
               yAxisId="yVotes"
               strokeWidth={1}
-              stroke="#0B1317"
-              fill="#F1F1F0"
+              stroke={theme.palette.grey[900]}
+              fill={theme.palette.grey[100]}
               dot={false}
             />
             <Line
@@ -244,7 +244,7 @@ export default function SessionPerformance600Timeline({ sessionIndex, skip }) {
               yAxisId="yBitfields"
               strokeWidth={1}
               stroke="#228EAA"
-              fill="#F1F1F0"
+              fill={theme.palette.grey[100]}
               dot={false}
             />
           </LineChart>

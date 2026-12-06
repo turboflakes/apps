@@ -46,7 +46,7 @@ export default function ValInclusionBox({address, maxSessions, showDark}) {
         boxShadow: showDark ? 'none' : 'rgba(149, 157, 165, 0.2) 0px 8px 24px'
       }}>
       <Box sx={{ pl: 1, pr: 1, display: 'flex', flexDirection: 'column', alignItems: 'left'}}>
-        <Typography variant="caption" color={showDark ? theme.palette.neutrals[200] : 'default'} sx={{whiteSpace: 'nowrap'}}>authority inclusion</Typography>
+        <Typography variant="caption" color={showDark ? theme.palette.grey[300] : 'default'} sx={{whiteSpace: 'nowrap'}}>authority inclusion</Typography>
         <Typography variant="h5" color={showDark ? theme.palette.text.secondary : 'default'}>
           {!isUndefined(inclusion) ? `${inclusion}%` : '-'}
         </Typography>
@@ -55,7 +55,7 @@ export default function ValInclusionBox({address, maxSessions, showDark}) {
             lineHeight: 0.875,
             whiteSpace: 'nowrap'
             }}>
-            <b style={{whiteSpace: 'pre', color: showDark ? theme.palette.neutrals[200] : 'default' }}>{`${nAuth} / ${maxSessions}`}</b>
+            <b style={{whiteSpace: 'pre', color: showDark ? theme.palette.grey[300] : 'default' }}>{`${nAuth} / ${maxSessions}`}</b>
           </Typography>
         </Tooltip>
       </Box>

@@ -16,6 +16,7 @@ import PredictionMinimalStakeBox from "./PredictionMinimalStakeBox";
 import PredictionSumStakeBox from "./PredictionSumStakeBox";
 import PredictionNominatorsPieBox from "./PredictionNominatorsPieBox";
 import PredictionNominatorsStakePieBox from "./PredictionNominatorsStakePieBox";
+import OnetWatermarkBox from "./OnetWatermarkBox";
 import {
   selectAddress,
   addressChanged,
@@ -40,7 +41,7 @@ export default function ValPredictioneSection() {
   const isSocketConnected = useSelector(selectIsSocketConnected);
   const selectedAddress = useSelector(selectAddress);
   const predictionTarget = useSelector(selectPredictionSelected);
-  useGetBlockQuery({ blockId: "finalized", chain_key: "rc", stats: true });
+  useGetBlockQuery({ blockId: "finalized", author: true, chain_key: "rc", stats: true });
   const activeSetSize = useSelector(
     (state) => selectFinalizedBlock(state)?.stats?.na,
   );
@@ -73,7 +74,11 @@ export default function ValPredictioneSection() {
 
   if (skip || !isSocketConnected || !isSuccess || !isSessionSuccess) {
     // TODO websocket/network disconnected page
-    return <Box sx={{ m: 2, minHeight: "100vh" }}></Box>;
+    return (
+      <Box sx={{ position: "relative", m: 2, height: "80vh", borderRadius: 3 }}>
+        <OnetWatermarkBox />
+      </Box>
+    );
   }
 
   return (

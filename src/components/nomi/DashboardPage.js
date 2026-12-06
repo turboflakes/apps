@@ -224,7 +224,7 @@ export default function DashboardPage() {
           <QuestionMarkIcon />
         </Fab>
         <Typography sx={{ 
-          position: 'absolute', ml: theme.spacing(2),  bottom: theme.spacing(1), color: theme.palette.neutrals[200]}} 
+          position: 'absolute', ml: theme.spacing(2),  bottom: theme.spacing(1), color: theme.palette.grey[300]}} 
           color='secondary' variant='caption' gutterBottom>
             Disclaimer: NOMI is a complementary tool, always DYOR: Do Your Own Research.
         </Typography>
