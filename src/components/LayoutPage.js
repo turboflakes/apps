@@ -33,10 +33,10 @@ import VersionsBox from "./VersionsBox";
 import onetSVG from "../assets/onet.svg";
 import nomiSVG from "../assets/nomi.svg";
 import crunchWEBP from "../assets/crunchbot.webp";
-import scoutySVG from "../assets/scouty.svg";
-import claimitSVG from "../assets/claimit_logo.svg";
+// import scoutySVG from "../assets/scouty.svg";
+// import claimitSVG from "../assets/claimit_logo.svg";
 import sunoWEBP from "../assets/suno_logo_dark.webp";
-import corematchWEBP from "../assets/corematch_logo_border.webp";
+// import corematchWEBP from "../assets/corematch_logo_border.webp";
 // import polkadotSVG from "../assets/polkadot_icon.svg";
 // import kusamaSVG from "../assets/kusama_icon.svg";
 import turboflakesSVG from "../assets/logo/logo_mark_black_subtract_turboflakes_.svg";
@@ -107,7 +107,7 @@ const leftDrawerHeaderHeight = 176;
 
 const LeftDrawer = styled(MuiDrawer, {
   shouldForwardProp: (prop) => prop !== "open",
-})(({ theme, open, chain }) => ({
+})(({ theme, open }) => ({
   "& .MuiListItemButton-root": {
     borderRadius: 0,
   },
@@ -116,7 +116,7 @@ const LeftDrawer = styled(MuiDrawer, {
     whiteSpace: "nowrap",
     width: leftDrawerWidth,
     borderRight: 0,
-    borderTop: `4px solid ${chain === "polkadot" ? theme.palette.polkadot : theme.palette.background.secondary}`,
+    borderTop: `4px solid ${theme.palette.primary.main}`,
     transition: theme.transitions.create("width", {
       easing: theme.transitions.easing.sharp,
       duration: theme.transitions.duration.enteringScreen,
@@ -179,6 +179,7 @@ function AppsOptions({ openLeftDrawer, onToolClicked, onAppChanged }) {
         />
       </ListItemButton>
 
+      {/*
       <ListItemButton
         onClick={() => onToolClicked("suno", selectedChain)}
         disableRipple
@@ -202,6 +203,7 @@ function AppsOptions({ openLeftDrawer, onToolClicked, onAppChanged }) {
           }}
         />
       </ListItemButton>
+      */}
 
       <ListItemButton onClick={() => onToolClicked("crunch")} disableRipple>
         <ListItemIcon
@@ -225,6 +227,7 @@ function AppsOptions({ openLeftDrawer, onToolClicked, onAppChanged }) {
         />
       </ListItemButton>
 
+      {/*
       {selectedApp !== "nomi" ? (
         <ListItemButton onClick={() => onAppChanged("nomi")} disableRipple>
           <ListItemIcon
@@ -250,6 +253,7 @@ function AppsOptions({ openLeftDrawer, onToolClicked, onAppChanged }) {
           />
         </ListItemButton>
       ) : null}
+      */}
 
       {selectedApp !== "onet" ? (
         <ListItemButton onClick={() => onAppChanged("onet")} disableRipple>
@@ -277,6 +281,7 @@ function AppsOptions({ openLeftDrawer, onToolClicked, onAppChanged }) {
         </ListItemButton>
       ) : null}
 
+      {/*
       <ListItemButton
         onClick={() => onToolClicked("corematch", selectedChain)}
         disableRipple
@@ -301,7 +306,9 @@ function AppsOptions({ openLeftDrawer, onToolClicked, onAppChanged }) {
           }}
         />
       </ListItemButton>
+      */}
 
+      {/*
       <ListItemButton onClick={() => onToolClicked("scouty")} disableRipple>
         <ListItemIcon
           sx={{ ml: theme.spacing(-1 / 2), py: theme.spacing(1 / 2) }}
@@ -322,6 +329,7 @@ function AppsOptions({ openLeftDrawer, onToolClicked, onAppChanged }) {
           }}
         />
       </ListItemButton>
+      */}
     </React.Fragment>
   );
 }
@@ -771,7 +779,7 @@ function FooterLeftDrawer({ openLeftDrawer }) {
           />
         </ListItemIcon>
         <ListItemText
-          primary="© 2025 turboflakes.io"
+          primary={`© ${new Date().getFullYear()} turboflakes.io`}
           secondary={
             <Box component="span">
               <a
@@ -840,7 +848,6 @@ export default function LayoutPage({ api }) {
   const [openLeftDrawer, setOpenLeftDrawer] = React.useState(false);
   const [openRightDrawer, setOpenRightDrawer] = React.useState(false);
   const selectedApp = useSelector(selectApp);
-  const selectedChain = useSelector(selectChain);
   const selectedPage = useSelector(selectPage);
   const [loading, setLoading] = React.useState(true);
   let [searchParams, setSearchParams] = useSearchParams();
@@ -964,7 +971,6 @@ export default function LayoutPage({ api }) {
       <LeftDrawer
         variant="permanent"
         open={openLeftDrawer}
-        chain={selectedChain}
       >
         <Box
           sx={{
@@ -996,6 +1002,7 @@ export default function LayoutPage({ api }) {
                   style={{
                     width: 96,
                     height: 96,
+                    transform: "translateX(3px)",
                   }}
                   alt={"one-t"}
                 />
@@ -1011,15 +1018,14 @@ export default function LayoutPage({ api }) {
                 />
               ) : null}
               <Typography
-                sx={{ mt: 2 }}
-                variant="h6"
+                sx={{ mt: 0.5, fontWeight: 900 }}
+                variant="h4"
                 color="textPrimary"
-                gutterBottom
+
               >
-                {selectedApp === "onet" ? `ONE-T // explorer` : ""}
+                {selectedApp === "onet" ? `ONE-T` : ""}
                 {selectedApp === "nomi" ? `NOMI` : ""}
               </Typography>
-
               <SocialIcons />
               <VersionsBox />
             </Box>
@@ -1038,11 +1044,11 @@ export default function LayoutPage({ api }) {
             >
               {selectedApp === "onet" ? (
                 <React.Fragment>
-                  <Typography variant="h5">O</Typography>
-                  <Typography variant="h5">N</Typography>
-                  <Typography variant="h5">E</Typography>
-                  <Typography variant="h5">·</Typography>
-                  <Typography variant="h5" gutterBottom>
+                  <Typography variant="h5" sx={{ fontWeight: 900 }}>O</Typography>
+                  <Typography variant="h5" sx={{ fontWeight: 900 }}>N</Typography>
+                  <Typography variant="h5" sx={{ fontWeight: 900 }}>E</Typography>
+                  <Typography variant="h5" sx={{ fontWeight: 900 }}>·</Typography>
+                  <Typography variant="h5" sx={{ fontWeight: 900 }} gutterBottom>
                     T
                   </Typography>
                 </React.Fragment>
