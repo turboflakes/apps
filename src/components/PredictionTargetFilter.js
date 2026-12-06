@@ -14,13 +14,13 @@ import {
   predictionChanged,
 } from "../features/api/predictionsSlice";
 
-export const PREDICTION_TARGETS = [400, 320];
+export const PREDICTION_TARGETS = [320];
 
 const invertedSx = (theme) => ({
-  bgcolor: theme.palette.grey[900],
+  bgcolor: theme.palette.grey[700],
   color: "#fff",
   "&:hover, &.Mui-selected, &.Mui-selected:hover": {
-    bgcolor: theme.palette.grey[900],
+    bgcolor: theme.palette.grey[700],
     color: "#fff",
   },
 });
