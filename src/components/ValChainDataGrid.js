@@ -73,7 +73,7 @@ const defineColumns = (theme, scope, onScopeChange, chainName) => [
     field: "session",
     headerName: "Session",
     type: "number",
-    width: 144,
+    width: 160,
     headerAlign: "right",
     align: "right",
     sortable: false,
