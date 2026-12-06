@@ -3,7 +3,7 @@ import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import onetSVG from "../assets/onet.svg";
 
-export default function OnetWatermarkBox({ size = 64 }) {
+export default function OnetWatermarkBox({ size = 64, bgcolor }) {
   return (
     <Box
       role="status"
@@ -12,13 +12,13 @@ export default function OnetWatermarkBox({ size = 64 }) {
         position: "absolute",
         inset: 0,
         zIndex: 2,
-        p: 3,
+        p: 2,
         display: "flex",
         flexDirection: "column",
         justifyContent: "flex-end",
         alignItems: "flex-end",
         borderRadius: "inherit",
-        bgcolor: (theme) => theme.palette.grey[50],
+        bgcolor: bgcolor ?? ((theme) => theme.palette.grey[50]),
       }}
     >
       <Box sx={{ display: "flex", opacity: 0.1, mb: 1 }}>

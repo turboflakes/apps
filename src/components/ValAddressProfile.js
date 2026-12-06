@@ -74,7 +74,7 @@ export default function ValAddressProfile({
           borderRadius: 3,
         }}
       >
-        <OnetWatermarkBox />
+        <OnetWatermarkBox bgcolor="transparent" />
       </Box>
     );
   }
