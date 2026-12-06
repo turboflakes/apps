@@ -10,20 +10,18 @@ import ValPredictionSection from "./ValPredictionSection";
 import CollatorsSection from "./CollatorsSection";
 import CollatorsHistoryTimeline from "./CollatorsHistoryTimeline";
 import OverviewNavTabs from "./OverviewNavTabs";
-import ModeSwitch from "./ModeSwitch";
+import LiveHistoryToggle from "./LiveHistoryToggle";
 import HistoryErasToggle from "./HistoryErasToggle";
 import SessionHistoryTimelineChart from "./SessionHistoryTimelineChart";
 import { useGetValidatorsQuery } from "../features/api/validatorsSlice";
 
 import {
-  selectMode,
   selectChainKey,
   selectIsHistoryMode,
   selectMaxHistorySessions,
 } from "../features/layout/layoutSlice";
 
 export default function OverviewTabs({ sessionIndex, tab }) {
-  const selectedMode = useSelector(selectMode);
   const chainKey = useSelector(selectChainKey);
   const isHistoryMode = useSelector(selectIsHistoryMode);
   const maxHistorySessions = useSelector(selectMaxHistorySessions);
@@ -64,7 +62,7 @@ export default function OverviewTabs({ sessionIndex, tab }) {
         <OverviewNavTabs tab={tab} />
         <Box sx={{ display: "flex", alignItems: "center" }}>
           {isHistoryMode && tab >= 0 && tab <= 3 ? <HistoryErasToggle /> : null}
-          {tab !== 4 && tab !== 5 ? <ModeSwitch mode={selectedMode} /> : null}
+          {tab !== 4 && tab !== 5 ? <LiveHistoryToggle /> : null}
         </Box>
       </Box>
 

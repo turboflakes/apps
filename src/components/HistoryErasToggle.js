@@ -8,7 +8,7 @@ import {
   maxHistoryErasChanged,
 } from "../features/layout/layoutSlice";
 
-const OPTIONS = [4, 8, 16, 32];
+const OPTIONS = [32, 16, 8, 4];
 
 export default function HistoryErasToggle() {
   const dispatch = useDispatch();

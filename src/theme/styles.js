@@ -442,11 +442,11 @@ let theme = createTheme({
             borderRadius: 30,
             WebkitTextStroke: "0.4px currentColor",
           },
-          "&.MuiToggleButtonGroup-grouped:not(:first-of-type)": {
+          "&&.MuiToggleButtonGroup-grouped:not(:first-of-type)": {
             borderRadius: 30,
             marginLeft: 0,
           },
-          "&.MuiToggleButtonGroup-grouped:not(:last-of-type)": {
+          "&&.MuiToggleButtonGroup-grouped:not(:last-of-type)": {
             borderRadius: 30,
           },
         },
