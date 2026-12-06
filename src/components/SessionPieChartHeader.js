@@ -31,6 +31,7 @@ export default function SessionPieChartHeader() {
     isFetching: isFetchingBlockSuccess,
   } = useGetBlockQuery({
     blockId: "finalized",
+    author: true,
     stats: true,
   });
   const finalized = useSelector(selectFinalizedBlock);

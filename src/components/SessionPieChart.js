@@ -32,7 +32,7 @@ export default function SessionPieChart({sessionIndex}) {
   const nBlocksTarget = getBlocksPerSessionTarget(selectedChain);
   const {
     isSuccess: isSuccessFinalizedBlock,
-    isFetching: isFetchingBlockSuccess} = useGetBlockQuery({blockId: "finalized", stats: true});
+    isFetching: isFetchingBlockSuccess} = useGetBlockQuery({blockId: "finalized", author: true, stats: true});
   const {
     isSuccess: isSuccessSession,
     isFetching: isFetchingSession } = useGetSessionByIndexQuery({index: sessionIndex});

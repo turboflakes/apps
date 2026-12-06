@@ -19,7 +19,7 @@ function createData(name, value) {
 
 export default function SessionPerformancePieChart() {
   const theme = useTheme();
-  const {isSuccess, isFetching} = useGetBlockQuery({blockId: "finalized", stats: true});
+  const {isSuccess, isFetching} = useGetBlockQuery({blockId: "finalized", author: true, stats: true});
   const finalized = useSelector(selectFinalizedBlock)
   const previousFinalized = useSelector(selectPreviousFinalizedBlock)
 

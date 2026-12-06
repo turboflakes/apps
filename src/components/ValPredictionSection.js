@@ -41,7 +41,7 @@ export default function ValPredictioneSection() {
   const isSocketConnected = useSelector(selectIsSocketConnected);
   const selectedAddress = useSelector(selectAddress);
   const predictionTarget = useSelector(selectPredictionSelected);
-  useGetBlockQuery({ blockId: "finalized", chain_key: "rc", stats: true });
+  useGetBlockQuery({ blockId: "finalized", author: true, chain_key: "rc", stats: true });
   const activeSetSize = useSelector(
     (state) => selectFinalizedBlock(state)?.stats?.na,
   );

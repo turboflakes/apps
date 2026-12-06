@@ -20,6 +20,7 @@ export default function SessionPerformancePieChartHeader() {
   const theme = useTheme();
   const { isSuccess, isFetching } = useGetBlockQuery({
     blockId: "finalized",
+    author: true,
     stats: true,
   });
   const finalized = useSelector(selectFinalizedBlock);

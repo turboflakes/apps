@@ -32,6 +32,7 @@ export default function PredictionTargetFilter() {
 
   useGetBlockQuery({
     blockId: "finalized",
+    author: true,
     chain_key: "rc",
     stats: true,
   });
