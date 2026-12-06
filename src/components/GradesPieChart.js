@@ -4,7 +4,7 @@ import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import { PieChart, Pie, Tooltip, Cell } from 'recharts';
 
-const renderTooltip = (props) => {
+export const renderGradeTooltip = (props, unit = "validators", title) => {
   const { active, payload } = props;
   if (active && payload && payload.length) {
     const data = payload[0] && payload[0].payload;
@@ -19,11 +19,13 @@ const renderTooltip = (props) => {
           minWidth: '192px'
          }}
       >
-        <Typography component="div" variant="caption" color="inherit" paragraph>
+        <Typography component="div" variant="caption" color="inherit" paragraph
+          sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
           <b>Grade {data.payload.name}</b>
+          {title ? <span>{title}</span> : null}
         </Typography>
         <Typography component="div" variant="caption" color="inherit">
-        <span style={{ marginRight: '8px', color: data.fill }}>●</span>{data.payload.quantity} validators ({Math.round(data.payload.value*100)/100}%)
+        <span style={{ marginRight: '8px', color: data.fill }}>●</span>{data.payload.quantity} {unit} ({Math.round(data.payload.value*100)/100}%)
         </Typography>
       </Box>
     );
@@ -32,7 +34,7 @@ const renderTooltip = (props) => {
   return null;
 };
 
-export default function GradesPieChart({data, size, dark, showNetworkName, onClick, children}) {
+export default function GradesPieChart({data, size, dark, showNetworkName, tooltipTitle, onClick, children}) {
   const theme = useTheme();
   return (
     <Box
@@ -128,7 +130,7 @@ export default function GradesPieChart({data, size, dark, showNetworkName, onCli
               <Tooltip
                 cursor={{fill: 'transparent'}}
                 wrapperStyle={{ zIndex: 100 }}
-                content={renderTooltip} />
+                content={(props) => renderGradeTooltip(props, "validators", tooltipTitle)} />
             </PieChart>
             {children}
         </Box>

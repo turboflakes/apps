@@ -6,7 +6,8 @@ import isUndefined from "lodash/isUndefined";
 import Box from "@mui/material/Box";
 import Skeleton from "@mui/material/Skeleton";
 import Typography from "@mui/material/Typography";
-import { PieChart, Pie, Cell } from "recharts";
+import { PieChart, Pie, Cell, Tooltip } from "recharts";
+import { renderGradeTooltip } from "./GradesPieChart";
 import {
   useGetCollatorsQuery,
   selectCollatorsByChainAndSession,
@@ -69,8 +70,13 @@ export default function CollationTopGradeBadge({ chainKey }) {
       }}
     >
       {isUndefined(top) ? (
-        // including the 2px border of the badge
-        <Skeleton variant="circular" width={SIZE + 4} height={SIZE + 4} />
+        <Skeleton
+          variant="circular"
+          animation={false}
+          width={SIZE + 4}
+          height={SIZE + 4}
+          sx={{ bgcolor: theme.palette.grey[100] }}
+        />
       ) : (
         <Box
           sx={{
@@ -80,7 +86,8 @@ export default function CollationTopGradeBadge({ chainKey }) {
             borderRadius: "50%",
             border: `2px solid ${theme.palette.background.paper}`,
             background: `radial-gradient(circle closest-side, ${theme.palette.background.paper} 20%, ${theme.palette.grey[200]} 72%)`,
-            boxShadow: 'rgba(255, 255, 255, 0.1) 0px 1px 1px 0px inset, rgba(50, 50, 93, 0.25) 0px 50px 100px -20px, rgba(0, 0, 0, 0.3) 0px 30px 60px -30px',
+            boxShadow:
+              "rgba(255, 255, 255, 0.1) 0px 1px 1px 0px inset, rgba(50, 50, 93, 0.25) 0px 50px 100px -20px, rgba(0, 0, 0, 0.3) 0px 30px 60px -30px",
             boxSizing: "content-box",
           }}
         >
@@ -92,6 +99,7 @@ export default function CollationTopGradeBadge({ chainKey }) {
               data={GRADES.map((g) => ({
                 name: g,
                 quantity: counts[g] ?? 0,
+                value: ((counts[g] ?? 0) * 100) / grades.length,
               })).filter((d) => d.quantity > 0)}
               cx="50%"
               cy="50%"
@@ -106,6 +114,11 @@ export default function CollationTopGradeBadge({ chainKey }) {
                 <Cell key={g} fill={theme.palette.grade[g]} />
               ))}
             </Pie>
+            <Tooltip
+              allowEscapeViewBox={{ x: true, y: true }}
+              wrapperStyle={{ zIndex: 100 }}
+              content={(props) => renderGradeTooltip(props, "collators", name)}
+            />
           </PieChart>
           <Typography
             variant="caption"
@@ -122,10 +135,7 @@ export default function CollationTopGradeBadge({ chainKey }) {
           </Typography>
         </Box>
       )}
-      <Typography
-        variant="caption"
-        sx={{ mt: 0.5, whiteSpace: "nowrap" }}
-      >
+      <Typography variant="caption" sx={{ mt: 0.5, whiteSpace: "nowrap" }}>
         {name}
       </Typography>
     </Box>

@@ -16,11 +16,14 @@ import Tooltip from "./Tooltip";
 import GradesInfoBox from "./GradesInfoBox";
 import { useGetValidatorsQuery } from "../features/api/validatorsSlice";
 import { selectGradesBySession } from "../features/api/sessionsSlice";
+import { selectChain } from "../features/chain/chainSlice";
+import { getNetworkName } from "../constants";
 
 const grades = ["A+", "A", "B+", "B", "C+", "C", "D+", "D", "F"];
 
 export default function GradesBox({ sessionIndex, size, onClick, children }) {
   const theme = useTheme();
+  const selectedChain = useSelector(selectChain);
   useGetValidatorsQuery(
     {
       session: sessionIndex,
@@ -113,6 +116,7 @@ export default function GradesBox({ sessionIndex, size, onClick, children }) {
           size={size}
           onClick={onClick}
           showNetworkName
+          tooltipTitle={getNetworkName(selectedChain)}
         >
           {children}
         </GradesPieChart>
@@ -124,9 +128,7 @@ export default function GradesBox({ sessionIndex, size, onClick, children }) {
               disableFocusListener
               placement="bottom-end"
               componentsProps={{ tooltip: { sx: { maxWidth: 480 } } }}
-              title={
-                <GradesInfoBox />
-              }
+              title={<GradesInfoBox />}
             >
               <InfoOutlinedIcon
                 fontSize="small"
