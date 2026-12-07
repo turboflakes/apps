@@ -18,8 +18,9 @@ const selectSlots = {
   bu: selectAllSlotsBU,
 };
 
-export default function CollationSlotsLane({ chainKey, numberSlots = 16, hideTitle = false, hideCurrentLabel = false, fullColor }) {
+export default function CollationSlotsLane({ chainKey, numberSlots = 16, hideTitle = false, hideLabel = false, showTooltip = false, showLabelOnHover = false, fullColor }) {
   const theme = useTheme();
+  const [hoverSlotIx, setHoverSlotIx] = React.useState();
   const selectedChain = useSelector(selectChain);
   const skip = !isCollationAvailable(selectedChain);
   const total = getCollationBlocksPerSlot(selectedChain, chainKey);
@@ -43,6 +44,10 @@ export default function CollationSlotsLane({ chainKey, numberSlots = 16, hideTit
   const current = stored[stored.length - 1];
   const last = current?.ix;
   const start = last - numberSlots + 1;
+  const shown = bySlot.get(hoverSlotIx) ?? current;
+  const isLabelVisible = !showLabelOnHover || !isUndefined(hoverSlotIx);
+  const isLeftHalf = shown?.ix - start < numberSlots / 2;
+  const offset = isLeftHalf ? shown?.ix - start : last - shown?.ix;
 
   if (isUndefined(total) || isUndefined(current)) {
     return null;
@@ -66,6 +71,7 @@ export default function CollationSlotsLane({ chainKey, numberSlots = 16, hideTit
     const cell = (
       <Box
         key={ix}
+        onMouseEnter={() => setHoverSlotIx(ix)}
         sx={{
           height: 16,
           minWidth: 0,
@@ -73,17 +79,23 @@ export default function CollationSlotsLane({ chainKey, numberSlots = 16, hideTit
           bgcolor: slot ? colorOf(slot) : theme.palette.grey[100],
           borderLeft:
             ix === start ? `2px solid ${theme.palette.grey[700]}` : undefined,
+          boxShadow:
+            !hideLabel && isLabelVisible && (ix === hoverSlotIx || ix === shown.ix)
+              ? `0 2px 0 0 ${theme.palette.grey[900]}`
+              : undefined,
         }}
       />
     );
 
     cells.push(
-      slot ? (
+      showTooltip && slot ? (
         <CollationSlotTooltip
           key={ix}
           slot={slot}
           total={total}
           isCurrent={slot.ix === openIx}
+          placement="top"
+          disableInteractive
         >
           {cell}
         </CollationSlotTooltip>
@@ -104,12 +116,21 @@ export default function CollationSlotsLane({ chainKey, numberSlots = 16, hideTit
       }}
     >
       <Box
+        onMouseLeave={() => setHoverSlotIx(undefined)}
         sx={{
           flexGrow: 1,
           minWidth: 0,
           display: "flex",
           flexDirection: "column",
           justifyContent: "flex-end",
+          ...(!hideLabel && {
+            px: 1,
+            mx: -1,
+            pb: 2,
+            mb: -2,
+          }),
+          position: "relative",
+          zIndex: isUndefined(hoverSlotIx) ? undefined : 1,
         }}
       >
         <Box
@@ -121,8 +142,19 @@ export default function CollationSlotsLane({ chainKey, numberSlots = 16, hideTit
         >
           <Typography
             variant="caption1" sx={{ whiteSpace: "nowrap" }}>
-            {!hideTitle ?  "latest slots" : ""}
+            {!hideTitle ?  `last ${numberSlots} slots` : ""}
           </Typography>
+          {!hideLabel ? (
+            <Typography
+              variant="caption1"
+              sx={{
+                whiteSpace: "nowrap",
+                visibility: isLabelVisible ? "visible" : "hidden",
+              }}
+            >
+              {`slot ${shown.ix}`}
+            </Typography>
+          ) : null}
         </Box>
         <Box
           sx={{
@@ -135,16 +167,34 @@ export default function CollationSlotsLane({ chainKey, numberSlots = 16, hideTit
         >
           {cells}
         </Box>
-        {!hideCurrentLabel ? (<Typography
+        {!hideLabel ? (<Typography
           variant="caption1"
-          sx={{ whiteSpace: "nowrap", textAlign: "right" }}
+          sx={{
+            whiteSpace: "nowrap",
+            visibility: isLabelVisible ? "visible" : "hidden",
+            textAlign: isLeftHalf ? "left" : "right",
+            [isLeftHalf ? "paddingLeft" : "paddingRight"]:
+              `${(offset * 100) / numberSlots}%`,
+          }}
         >
+          {isLeftHalf ? (
+            <Box
+              component="span"
+              sx={{ display: "inline-block", transform: "scaleX(-1)", mr: 0.5 }}
+            >
+              ⤴
+            </Box>
+          ) : null}
           <OwnerName
-            address={current?.address}
+            address={shown.address}
             chainKey={chainKey}
-            session={current?.session}
+            session={shown.session}
             len={12}
-          />{ " ⤴"}
+          />
+          {shown.is_short
+            ? ` (${shown.ab.length} blocks)`
+            : ` (${shown.ab.length}/${total} blocks)`}
+          {isLeftHalf ? null : " ⤴"}
         </Typography>) : null}
       </Box>
     </Box>

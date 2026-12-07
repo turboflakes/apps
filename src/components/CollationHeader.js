@@ -74,9 +74,9 @@ export default function CollationHeader({ chainKey, name, isCollatorsTab }) {
     </Typography>
   );
   const lane = isLaneFullWidth ? (
-    <CollationSlotsLane chainKey={chainKey} numberSlots={48} hideTitle={true} />
+    <CollationSlotsLane chainKey={chainKey} numberSlots={48} hideTitle={false} />
   ) : (
-    <CollationSlotsLane chainKey={chainKey} numberSlots={128} hideTitle={true} />
+    <CollationSlotsLane chainKey={chainKey} numberSlots={128} hideTitle={false} />
   );
   const boxes = (
     <Box sx={{ display: "flex", alignItems: "center" }}>

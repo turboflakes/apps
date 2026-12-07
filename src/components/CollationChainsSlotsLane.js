@@ -188,8 +188,9 @@ function ChainLane({ chainKey }) {
           <CollationSlotsLane
             chainKey={chainKey}
             numberSlots={64}
-            hideTitle={true}
-            hideCurrentLabel={true}
+            hideTitle={false}
+            hideLabel={false}
+            showLabelOnHover={true}
           />
         </Box>
       </Grid>
@@ -209,12 +210,7 @@ export default function CollationChainsSlotsLane() {
 
   return (
     <Box>
-      <Grid container spacing={2}>
-        <Grid item xs={8}>
-          <Box sx={{ mr: 2, display: "flex", justifyContent: "flex-end" }}>
-            <Typography variant="caption">latest slot by chain ⤵</Typography>
-          </Box>
-        </Grid>
+      <Grid container spacing={2} justifyContent="flex-end">
         <Grid item xs={4}>
           <Box sx={{ mx: 2, display: "flex", justifyContent: "flex-end" }}>
             <Typography variant="caption">current slot owner</Typography>
