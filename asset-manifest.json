@@ -1,7 +1,7 @@
 {
   "files": {
     "main.css": "/static/css/main.6f1c907d.css",
-    "main.js": "/static/js/main.d8542938.js",
+    "main.js": "/static/js/main.b64b338f.js",
     "static/js/27.22257555.chunk.js": "/static/js/27.22257555.chunk.js",
     "static/media/moonriver.svg": "/static/media/moonriver.0d6c0ca22e4f0531f208781460392c87.svg",
     "static/media/Gilroy-Bold.ttf": "/static/media/Gilroy-Bold.901a60fc2835c74fba67.ttf",
@@ -333,6 +333,6 @@
   },
   "entrypoints": [
     "static/css/main.6f1c907d.css",
-    "static/js/main.d8542938.js"
+    "static/js/main.b64b338f.js"
   ]
 }
