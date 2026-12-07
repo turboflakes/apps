@@ -37,13 +37,12 @@ import {
   isCollationAvailable,
   getCollationChainName,
   getCollationBlocksPerSlot,
+  getCollationChainKeys,
 } from "../constants";
 import { stashDisplay, nameDisplay } from "../util/display";
 import { chainAddress } from "../util/crypto";
 import { gradeByRatios } from "../util/grade";
 import { calculateMCR } from "../util/math";
-
-const CHAIN_KEYS = ["ah", "pp", "bu"];
 
 function NowAuthoring({ chainKey }) {
   const theme = useTheme();
@@ -217,7 +216,7 @@ export default function CollationChainsSlotsLane() {
           </Box>
         </Grid>
       </Grid>
-      {CHAIN_KEYS.map((chainKey) => (
+      {getCollationChainKeys(selectedChain).map((chainKey) => (
         <ChainLane key={chainKey} chainKey={chainKey} />
       ))}
     </Box>

@@ -6,6 +6,11 @@ import ToggleButton from "@mui/material/ToggleButton";
 import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
 import LinkIcon from "@mui/icons-material/Link";
 import { selectCollatorsSummaryLatest } from "../features/api/collatorsSlice";
+import { selectChain } from "../features/chain/chainSlice";
+import {
+  getCollationChainKeys,
+  getCollationChainName,
+} from "../constants";
 import {
   selectChainKey,
   chainKeyChanged,
@@ -21,6 +26,7 @@ export default function ChainToggle() {
   const { pathname } = useLocation();
   const isInsightsPage = pathname === "/insights";
   const isValidatorPage = pathname.startsWith("/validator/");
+  const selectedChain = useSelector(selectChain);
   // shared with the overview, where the other chain is collapsed
   const chainKey = useSelector(selectChainKey);
 
@@ -96,36 +102,24 @@ export default function ChainToggle() {
         <LinkIcon fontSize="small" sx={{ mr: 1 }} />
         Relay
       </ToggleButton>
-      <ToggleButton
-        value="ah"
-        aria-label="Asset Hub"
-        disableRipple
-        disableFocusRipple
-        sx={{ mr: 1 }}
-      >
-        <LinkIcon fontSize="small" sx={{ mr: 1 }} />
-        Asset Hub
-      </ToggleButton>
-      <ToggleButton
-        value="pp"
-        aria-label="People"
-        disableRipple
-        disableFocusRipple
-        sx={{ mr: 1 }}
-      >
-        <LinkIcon fontSize="small" sx={{ mr: 1 }} />
-        People
-      </ToggleButton>
-      <ToggleButton
-        value="bu"
-        aria-label="Bulletin"
-        disableRipple
-        disableFocusRipple
-        sx={{ mr: 1 }}
-      >
-        <LinkIcon fontSize="small" sx={{ mr: 1 }} />
-        Bulletin
-      </ToggleButton>
+      {/* only the system chains with collation in the network */}
+      {getCollationChainKeys(selectedChain)
+        .map((key) => {
+          const name = getCollationChainName(selectedChain, key);
+          return (
+            <ToggleButton
+              key={key}
+              value={key}
+              aria-label={name}
+              disableRipple
+              disableFocusRipple
+              sx={{ mr: 1 }}
+            >
+              <LinkIcon fontSize="small" sx={{ mr: 1 }} />
+              {name}
+            </ToggleButton>
+          );
+        })}
     </ToggleButtonGroup>
   );
 }

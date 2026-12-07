@@ -14,7 +14,7 @@ import {
   chainKeyChanged,
   collationHiddenChanged,
 } from "../features/layout/layoutSlice";
-import { isCollationAvailable } from "../constants";
+import { isCollationAvailable, getCollationChainKeys } from "../constants";
 import SessionBoxHeader from "./SessionBoxHeader";
 import FinalizedBlockBoxHeader from "./FinalizedBlockBoxHeader";
 import FinalityLagBoxHeader from "./FinalityLagBoxHeader";
@@ -73,8 +73,13 @@ export default function CollationHeader({ chainKey, name, isCollatorsTab }) {
       {name}
     </Typography>
   );
+  // 144 slots shared by the chains side by side, up to 128: 128, 72 or 48
+  const numberSlots = Math.min(
+    128,
+    Math.floor(144 / getCollationChainKeys(selectedChain).length),
+  );
   const lane = isLaneFullWidth ? (
-    <CollationSlotsLane chainKey={chainKey} numberSlots={48} hideTitle={false} />
+    <CollationSlotsLane chainKey={chainKey} numberSlots={numberSlots} hideTitle={false} />
   ) : (
     <CollationSlotsLane chainKey={chainKey} numberSlots={128} hideTitle={false} />
   );

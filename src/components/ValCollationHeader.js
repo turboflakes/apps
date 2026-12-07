@@ -10,20 +10,19 @@ import ValCollationEraPointsBox from "./ValCollationEraPointsBox";
 import ValCollationInclusionBox from "./ValCollationInclusionBox";
 import ValCollationEraPointsHistoryBox from "./ValCollationEraPointsHistoryBox";
 import { selectChain } from "../features/chain/chainSlice";
-import { getCollationChainName } from "../constants";
-
-const CHAIN_KEYS = ["ah", "pp", "bu"];
+import { getCollationChainName, getCollationChainKeys } from "../constants";
 
 export default function ValCollationHeader({ address, isLiveMode, maxSessions }) {
   const selectedChain = useSelector(selectChain);
   const sessions = isLiveMode ? undefined : maxSessions;
+  const chainKeys = getCollationChainKeys(selectedChain);
   return (
     <React.Fragment>
       <Grid item xs={12} md={5}>
         {isLiveMode ? (
           <Grid container spacing={2}>
-          {CHAIN_KEYS.map((chainKey) => (
-              <Grid item xs={12} md={4} key={chainKey}>
+          {chainKeys.map((chainKey) => (
+              <Grid item xs={12} md={12 / chainKeys.length} key={chainKey}>
                 <ValCollationSlotBox
                   address={address}
                   chainKey={chainKey}

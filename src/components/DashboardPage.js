@@ -32,9 +32,8 @@ import {
   getNetworkName,
   getNetworkURL,
   isCollationAvailable,
+  getCollationChainKeys,
 } from "../constants";
-
-const CHAIN_KEYS = ["bu", "pp", "ah"];
 
 const SKILLS = [
   "explorer",
@@ -228,7 +227,7 @@ export default function DashboardPage() {
               <Box sx={{ position: "absolute", left: 136, top: 136 }}>
                 <BestBlockAuthorArc />
               </Box>
-              {isCollationAvailable(selectedChain) && CHAIN_KEYS.map((chainKey, i) => {
+              {getCollationChainKeys(selectedChain).reverse().map((chainKey, i) => {
                 const angle = ((90 + i * 34) * Math.PI) / 180;
                 return (
                   <Box

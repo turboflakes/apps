@@ -18,24 +18,27 @@ import {
   selectAverageMcrByAddress,
 } from "../features/api/collatorsSlice";
 import { calculateMCR } from "../util/math";
+import { selectChain } from "../features/chain/chainSlice";
+import { isCollationChainAvailable } from "../constants";
 
 export default function ValCollationMcrBox({ address, maxSessions }) {
   const theme = useTheme();
   const isHistory = !isUndefined(maxSessions);
   const currentSession = useSelector(selectSessionCurrent);
+  const selectedChain = useSelector(selectChain);
 
   // subscribes to the updates of the chains (the collators to compare to)
   useGetCollatorsQuery(
     { chain_key: "ah", stats: true },
-    { skip: isHistory },
+    { skip: isHistory || !isCollationChainAvailable(selectedChain, "ah") },
   );
   useGetCollatorsQuery(
     { chain_key: "pp", stats: true },
-    { skip: isHistory },
+    { skip: isHistory || !isCollationChainAvailable(selectedChain, "pp") },
   );
   useGetCollatorsQuery(
     { chain_key: "bu", stats: true },
-    { skip: isHistory },
+    { skip: isHistory || !isCollationChainAvailable(selectedChain, "bu") },
   );
   // same request as the other history boxes of the validator
   useGetValidatorsQuery(

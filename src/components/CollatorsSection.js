@@ -20,11 +20,10 @@ import {
   selectCollatorsHistoryRange,
   selectIsHistoryMode,
 } from "../features/layout/layoutSlice";
-import { isCollationAvailable, getCollationChainName } from "../constants";
+import { getCollationChainName, isCollationChainAvailable } from "../constants";
 
 export default function CollatorsSection() {
   const selectedChain = useSelector(selectChain);
-  const skip = !isCollationAvailable(selectedChain);
   const chainKey = useSelector(selectChainKey);
   const [chartsHidden, setChartsHidden] = React.useState(false);
   const [distribution, setDistribution] = React.useState("points");
@@ -42,9 +41,18 @@ export default function CollatorsSection() {
 
   // the collators of the current session of each system chain (also
   // subscribes to the updates of each chain)
-  useGetCollatorsQuery({ chain_key: "ah", stats: true }, { skip });
-  useGetCollatorsQuery({ chain_key: "pp", stats: true }, { skip });
-  useGetCollatorsQuery({ chain_key: "bu", stats: true }, { skip });
+  useGetCollatorsQuery(
+    { chain_key: "ah", stats: true },
+    { skip: !isCollationChainAvailable(selectedChain, "ah") },
+  );
+  useGetCollatorsQuery(
+    { chain_key: "pp", stats: true },
+    { skip: !isCollationChainAvailable(selectedChain, "pp") },
+  );
+  useGetCollatorsQuery(
+    { chain_key: "bu", stats: true },
+    { skip: !isCollationChainAvailable(selectedChain, "bu") },
+  );
 
   return (
     <Box sx={{ m: 0 }}>

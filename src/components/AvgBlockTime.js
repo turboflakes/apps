@@ -9,7 +9,7 @@ import { selectAll as selectAllBlocksAH } from "../features/api/blocksAHSlice";
 import { selectAllBlocksPP } from "../features/api/blocksPPSlice";
 import { selectAllBlocksBU } from "../features/api/blocksBUSlice";
 import { selectChain } from "../features/chain/chainSlice";
-import { isCollationAvailable } from "../constants";
+import { isCollationChainAvailable } from "../constants";
 
 const selectors = {
   rc: selectAllBlocksRC,
@@ -30,7 +30,8 @@ const WINDOW_BLOCKS = 50;
 export function useAvgBlockTime(chain_key = "rc") {
   const selectedChain = useSelector(selectChain);
   // the system chains are only available where collation is available
-  const isReady = chain_key === "rc" || isCollationAvailable(selectedChain);
+  const isReady =
+    chain_key === "rc" || isCollationChainAvailable(selectedChain, chain_key);
 
   useGetBlockQuery(
     {
