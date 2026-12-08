@@ -33,6 +33,14 @@ const AXIS_WIDTH = 64;
 
 const renderLegend = (theme) => (
   <Box sx={{ mt: -1, mr: 9, display: "flex", justifyContent: "flex-end" }}>
+    <Typography variant="caption" color="inherit">
+      <span
+        style={{ marginRight: "8px", color: theme.palette.semantics.purple }}
+      >
+        ●
+      </span>
+      Era Points
+    </Typography>
     <Typography variant="caption" color="inherit" sx={{ mr: 1 }}>
       <span
         style={{ marginRight: "8px", color: theme.palette.grey[300] }}
@@ -49,14 +57,6 @@ const renderLegend = (theme) => (
       </span>
       Selected Session
     </Typography>
-    <Typography variant="caption" color="inherit">
-      <span
-        style={{ marginRight: "8px", color: theme.palette.semantics.purple }}
-      >
-        ●
-      </span>
-      Era Points
-    </Typography>
     <Typography variant="caption" color="inherit" sx={{ ml: 1 }}>
       <span
         style={{ marginRight: "8px", color: theme.palette.semantics.amber }}
@@ -68,7 +68,7 @@ const renderLegend = (theme) => (
   </Box>
 );
 
-const renderTooltip = ({ active, payload }) => {
+const renderTooltip = ({ theme, active, payload }) => {
   if (!active || !payload || !payload.length) {
     return null;
   }
@@ -95,15 +95,27 @@ const renderTooltip = ({ active, payload }) => {
         </Typography>
       </Box>
       <Typography component="div" variant="caption">
+        <span
+          style={{ marginRight: "8px", color: theme.palette.grey[700] }}
+        >
+          ●
+        </span>
         era points: <b>{data.eraTotal.format()}</b>
       </Typography>
       <Typography component="div" variant="caption">
+        <span
+          style={{ marginRight: "8px", color: theme.palette.semantics.purple }}
+        >
+          ●
+        </span>
         session points: <b>{data.points.format()}</b>
       </Typography>
       <Typography component="div" variant="caption">
-        authored blocks: <b>{data.blocks.format()}</b>
-      </Typography>
-      <Typography component="div" variant="caption">
+        <span
+          style={{ marginRight: "8px", color: theme.palette.semantics.amber }}
+        >
+          ●
+        </span>
         MCR:{" "}
         <b>{!isUndefined(data.mcr) ? Math.round(data.mcr * 10000) / 10000 : "-"}</b>
       </Typography>
@@ -208,7 +220,7 @@ export default function CollatorsHistoryTimeline({ chainKey, maxSessions }) {
             cursor={{ fill: theme.palette.divider }}
             offset={24}
             wrapperStyle={{ zIndex: 100 }}
-            content={renderTooltip}
+            content={(props) => renderTooltip({ ...props, theme })}
           />
           <Legend
             verticalAlign="top"
