@@ -9,7 +9,6 @@ import {
 } from "../features/api/collatorsSlice";
 import { selectChain } from "../features/chain/chainSlice";
 import {
-  selectIsHistoryMode,
   pageChanged,
   chainKeyChanged,
   collationHiddenChanged,
@@ -27,8 +26,6 @@ export default function CollationHeader({ chainKey, name, isCollatorsTab }) {
   const [searchParams] = useSearchParams();
   const selectedChain = useSelector(selectChain);
   const isReady = isCollationAvailable(selectedChain);
-
-  const isHistoryMode = useSelector(selectIsHistoryMode);
 
   const summary = useSelector((state) =>
     selectCollatorsSummaryLatest(state, chainKey),
@@ -55,9 +52,6 @@ export default function CollationHeader({ chainKey, name, isCollatorsTab }) {
     navigate(query ? `/collators?${query}` : "/collators");
   };
 
-  // the lane is shorter (fewer slots) when there are fewer boxes to its right
-  const isLaneFullWidth = !(isCollatorsTab && !isHistoryMode);
-
   const title = (
     <Typography
       ml={2}
@@ -73,15 +67,18 @@ export default function CollationHeader({ chainKey, name, isCollatorsTab }) {
       {name}
     </Typography>
   );
-  // 144 slots shared by the chains side by side, up to 128: 128, 72 or 48
-  const numberSlots = Math.min(
-    128,
-    Math.floor(144 / getCollationChainKeys(selectedChain).length),
-  );
-  const lane = isLaneFullWidth ? (
-    <CollationSlotsLane chainKey={chainKey} numberSlots={numberSlots} hideTitle={false} />
-  ) : (
-    <CollationSlotsLane chainKey={chainKey} numberSlots={128} hideTitle={false} />
+  const numberSlots = isCollatorsTab
+    ? 128
+    : Math.min(
+        128,
+        Math.floor(144 / getCollationChainKeys(selectedChain).length),
+      );
+  const lane = (
+    <CollationSlotsLane
+      chainKey={chainKey}
+      numberSlots={numberSlots}
+      hideTitle={false}
+    />
   );
   const boxes = (
     <Box sx={{ display: "flex", alignItems: "center" }}>
