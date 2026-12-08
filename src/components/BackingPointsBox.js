@@ -67,12 +67,19 @@ export default function BackingPointsBox() {
   const block = useSelector(selectFinalizedBlock);
   const selectedChain = useSelector(selectChain);
   const nBlocksTarget = getBlocksPerSessionTarget(selectedChain);
-  const previousBlock = useSelector((state) =>
-    selectBlockById(
-      state,
-      !isUndefined(block) ? block.block_number - nBlocksTarget : 0,
-    ),
+  const targetNumber = !isUndefined(block)
+    ? block.block_number - nBlocksTarget
+    : 0;
+  const targetBlock = useSelector((state) =>
+    selectBlockById(state, targetNumber),
   );
+  const lastFound = React.useRef();
+  if (!isUndefined(targetBlock?.stats)) {
+    lastFound.current = targetBlock;
+  }
+  const behind = targetNumber - lastFound.current?.block_number;
+  const previousBlock =
+    behind >= 0 && behind <= 100 ? lastFound.current : undefined;
 
   if (
     isUndefined(currentSession) ||
@@ -184,8 +191,18 @@ export default function BackingPointsBox() {
             bottom: 4,
           }}
         >
-          <Bar dataKey="value" barSize={12} fill={theme.palette.text.primary} />
-          <Bar dataKey="previous" barSize={12} fill={theme.palette.grey[200]} />
+          <Bar
+            dataKey="value"
+            barSize={12}
+            fill={theme.palette.text.primary}
+            isAnimationActive={false}
+          />
+          <Bar
+            dataKey="previous"
+            barSize={12}
+            fill={theme.palette.grey[200]}
+            isAnimationActive={false}
+          />
           <ChartTooltip
             cursor={{ fill: "transparent" }}
             offset={24}
