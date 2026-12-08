@@ -279,6 +279,14 @@ export const isDNAvailable = (network) =>
 export const isCollationAvailable = (network) =>
   networkSettings[network].isCollationAvailable;
 
+export const getCollationChainKeys = (network) =>
+  isCollationAvailable(network)
+    ? Object.keys(networkSettings[network].collationChainName ?? {})
+    : [];
+
+export const isCollationChainAvailable = (network, chainKey) =>
+  getCollationChainKeys(network).includes(chainKey);
+
 export const getCollationBlocksPerSlot = (network, chainKey) =>
   networkSettings[network].collationBlocksPerSlot?.[chainKey];
 
