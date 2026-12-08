@@ -100,7 +100,7 @@ const renderTooltip = ({ theme, active, payload }) => {
         >
           ●
         </span>
-        era points: <b>{data.eraTotal.format()}</b>
+        Era Points: <b>{data.eraTotal.format()}</b>
       </Typography>
       <Typography component="div" variant="caption">
         <span
@@ -108,7 +108,7 @@ const renderTooltip = ({ theme, active, payload }) => {
         >
           ●
         </span>
-        session points: <b>{data.points.format()}</b>
+        Session Points: <b>{data.points.format()}</b>
       </Typography>
       <Typography component="div" variant="caption">
         <span
