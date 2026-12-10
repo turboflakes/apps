@@ -19,6 +19,7 @@ import LayoutPage from "./components/LayoutPage";
 import DashboardPage from "./components/DashboardPage";
 import OverviewPage from "./components/OverviewPage";
 import ValidatorPage from "./components/ValidatorPage";
+import CollatorPage from "./components/CollatorPage";
 import PoolsOverviewPage from "./components/PoolsOverviewPage";
 // NOMI Pages
 import NomiDashboardPage from "./components/nomi/DashboardPage";
@@ -203,6 +204,9 @@ const App = () => {
                   <Route path="cores" element={<OverviewPage tab={3} />} />
                 */}
               <Route path="pools" element={<PoolsOverviewPage />} />
+              {isCollationAvailable(selectedChain) ? (
+                <Route path="collator/:stash" element={<CollatorPage />} />
+              ) : null}
               <Route path="validator" element={<ValidatorPage />}>
                 <Route path=":stash" element={<ValidatorPage />} />
               </Route>

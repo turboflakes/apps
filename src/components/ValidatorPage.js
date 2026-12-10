@@ -13,7 +13,7 @@ import HistoryErasToggle from "./HistoryErasToggle";
 import ValHeaderBox from './ValHeaderBox';
 import ValBodySection from './ValBodySection';
 import ValCollatorSection from './ValCollatorSection';
-import onetSVG from '../assets/onet.svg';
+import PageMessage from './PageMessage';
 import { selectChainKey } from "../features/layout/layoutSlice";
 import { isValidAddress, addressSS58 } from '../util/crypto'
 import {
@@ -44,27 +44,6 @@ import {
 // (refresh, or a change of the chain, which reloads the app). Moving between
 // validators inside the app shows the page while the data is loading.
 let isAppLoadingValidator = document.location.hash.startsWith('#/validator/');
-
-function PageMessage({ children }) {
-  return (
-    <Box sx={{ m: 2, mt: 2, pt: 1, minHeight: '100vh'}}>
-      <Box sx={{display: "flex", justifyContent:"center",
-        alignItems: "center", height: "80vh", }}>
-        <Box sx={{display: "flex", flexDirection: "column", alignItems: "center"}}>
-          <img src={onetSVG} style={{
-              margin: "32px",
-              opacity: 0.2,
-              width: 256,
-              height: 256 }} alt={"ONE-T logo"}/>
-          {/* the room of two lines, so the logo is in the same place in every message */}
-          <Box sx={{display: "flex", flexDirection: "column", alignItems: "center", minHeight: 72}}>
-            {children}
-          </Box>
-        </Box>
-      </Box>
-    </Box>
-  )
-}
 
 export default function ValidatorPage() {
 	const theme = useTheme();

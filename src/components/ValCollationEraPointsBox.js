@@ -15,23 +15,44 @@ import {
   buildSessionIdsArrayHelper,
 } from "../features/api/sessionsSlice";
 import { useGetCollatorsQuery } from "../features/api/collatorsSlice";
+import { selectChain } from "../features/chain/chainSlice";
+import { isCollationChainAvailable } from "../constants";
 
 // Collation points of the validator in the system chains (Asset Hub, People and
 // Bulletin) since the era started: the relay sessions of the era so far, with
 // the open slot
 export default function ValCollationEraPointsBox({ address }) {
   const currentSession = useSelector(selectSessionCurrent);
+  const selectedChain = useSelector(selectChain);
   const session = useSelector((state) =>
     selectSessionByIndex(state, currentSession),
   );
 
   // subscribes to the updates of the chains (the open slots)
-  useGetCollatorsQuery({ chain_key: "ah", stats: true });
-  useGetCollatorsQuery({ chain_key: "pp", stats: true });
-  useGetCollatorsQuery({ chain_key: "bu", stats: true });
-  useGetSlotCurrentQuery({ chain_key: "ah" });
-  useGetSlotCurrentQuery({ chain_key: "pp" });
-  useGetSlotCurrentQuery({ chain_key: "bu" });
+  useGetCollatorsQuery(
+    { chain_key: "ah", stats: true },
+    { skip: !isCollationChainAvailable(selectedChain, "ah") },
+  );
+  useGetCollatorsQuery(
+    { chain_key: "pp", stats: true },
+    { skip: !isCollationChainAvailable(selectedChain, "pp") },
+  );
+  useGetCollatorsQuery(
+    { chain_key: "bu", stats: true },
+    { skip: !isCollationChainAvailable(selectedChain, "bu") },
+  );
+  useGetSlotCurrentQuery(
+    { chain_key: "ah" },
+    { skip: !isCollationChainAvailable(selectedChain, "ah") },
+  );
+  useGetSlotCurrentQuery(
+    { chain_key: "pp" },
+    { skip: !isCollationChainAvailable(selectedChain, "pp") },
+  );
+  useGetSlotCurrentQuery(
+    { chain_key: "bu" },
+    { skip: !isCollationChainAvailable(selectedChain, "bu") },
+  );
 
   // the sessions of the era before the current one (`esix` starts at 1)
   const previousSessions = Math.max((session?.esix ?? 1) - 1, 0);

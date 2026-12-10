@@ -28,17 +28,16 @@ import {
   selectCollatorsSummaryLatest,
 } from "../features/api/collatorsSlice";
 import { selectChain } from "../features/chain/chainSlice";
-import { isCollationAvailable } from "../constants";
+import {
+  isCollationAvailable,
+  isCollationChainAvailable,
+  getCollationChainKeys,
+  getCollationChainName,
+} from "../constants";
 import { elapsedDisplay } from "../util/display";
 import { gradeByRatios } from "../util/grade";
 import { calculateMVR, calculateBUR, calculateMCR } from "../util/math";
 import { useSessionElapsed } from "./SessionElapsed";
-
-const CHAINS = [
-  ["ah", "Asset Hub"],
-  ["pp", "People"],
-  ["bu", "Bulletin"],
-];
 
 const renderTooltip = (props, theme) => {
   const { active, payload } = props;
@@ -78,8 +77,14 @@ const renderTooltip = (props, theme) => {
 };
 
 export function useChainOpenSlot(address, chainKey, skip) {
-  useGetCollatorsQuery({ chain_key: chainKey, stats: true }, { skip });
-  useGetSlotCurrentQuery({ chain_key: chainKey }, { skip });
+  const selectedChain = useSelector(selectChain);
+  const isSkipped =
+    skip || !isCollationChainAvailable(selectedChain, chainKey);
+  useGetCollatorsQuery(
+    { chain_key: chainKey, stats: true },
+    { skip: isSkipped },
+  );
+  useGetSlotCurrentQuery({ chain_key: chainKey }, { skip: isSkipped });
   const summary = useSelector((state) =>
     selectCollatorsSummaryLatest(state, chainKey),
   );
@@ -126,7 +131,7 @@ export default function ValChainPointsChart({ address, sessionIndex }) {
     return null;
   }
 
-  // all the chains are always listed, with no points if there is no data
+  // all the chains of the network are always listed, with no points if there is no data
   const data = [
     {
       name: "Relay",
@@ -152,7 +157,8 @@ export default function ValChainPointsChart({ address, sessionIndex }) {
             ] ?? theme.palette.grey[300])
           : theme.palette.grey[300],
     },
-    ...CHAINS.map(([chainKey, name]) => {
+    ...getCollationChainKeys(selectedChain).map((chainKey) => {
+      const name = getCollationChainName(selectedChain, chainKey);
       const { paraId, pt, pointsPerBlock } = open[chainKey];
       const stats = validator.collation_stats?.[paraId];
       const expected =

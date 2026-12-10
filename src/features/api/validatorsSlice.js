@@ -19,7 +19,6 @@ import {
   calculateBUR,
   calculateMCR,
 } from "../../util/math";
-// import { isValidAddress, addressSS58 } from "../../util/crypto";
 import { socketActions } from "./socketSlice";
 import {
   selectSessionByIndex,
@@ -30,7 +29,7 @@ import { selectIsLiveMode } from "../layout/layoutSlice";
 import { selectValGroupMvrBySessionAndGroupId } from "./valGroupsSlice";
 import { selectChainInfo } from "../chain/chainSlice";
 import { selectValProfileByAddress } from "./valProfilesSlice";
-import { gradeByRatios } from "../../util/grade";
+import { gradeByRatios, gradeBySessions } from "../../util/grade";
 import { chainAddress } from "../../util/crypto";
 
 export const extendedApi = apiSlice.injectEndpoints({
@@ -867,7 +866,7 @@ export const selectValidatorsInsightsBySessions = (
         ? f2.map((v) => v.para.bitfields?.bu).reduce((a, b) => a + b, 0)
         : null;
 
-    return createRows(
+    const row = createRows(
       i + 1,
       !isUndefined(profile) ? profile._identity : null,
       address,
@@ -902,6 +901,7 @@ export const selectValidatorsInsightsBySessions = (
       collation_missed_slots,
       collation_chains,
     );
+    return { ...row, grade: gradeBySessions(x, sessions.length) };
   });
 
   const min_avg_pts = min(

@@ -14,10 +14,7 @@ import {
 } from "../features/api/collatorsSlice";
 import { selectChain, addressChanged } from "../features/chain/chainSlice";
 import { pageChanged } from "../features/layout/layoutSlice";
-import {
-  selectValProfileByAddress,
-  useGetValidatorProfileByAddressQuery,
-} from "../features/api/valProfilesSlice";
+import { selectCollatorIdentityByAddress } from "../features/api/collatorProfilesSlice";
 import {
   isCollationAvailable,
   getCollationBlocksPerSlot,
@@ -45,13 +42,9 @@ export default function CollationSlotBox({ chainKey, name }) {
     selectSlotCurrentByChain(state, chainKey),
   );
 
-  // identity of the collator that owns the slot (set only for metanodes or
-  // collators that have a validator profile)
-  useGetValidatorProfileByAddressQuery(slot?.address, {
-    skip: isUndefined(slot),
-  });
-  const profile = useSelector((state) =>
-    selectValProfileByAddress(state, slot?.address),
+  // identity of the collator that owns the slot
+  const identity = useSelector((state) =>
+    selectCollatorIdentityByAddress(state, slot?.address),
   );
 
   const collators = useSelector((state) =>
@@ -64,23 +57,23 @@ export default function CollationSlotBox({ chainKey, name }) {
     const total = Math.max(...collators.map((c) => c.cix)) + 1;
     return collators.find((c) => c.cix === (slot.cix + 1) % total)?.address;
   }, [collators, slot]);
-  useGetValidatorProfileByAddressQuery(nextOwner, {
-    skip: isUndefined(nextOwner),
-  });
-  const nextProfile = useSelector((state) =>
-    selectValProfileByAddress(state, nextOwner),
+  const nextIdentity = useSelector((state) =>
+    selectCollatorIdentityByAddress(state, nextOwner),
   );
 
-  const isMetanode =
-    collators.find((c) => c.address === slot?.address)?.kind === "v";
+  // metanodes have a validator page, invulnerable and permissionless
+  // collators have the collator page
+  const pageOf = (address) => {
+    const kind = collators.find((c) => c.address === address)?.kind;
+    return kind === "v" ? "validator" : kind === "i" || kind === "p" ? "collator" : undefined;
+  };
+  const ownerPage = pageOf(slot?.address);
+  const nextPage = pageOf(nextOwner);
 
-  const isNextMetanode =
-    collators.find((c) => c.address === nextOwner)?.kind === "v";
-
-  const handleAddressClick = (address) => {
+  const handleAddressClick = (address, page) => {
     dispatch(addressChanged(address));
-    dispatch(pageChanged(`validator/${address}`));
-    navigate(`/validator/${address}`);
+    dispatch(pageChanged(`${page}/${address}`));
+    navigate(`/${page}/${address}`);
   };
 
   if (!isReady || isUndefined(slot)) {
@@ -119,16 +112,16 @@ export default function CollationSlotBox({ chainKey, name }) {
         </Typography>
         <Typography
           variant="h6"
-          onClick={isMetanode ? () => handleAddressClick(slot.address) : undefined}
+          onClick={
+            ownerPage ? () => handleAddressClick(slot.address, ownerPage) : undefined
+          }
           sx={
-            isMetanode
+            ownerPage
               ? { cursor: "pointer", "&:hover": { textDecoration: "underline" } }
               : undefined
           }
         >
-          {profile?.identity
-            ? nameDisplay(profile._identity, 32)
-            : stashDisplay(owner, 4)}
+          {identity ? nameDisplay(identity, 32) : stashDisplay(owner, 4)}
         </Typography>
         <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <Tooltip
@@ -157,10 +150,10 @@ export default function CollationSlotBox({ chainKey, name }) {
               <Box
                 component="span"
                 onClick={
-                  isNextMetanode ? () => handleAddressClick(nextOwner) : undefined
+                  nextPage ? () => handleAddressClick(nextOwner, nextPage) : undefined
                 }
                 sx={
-                  isNextMetanode
+                  nextPage
                     ? {
                         cursor: "pointer",
                         "&:hover": { textDecoration: "underline" },
@@ -168,8 +161,8 @@ export default function CollationSlotBox({ chainKey, name }) {
                     : undefined
                 }
               >
-                {nextProfile?.identity
-                  ? nameDisplayMiddle(nextProfile._identity, 20)
+                {nextIdentity
+                  ? nameDisplayMiddle(nextIdentity, 20)
                   : stashDisplay(
                       chainAddress(
                         nextOwner,

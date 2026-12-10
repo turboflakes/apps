@@ -15,10 +15,7 @@ import Identicon from "@polkadot/react-identicon";
 import CollationSlotsLane from "./CollationSlotsLane";
 import CollationSlotTooltip from "./CollationSlotTooltip";
 import { selectSlotCurrentByChain } from "../features/api/slotsSlice";
-import {
-  selectValProfileByAddress,
-  useGetValidatorProfileByAddressQuery,
-} from "../features/api/valProfilesSlice";
+import { selectCollatorIdentityByAddress } from "../features/api/collatorProfilesSlice";
 import {
   selectCollatorByChainSessionAndAddress,
   selectCollatorsSummaryLatest,
@@ -37,13 +34,12 @@ import {
   isCollationAvailable,
   getCollationChainName,
   getCollationBlocksPerSlot,
+  getCollationChainKeys,
 } from "../constants";
 import { stashDisplay, nameDisplay } from "../util/display";
 import { chainAddress } from "../util/crypto";
 import { gradeByRatios } from "../util/grade";
 import { calculateMCR } from "../util/math";
-
-const CHAIN_KEYS = ["ah", "pp", "bu"];
 
 function NowAuthoring({ chainKey }) {
   const theme = useTheme();
@@ -55,11 +51,8 @@ function NowAuthoring({ chainKey }) {
   const slot = useSelector((state) =>
     selectSlotCurrentByChain(state, chainKey),
   );
-  useGetValidatorProfileByAddressQuery(slot?.address, {
-    skip: isUndefined(slot),
-  });
-  const profile = useSelector((state) =>
-    selectValProfileByAddress(state, slot?.address),
+  const identity = useSelector((state) =>
+    selectCollatorIdentityByAddress(state, slot?.address),
   );
   const summary = useSelector((state) =>
     selectCollatorsSummaryLatest(state, chainKey),
@@ -122,7 +115,7 @@ function NowAuthoring({ chainKey }) {
       <ListItemText
         sx={{ whiteSpace: "nowrap" }}
         primary={nameDisplay(
-          profile?.identity ? profile._identity : stashDisplay(address, 4),
+          identity ?? stashDisplay(address, 4),
           24,
         )}
       />
@@ -217,7 +210,7 @@ export default function CollationChainsSlotsLane() {
           </Box>
         </Grid>
       </Grid>
-      {CHAIN_KEYS.map((chainKey) => (
+      {getCollationChainKeys(selectedChain).map((chainKey) => (
         <ChainLane key={chainKey} chainKey={chainKey} />
       ))}
     </Box>

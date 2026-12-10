@@ -27,6 +27,7 @@ import valGroupsSlice from "../features/api/valGroupsSlice";
 import coresSlice from "../features/api/coresSlice";
 import parachainsSlice from "../features/api/parachainsSlice";
 import valProfilesSlice from "../features/api/valProfilesSlice";
+import collatorProfilesSlice from "../features/api/collatorProfilesSlice";
 import poolsSlice from "../features/api/poolsSlice";
 import poolsMetadataSlice from "../features/api/poolsMetadataSlice";
 import boardsSlice from "../features/api/boardsSlice";
@@ -57,6 +58,7 @@ export const store = configureStore({
     predictions: predictionsSlice.reducer,
     validators: validatorsSlice.reducer,
     val_profiles: valProfilesSlice.reducer,
+    collator_profiles: collatorProfilesSlice.reducer,
     val_groups: valGroupsSlice.reducer,
     cores: coresSlice.reducer,
     parachains: parachainsSlice.reducer,

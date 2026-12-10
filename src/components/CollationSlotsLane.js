@@ -172,29 +172,32 @@ export default function CollationSlotsLane({ chainKey, numberSlots = 16, hideTit
           sx={{
             whiteSpace: "nowrap",
             visibility: isLabelVisible ? "visible" : "hidden",
-            textAlign: isLeftHalf ? "left" : "right",
+            display: "flex",
+            justifyContent: isLeftHalf ? "flex-start" : "flex-end",
             [isLeftHalf ? "paddingLeft" : "paddingRight"]:
               `${(offset * 100) / numberSlots}%`,
           }}
         >
-          {isLeftHalf ? (
-            <Box
-              component="span"
-              sx={{ display: "inline-block", transform: "scaleX(-1)", mr: 0.5 }}
-            >
-              ⤴
-            </Box>
-          ) : null}
-          <OwnerName
-            address={shown.address}
-            chainKey={chainKey}
-            session={shown.session}
-            len={12}
-          />
-          {shown.is_short
-            ? ` (${shown.ab.length} blocks)`
-            : ` (${shown.ab.length}/${total} blocks)`}
-          {isLeftHalf ? null : " ⤴"}
+          <span>
+            {isLeftHalf ? (
+              <Box
+                component="span"
+                sx={{ display: "inline-block", transform: "scaleX(-1)", mr: 0.5 }}
+              >
+                ⤴
+              </Box>
+            ) : null}
+            <OwnerName
+              address={shown.address}
+              chainKey={chainKey}
+              session={shown.session}
+              len={12}
+            />
+            {shown.is_short
+              ? ` (${shown.ab.length} blocks)`
+              : ` (${shown.ab.length}/${total} blocks)`}
+            {isLeftHalf ? null : " ⤴"}
+          </span>
         </Typography>) : null}
       </Box>
     </Box>

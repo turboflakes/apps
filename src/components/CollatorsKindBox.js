@@ -78,6 +78,8 @@ export default function CollatorsKindBox({ chainKey, onSwitch }) {
     };
   });
 
+const top = data.reduce((a, b) => (b.quantity > a.quantity ? b : a));
+
   return (
     <Paper
       sx={{
@@ -150,7 +152,7 @@ export default function CollatorsKindBox({ chainKey, onSwitch }) {
                 textAnchor="middle"
                 dominantBaseline="central"
               >
-                {data[0].quantity}
+                {top.quantity}
               </text>
               <text
                 x="50%"
@@ -163,7 +165,7 @@ export default function CollatorsKindBox({ chainKey, onSwitch }) {
                 textAnchor="middle"
                 dominantBaseline="central"
               >
-                metanodes
+                {top.label.toLowerCase()}
               </text>
               <Tooltip
                 cursor={{ fill: "transparent" }}

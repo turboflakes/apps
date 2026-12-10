@@ -152,7 +152,7 @@ const buildRow = (id, session, kind, sbix, stats, open, isOpen) =>
           undefined,
           calculateMCR(stats.eb, stats.pb),
         ),
-        os: stats.os,
+        os: stats.os + (isOpen ? 1 : 0),
         pb: stats.pb + open.pb,
         mb: stats.eb - stats.pb,
         ms: stats.ms,
@@ -267,16 +267,19 @@ export default function ValChainDataGrid({ address, chainKey, sessionIndex }) {
     ),
   ];
 
-  const rows = (scope === "relay" ? relayRows : chainRows).map((row) => {
+  const rows = [...(scope === "relay" ? relayRows : chainRows)]
+    .reverse()
+    .map((row) => {
     if (isUndefined(row.pt)) {
       return row;
     }
     const key = `${address}_${chainKey}_${row.id}`;
-    const highest = highestByRow.current[key] ?? { pb: 0, pt: 0 };
+    const highest = highestByRow.current[key] ?? { os: 0, pb: 0, pt: 0 };
+    const os = Math.max(row.os, highest.os);
     const pb = Math.max(row.pb, highest.pb);
     const pt = Math.max(row.pt, highest.pt);
-    highestByRow.current[key] = { pb, pt };
-    return { ...row, pb, pt };
+    highestByRow.current[key] = { os, pb, pt };
+    return { ...row, os, pb, pt };
   });
 
   return (

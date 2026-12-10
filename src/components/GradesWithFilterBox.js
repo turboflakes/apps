@@ -11,7 +11,6 @@ import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import IconButton from '@mui/material/IconButton';
 import PieChartIcon from '@mui/icons-material/PieChart';
 import ListIcon from '@mui/icons-material/List';
-// import Tooltip, { tooltipClasses } from '@mui/material/Tooltip';
 import { useTheme } from '@mui/material/styles';
 import GradesPieChart from './GradesPieChart';
 import Tooltip from './Tooltip';
@@ -26,7 +25,6 @@ import {
 import {
   selectSessionHistoryRangeIds,
 } from '../features/api/sessionsSlice'
-import { gradeByRatios } from '../util/grade'
 
 const grades = ["A+", "A", "B+", "B", "C+", "C", "D+", "D", "F"]
 
@@ -42,7 +40,7 @@ export default function GradesWithFilterBox({sessionIndex, isHistoryMode}) {
     return null
   }
 
-  const currentGrades = rows.map(v => gradeByRatios(v.mvr, v.bur, v.mcr)).filter(g => g !== "-")
+  const currentGrades = rows.map(v => v.grade).filter(g => g !== "-")
 
   if (!currentGrades.length) {
     return null
@@ -66,10 +64,7 @@ export default function GradesWithFilterBox({sessionIndex, isHistoryMode}) {
     <Paper sx={{ position: 'relative',
       display: 'flex',
       flexDirection: 'column',
-      // justifyContent: 'center',
-      // alignItems: 'center',
       width: '100%',
-      // width: 352,
       height: 368,
       borderRadius: 3,
       boxShadow: 'rgba(149, 157, 165, 0.2) 0px 8px 24px' }}>

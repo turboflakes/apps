@@ -4,7 +4,7 @@ import isUndefined from "lodash/isUndefined";
 import Typography from "@mui/material/Typography";
 import Tooltip from "@mui/material/Tooltip";
 import { useTheme } from "@mui/material/styles";
-import ValCollationMetricBox from "./ValCollationMetricBox";
+import CollatorMetricBox from "./CollatorMetricBox";
 import {
   useGetValidatorsQuery,
   selectCollationSummaryByAddressAndSessions,
@@ -18,24 +18,27 @@ import {
   selectAverageMcrByAddress,
 } from "../features/api/collatorsSlice";
 import { calculateMCR } from "../util/math";
+import { selectChain } from "../features/chain/chainSlice";
+import { isCollationChainAvailable } from "../constants";
 
 export default function ValCollationMcrBox({ address, maxSessions }) {
   const theme = useTheme();
   const isHistory = !isUndefined(maxSessions);
   const currentSession = useSelector(selectSessionCurrent);
+  const selectedChain = useSelector(selectChain);
 
   // subscribes to the updates of the chains (the collators to compare to)
   useGetCollatorsQuery(
     { chain_key: "ah", stats: true },
-    { skip: isHistory },
+    { skip: isHistory || !isCollationChainAvailable(selectedChain, "ah") },
   );
   useGetCollatorsQuery(
     { chain_key: "pp", stats: true },
-    { skip: isHistory },
+    { skip: isHistory || !isCollationChainAvailable(selectedChain, "pp") },
   );
   useGetCollatorsQuery(
     { chain_key: "bu", stats: true },
-    { skip: isHistory },
+    { skip: isHistory || !isCollationChainAvailable(selectedChain, "bu") },
   );
   // same request as the other history boxes of the validator
   useGetValidatorsQuery(
@@ -73,7 +76,7 @@ export default function ValCollationMcrBox({ address, maxSessions }) {
       : undefined;
 
   return (
-    <ValCollationMetricBox
+    <CollatorMetricBox
       caption="missed collation ratio"
       value={isUndefined(mcr) ? "-" : mcr !== 0 ? mcr.toFixed(4) : 0}
       subtitle={
@@ -113,6 +116,6 @@ export default function ValCollationMcrBox({ address, maxSessions }) {
           </Typography>
         </Tooltip>
       ) : undefined}
-    </ValCollationMetricBox>
+    </CollatorMetricBox>
   );
 }

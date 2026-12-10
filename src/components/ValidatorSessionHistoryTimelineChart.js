@@ -72,13 +72,28 @@ const renderTooltip = (props, identiy, theme) => {
             <b>{identiy}</b>
           </Typography>
           <Typography component="div" variant="caption" color="inherit">
-            <i>Session // {data.session}</i>
+            <i>Session {data.session}</i>
           </Typography>
         </Box>
         {data.isAuth ? (
           <Box sx={{ minWidth: "192px" }}>
             {data.isPara ? (
               <Box>
+                {data.collationPoints > 0 ? (
+                  <Typography component="div" variant="caption" color="inherit">
+                    <span
+                      style={{
+                        marginRight: "8px",
+                        color:
+                          theme.palette.grade[data.collationGrade] ??
+                          theme.palette.grey[700],
+                      }}
+                    >
+                      ❚
+                    </span>
+                    Collation Points: <b>{data.collationPoints.format()}</b>
+                  </Typography>
+                ) : null}
                 <Typography component="div" variant="caption" color="inherit">
                   <span
                     style={{
@@ -101,21 +116,6 @@ const renderTooltip = (props, identiy, theme) => {
                   </span>
                   Authored Block Points: <b>{data.abPoints.format()}</b>
                 </Typography>
-                {data.collationPoints > 0 ? (
-                  <Typography component="div" variant="caption" color="inherit">
-                    <span
-                      style={{
-                        marginRight: "8px",
-                        color:
-                          theme.palette.grade[data.collationGrade] ??
-                          theme.palette.grey[700],
-                      }}
-                    >
-                      ❚
-                    </span>
-                    Collation Points: <b>{data.collationPoints.format()}</b>
-                  </Typography>
-                ) : null}
                 <Typography component="div" variant="caption" color="inherit">
                   <span
                     style={{
@@ -127,6 +127,12 @@ const renderTooltip = (props, identiy, theme) => {
                   </span>
                   Disputes: <b>{data.disputes.format()}</b>
                 </Typography>
+                {!isUndefined(data.collationMcr) ? (
+                  <Typography component="div" variant="caption" color="inherit">
+                    <span style={{ marginRight: "8px", visibility: "hidden" }}>❚</span>
+                    MCR: <b>{Math.round(data.collationMcr * 10000) / 10000}</b>
+                  </Typography>
+                ) : null}
                 <Typography component="div" variant="caption" color="inherit">
                   <span
                     style={{
@@ -277,6 +283,12 @@ const renderTooltip = (props, identiy, theme) => {
                   Collation Points: <b>{data.collationPoints.format()}</b>
                 </Typography>
               ) : null}
+                {!isUndefined(data.collationMcr) ? (
+                  <Typography component="div" variant="caption" color="inherit">
+                    <span style={{ marginRight: "8px", visibility: "hidden" }}>❚</span>
+                    MCR: <b>{Math.round(data.collationMcr * 10000) / 10000}</b>
+                  </Typography>
+                ) : null}
             </Box>
             <Divider sx={{ my: 1 }} />
             <Typography component="div" variant="subtitle2" color="inherit">
@@ -291,12 +303,29 @@ const renderTooltip = (props, identiy, theme) => {
   return null;
 };
 
-const renderLegend = (theme, hasCollation) => {
+const renderLegend = (theme, hasCollation, collationGrade, backingGrade) => {
   return (
     <Box sx={{ mt: -1, mr: 9, display: "flex", justifyContent: "flex-end" }}>
+      {hasCollation ? (
+        <Typography variant="caption" color="inherit" sx={{ mr: 1 }}>
+          <span
+            style={{
+              marginRight: "8px",
+              color:
+                theme.palette.grade[collationGrade] ?? theme.palette.grey[700],
+            }}
+          >
+            ❚
+          </span>
+          Collation Points
+        </Typography>
+      ) : null}
       <Typography variant="caption" color="inherit" sx={{ mr: 1 }}>
         <span
-          style={{ marginRight: "8px", color: theme.palette.semantics.grey }}
+          style={{
+            marginRight: "8px",
+            color: theme.palette.grade[backingGrade] ?? theme.palette.semantics.grey,
+          }}
         >
           ❚
         </span>
@@ -310,16 +339,6 @@ const renderLegend = (theme, hasCollation) => {
         </span>
         Authored Block Points
       </Typography>
-      {hasCollation ? (
-        <Typography variant="caption" color="inherit" sx={{ mr: 1 }}>
-          <span
-            style={{ marginRight: "8px", color: theme.palette.grey[700] }}
-          >
-            ❚
-          </span>
-          Collation Points
-        </Typography>
-      ) : null}
       <Typography variant="caption" color="inherit" sx={{ mr: 1 }}>
         <span
           style={{ marginRight: "8px", color: theme.palette.semantics.red }}
@@ -490,7 +509,11 @@ export default function ValidatorSessionHistoryTimelineChart({
       v.is_para && !isUndefined(v.para)
         ? calculateBAR(v.para?.bitfields?.ba, v.para?.bitfields?.bu)
         : 0;
-    const gradeValue = gradeByRatios(mvr, bur);
+    const mcr =
+      v.is_collator && !isUndefined(v.collation_summary)
+        ? calculateMCR(v.collation_summary.eb, v.collation_summary.pb)
+        : undefined;
+    const gradeValue = gradeByRatios(mvr, bur, mcr);
     return {
       session: v.session,
       isAuth: v.is_auth ? 1 : 0,
@@ -501,14 +524,10 @@ export default function ValidatorSessionHistoryTimelineChart({
           ? v.auth.ep - v.auth.sp - v.auth.ab.length * 20
           : 0,
       collationPoints: v.is_collator ? (v.collation_summary?.pt ?? 0) : 0,
-      collationGrade:
-        v.is_collator && !isUndefined(v.collation_summary)
-          ? gradeByRatios(
-              undefined,
-              undefined,
-              calculateMCR(v.collation_summary.eb, v.collation_summary.pb),
-            )
-          : undefined,
+      collationMcr: mcr,
+      collationGrade: isUndefined(mcr)
+        ? undefined
+        : gradeByRatios(undefined, undefined, mcr),
       gradeValue: gradeValue,
       valMvr: mvr,
       valBar: bar,
@@ -524,6 +543,9 @@ export default function ValidatorSessionHistoryTimelineChart({
   });
 
   const hasCollation = data.some((d) => d.collationPoints > 0);
+  const selectedData = data.find((d) => d.session === historySession);
+  const collationGrade = selectedData?.collationGrade;
+  const backingGrade = selectedData?.gradeValue;
 
   const totalDisputes = validators
     .map((v) =>
@@ -813,7 +835,7 @@ export default function ValidatorSessionHistoryTimelineChart({
           />
           <Legend
             verticalAlign="top"
-            content={() => renderLegend(theme, hasCollation)}
+            content={() => renderLegend(theme, hasCollation, collationGrade, backingGrade)}
             height={24}
           />
         </ComposedChart>

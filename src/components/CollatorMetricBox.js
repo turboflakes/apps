@@ -2,18 +2,24 @@ import * as React from "react";
 import Paper from "@mui/material/Paper";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
+import Tooltip from "./Tooltip";
+import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
+import { useTheme } from "@mui/material/styles";
 
-export default function ValCollationMetricBox({
+export default function CollatorMetricBox({
   caption,
   value,
   subtitle,
   children,
+  info,
 }) {
+  const theme = useTheme();
   return (
     <Paper
       sx={{
         p: 2,
         display: "flex",
+        position: "relative",
         justifyContent: "space-between",
         alignItems: "center",
         width: "100%",
@@ -46,6 +52,26 @@ export default function ValCollationMetricBox({
           </Typography>
         )}
       </Box>
+      {/* top right corner of the box */}
+      {info ? (
+        <Box sx={{ position: "absolute", top: 16, right: 16, display: "flex" }}>
+          <Tooltip
+            disableFocusListener
+            placement="bottom"
+            componentsProps={{ tooltip: { sx: { maxWidth: 480 } } }}
+            title={
+              <Box sx={{ p: 1 }}>
+                <Typography variant="caption">{info}</Typography>
+              </Box>
+            }
+          >
+            <InfoOutlinedIcon
+              fontSize="small"
+              sx={{ color: theme.palette.action.active }}
+            />
+          </Tooltip>
+        </Box>
+      ) : null}
     </Paper>
   );
 }

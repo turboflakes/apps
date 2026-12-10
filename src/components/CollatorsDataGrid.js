@@ -54,9 +54,12 @@ const defineColumns = (theme, chainInfo, selectedChain) => [
     disableColumnMenu: true,
     sortable: false,
     renderCell: (params) =>
-      // only metanodes are validators, with a validator page to link to
+      // metanodes are validators, with a validator page to link to, the
+      // invulnerable and permissionless ones have the collator page
       params.row.kind === "v" ? (
         <GridIdentityLink address={params.row.address} />
+      ) : params.row.kind === "i" || params.row.kind === "p" ? (
+        <GridIdentityLink address={params.row.address} page="collator" />
       ) : (
         stashDisplay(
           chainAddress(params.row.address, getNetworkSS58Format(selectedChain)),
@@ -133,12 +136,15 @@ const defineColumns = (theme, chainInfo, selectedChain) => [
     sortable: false,
     disableColumnMenu: true,
     renderCell: (params) => {
-      // only metanodes are validators, with a validator page to go to
-      // TODO: crate a collators page
-      if (!params.row.address || params.row.kind !== "v") {
+      if (!params.row.address) {
         return null;
       }
-      return <DetailsIcon address={params.row.address} />;
+      return (
+        <DetailsIcon
+          address={params.row.address}
+          page={params.row.kind === "v" ? "validator" : "collator"}
+        />
+      );
     },
   },
 ];
@@ -284,7 +290,6 @@ export default function CollatorsDataGrid({ chainKey, chartsHidden, onToggleChar
           border: 0,
           "& .MuiDataGrid-footerContainer": { borderTop: 0 },
           "& .MuiDataGrid-cell:focus": { border: 0 },
-          // collator that owns the current slot
           "& .current-slot, & .current-slot:hover": {
             bgcolor: theme.palette.grey[300],
           },

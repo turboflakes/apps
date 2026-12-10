@@ -85,7 +85,7 @@ export default function CollatorsPointsBox({ chainKey, onSwitch }) {
     ...b,
     fill: alpha(
       theme.palette.primary.main,
-      0.2 + (0.8 * i) / Math.max(buckets.length - 1, 1),
+      Math.min(0.2 + (0.8 * i) / Math.max(buckets.length - 1, 1), 1),
     ),
   }));
   const filled = data.filter((d) => d.quantity > 0);
