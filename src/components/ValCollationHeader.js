@@ -1,7 +1,7 @@
 import * as React from "react";
 import { useSelector } from "react-redux";
 import Grid from "@mui/material/Grid";
-import ValCollationSlotBox from "./ValCollationSlotBox";
+import CollatorSlotBox from "./CollatorSlotBox";
 import ValCollationBlocksBox from "./ValCollationBlocksBox";
 import ValCollationPointsBox from "./ValCollationPointsBox";
 import ValCollationPointsHistoryBox from "./ValCollationPointsHistoryBox";
@@ -12,7 +12,11 @@ import ValCollationEraPointsHistoryBox from "./ValCollationEraPointsHistoryBox";
 import { selectChain } from "../features/chain/chainSlice";
 import { getCollationChainName, getCollationChainKeys } from "../constants";
 
-export default function ValCollationHeader({ address, isLiveMode, maxSessions }) {
+export default function ValCollationHeader({
+  address,
+  isLiveMode,
+  maxSessions,
+}) {
   const selectedChain = useSelector(selectChain);
   const sessions = isLiveMode ? undefined : maxSessions;
   const chainKeys = getCollationChainKeys(selectedChain);
@@ -23,7 +27,7 @@ export default function ValCollationHeader({ address, isLiveMode, maxSessions })
           <Grid container spacing={2}>
           {chainKeys.map((chainKey) => (
               <Grid item xs={12} md={12 / chainKeys.length} key={chainKey}>
-                <ValCollationSlotBox
+                <CollatorSlotBox
                   address={address}
                   chainKey={chainKey}
                   name={getCollationChainName(selectedChain, chainKey)}
@@ -41,7 +45,8 @@ export default function ValCollationHeader({ address, isLiveMode, maxSessions })
       </Grid>
       <Grid item xs={12} md={7}>
         <Grid container spacing={2}>
-           {isLiveMode ? (<Grid item xs={12} md={3}>
+          {isLiveMode ? (
+            <Grid item xs={12} md={3}>
               <ValCollationBlocksBox address={address} maxSessions={sessions} />
             </Grid>
           ) : null}

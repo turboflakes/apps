@@ -20,7 +20,7 @@ import {
 
 // Selects the system chain of the collators. The para id of the chain is kept
 // in the url (`para`) and selects the chain when the page is loaded.
-export default function ChainToggle() {
+export default function ChainToggle({ hideRelay = false }) {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -92,16 +92,18 @@ export default function ChainToggle() {
       onChange={handleChainChange}
       sx={{ display: "flex", alignItems: "center" }}
     >
-      <ToggleButton
-        value="rc"
-        aria-label="Relay"
-        disableRipple
-        disableFocusRipple
-        sx={{ mr: 1 }}
-      >
-        <LinkIcon fontSize="small" sx={{ mr: 1 }} />
-        Relay
-      </ToggleButton>
+      {!hideRelay && (
+        <ToggleButton
+          value="rc"
+          aria-label="Relay"
+          disableRipple
+          disableFocusRipple
+          sx={{ mr: 1 }}
+        >
+          <LinkIcon fontSize="small" sx={{ mr: 1 }} />
+          Relay
+        </ToggleButton>
+      )}
       {/* only the system chains with collation in the network */}
       {getCollationChainKeys(selectedChain)
         .map((key) => {

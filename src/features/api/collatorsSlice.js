@@ -31,6 +31,8 @@ export const extendedApi = apiSlice.injectEndpoints({
         kind_counter,
         block_numbers,
         missed_slots,
+        address,
+        number_last_sessions,
       }) => ({
         url: `/collators`,
         params: {
@@ -41,7 +43,13 @@ export const extendedApi = apiSlice.injectEndpoints({
           kind_counter,
           block_numbers,
           missed_slots,
-          },
+          address,
+          number_last_sessions,
+          profile:
+            isUndefined(address) && (isUndefined(session) || session === "current")
+              ? true
+              : undefined,
+        },
       }),
       providesTags: (result, error, arg) => [{ type: "Collators", id: arg }],
       async onQueryStarted(params, { dispatch }) {
@@ -50,6 +58,7 @@ export const extendedApi = apiSlice.injectEndpoints({
         const chainKey = params.chain_key ?? params.chain;
         if (
           !isUndefined(chainKey) &&
+          isUndefined(params.address) &&
           (isUndefined(params.session) || params.session === "current")
         ) {
           dispatch(
@@ -129,20 +138,26 @@ const collatorsSlice = createSlice({
       const { data, relay_six, kind_counter, ...summary } =
         action.payload;
       const { chain_key, session } = summary;
-      state.summaries[`${chain_key}_${session}`] = {
-        ...state.summaries[`${chain_key}_${session}`],
-        ...summary,
-        _ts: +new Date(),
-      };
+      if (!isUndefined(session)) {
+        state.summaries[`${chain_key}_${session}`] = {
+          ...state.summaries[`${chain_key}_${session}`],
+          ...summary,
+          _ts: +new Date(),
+        };
+      }
       adapter.upsertMany(
         state,
-        (data || []).map((collator) => ({
-          ...collator,
-          chain_key,
-          para_id: summary.para_id,
-          session,
-          _ts: +new Date(),
-        })),
+        (data || []).map((entry) => {
+          const { lab, ...history } = entry;
+          const collator = isUndefined(entry.session) ? entry : history;
+          return {
+            ...collator,
+            chain_key,
+            para_id: summary.para_id,
+            session: entry.session ?? session,
+            _ts: +new Date(),
+          };
+        }),
       );
     });
   },
@@ -385,6 +400,14 @@ const selectCollatorsLatestByChain = (state, chainKey) =>
     state,
     chainKey,
     selectCollatorsSummaryLatest(state, chainKey)?.session,
+  );
+
+export const selectCollatorKindsByAddress = (state, chainKeys, address) =>
+  chainKeys.map(
+    (chainKey) =>
+      selectCollatorsLatestByChain(state, chainKey).find(
+        (c) => c.address === address,
+      )?.kind,
   );
 
 // Last block authored by the address in a system chain (undefined if none)

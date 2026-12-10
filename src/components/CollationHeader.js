@@ -13,7 +13,11 @@ import {
   chainKeyChanged,
   collationHiddenChanged,
 } from "../features/layout/layoutSlice";
-import { isCollationAvailable, getCollationChainKeys } from "../constants";
+import {
+  isCollationAvailable,
+  getCollationChainKeys,
+  getCollationMaximumSlotsNumber,
+} from "../constants";
 import SessionBoxHeader from "./SessionBoxHeader";
 import FinalizedBlockBoxHeader from "./FinalizedBlockBoxHeader";
 import FinalityLagBoxHeader from "./FinalityLagBoxHeader";
@@ -67,10 +71,11 @@ export default function CollationHeader({ chainKey, name, isCollatorsTab }) {
       {name}
     </Typography>
   );
+  const maximumSlots = getCollationMaximumSlotsNumber(selectedChain);
   const numberSlots = isCollatorsTab
-    ? 128
+    ? maximumSlots
     : Math.min(
-        128,
+        maximumSlots,
         Math.floor(144 / getCollationChainKeys(selectedChain).length),
       );
   const lane = (

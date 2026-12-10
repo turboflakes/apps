@@ -10,13 +10,13 @@ import {
   pageChanged,
 } from '../features/layout/layoutSlice';
 
-export default function DetailsIcon({address}) {
+export default function DetailsIcon({address, page = 'validator'}) {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const handleOnClick = () => {
     dispatch(addressChanged(address));
-    dispatch(pageChanged(`validator/${address}`));
-    navigate(`/validator/${address}`)
+    dispatch(pageChanged(`${page}/${address}`));
+    navigate(`/${page}/${address}`)
     // navigate(`/one-t/${selectedChain}/validator/${address}`)
   };
 

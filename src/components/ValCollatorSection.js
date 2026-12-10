@@ -1,5 +1,7 @@
 import * as React from "react";
+import isUndefined from "lodash/isUndefined";
 import { useSelector } from "react-redux";
+import { useTheme } from "@mui/material/styles";
 import Box from "@mui/material/Box";
 import Grid from "@mui/material/Grid";
 import Typography from "@mui/material/Typography";
@@ -8,77 +10,141 @@ import {
   selectIsHistoryMode,
 } from "../features/layout/layoutSlice";
 import { selectChain } from "../features/chain/chainSlice";
+import { selectCollatorsSummaryLatest } from "../features/api/collatorsSlice";
 import { getCollationChainName } from "../constants";
+import PageMessage from "./PageMessage";
 import ChainToggle from "./ChainToggle";
 import ValChainPointsChart from "./ValChainPointsChart";
 import ValChainPointsHistogramChart from "./ValChainPointsHistogramChart";
 import ValChainDataGrid from "./ValChainDataGrid";
+import CollatorChainDataGrid from "./CollatorChainDataGrid";
+import CollatorChainBlocksLineChart from "./CollatorChainBlocksLineChart";
 import ValChainBlocksLineChart from "./ValChainBlocksLineChart";
 
-export default function ValCollatorSection({ address, sessionIndex }) {
+export default function ValCollatorSection({
+  address,
+  sessionIndex,
+  kind,
+  isCollatorProfile = false,
+}) {
+  const theme = useTheme();
   const selectedChain = useSelector(selectChain);
   const chainKey = useSelector(selectChainKey);
   const isHistoryMode = useSelector(selectIsHistoryMode);
+  const chainSession = useSelector(
+    (state) => selectCollatorsSummaryLatest(state, chainKey)?.session,
+  );
+  const isChainLoaded = !isUndefined(chainSession);
+  const isCollating = !isCollatorProfile || !!kind;
   return (
     <Box sx={{ m: 0 }}>
       <Box sx={{ display: "flex", justifyContent: "space-between" }}>
         <Box sx={{ p: 2 }}>
           <Typography variant="h4">Collation</Typography>
           <Typography variant="subtitle">
-           {isHistoryMode
-             ? `At ${getCollationChainName(selectedChain, chainKey)} chain in the relay session ${sessionIndex?.format() ?? ""}`.trim()
-             : `At ${getCollationChainName(selectedChain, chainKey)} chain for the current session`}
+           {isCollatorProfile
+             ? `At ${getCollationChainName(selectedChain, chainKey)} chain, current ${chainSession?.format() ?? ""} session`
+             : isHistoryMode
+                ? `At ${getCollationChainName(selectedChain, chainKey)} chain in the relay session ${sessionIndex?.format() ?? ""}`
+                : `At ${getCollationChainName(selectedChain, chainKey)} chain, current relay session ${sessionIndex?.format() ?? ""}`}
           </Typography>
         </Box>
         <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-          <ChainToggle />
+          <ChainToggle hideRelay={isCollatorProfile} />
         </Box>
       </Box>
+      {!isCollating ? (
+        <PageMessage inline>
+          <Typography variant="h6" sx={{ color: theme.palette.grey[300] }}>
+            {isChainLoaded
+              ? `This address is not a collator at ${getCollationChainName(selectedChain, chainKey)}.`
+              : "loading..."}
+          </Typography>
+        </PageMessage>
+      ) : null}
+      {isCollating ? (
       <Grid container spacing={2}>
-        <Grid item xs={12} md={6}>
-          <ValChainPointsChart
-            address={address}
-            sessionIndex={isHistoryMode ? sessionIndex : undefined}
-          />
-        </Grid>
+        {!isCollatorProfile && (
+          <Grid item xs={12} md={6}>
+            <ValChainPointsChart
+              address={address}
+              sessionIndex={isHistoryMode ? sessionIndex : undefined}
+            />
+          </Grid>
+        )}
         {!isHistoryMode ? (
           <>
-            <Grid item xs={12} md={6}>
-              <ValChainPointsHistogramChart address={address} chainKey={chainKey} />
-            </Grid>
+            {!isCollatorProfile && (
+              <Grid item xs={12} md={6}>
+                <ValChainPointsHistogramChart address={address} chainKey={chainKey} />
+              </Grid>
+            )}
             <Grid item xs={12} md={8}>
-              <ValChainDataGrid address={address} chainKey={chainKey} />
+              {isCollatorProfile ? (
+                <CollatorChainDataGrid address={address} chainKey={chainKey} />
+              ) : (
+                <ValChainDataGrid address={address} chainKey={chainKey} />
+              )}
             </Grid>
             <Grid item xs={12} md={4}>
-              <ValChainBlocksLineChart address={address} chainKey={chainKey} />
+              {isCollatorProfile ? (
+                <CollatorChainBlocksLineChart
+                  address={address}
+                  chainKey={chainKey}
+                />
+              ) : (
+                <ValChainBlocksLineChart
+                  address={address}
+                  chainKey={chainKey}
+                />
+              )}
             </Grid>
           </>
         ) : (
           <>
-            <Grid item xs={12} md={6}>
-              <ValChainPointsHistogramChart
-                address={address}
-                chainKey={chainKey}
-                sessionIndex={sessionIndex}
-              />
-            </Grid>
+            {!isCollatorProfile && (
+              <Grid item xs={12} md={6}>
+                <ValChainPointsHistogramChart
+                  address={address}
+                  chainKey={chainKey}
+                  sessionIndex={sessionIndex}
+                />
+              </Grid>
+            )}
             <Grid item xs={12} md={8}>
-              <ValChainDataGrid
-                address={address}
-                chainKey={chainKey}
-                sessionIndex={sessionIndex}
-              />
+              {isCollatorProfile ? (
+                <CollatorChainDataGrid
+                  address={address}
+                  chainKey={chainKey}
+                  isHistory
+                />
+              ) : (
+                <ValChainDataGrid
+                  address={address}
+                  chainKey={chainKey}
+                  sessionIndex={sessionIndex}
+                />
+              )}
             </Grid>
             <Grid item xs={12} md={4}>
-              <ValChainBlocksLineChart
-                address={address}
-                chainKey={chainKey}
-                sessionIndex={sessionIndex}
-              />
+              {isCollatorProfile ? (
+                <CollatorChainBlocksLineChart
+                  address={address}
+                  chainKey={chainKey}
+                  isHistory
+                />
+              ) : (
+                <ValChainBlocksLineChart
+                  address={address}
+                  chainKey={chainKey}
+                  sessionIndex={sessionIndex}
+                />
+              )}
             </Grid>
           </>
         )}
       </Grid>
+      ) : null}
     </Box>
   );
 }

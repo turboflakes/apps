@@ -3,7 +3,7 @@ import { useSelector, shallowEqual } from "react-redux";
 import isUndefined from "lodash/isUndefined";
 import Typography from "@mui/material/Typography";
 import Tooltip from "@mui/material/Tooltip";
-import ValCollationMetricBox from "./ValCollationMetricBox";
+import CollatorMetricBox from "./CollatorMetricBox";
 import {
   useGetValidatorsQuery,
   selectCollationSummaryByAddressAndSessions,
@@ -37,7 +37,7 @@ export default function ValCollationInclusionBox({ address, maxSessions }) {
   const inclusion = Math.round((nCollator / maxSessions) * 100);
 
   return (
-    <ValCollationMetricBox
+    <CollatorMetricBox
       caption="collation inclusion"
       value={`${inclusion}%`}
     >
@@ -52,6 +52,6 @@ export default function ValCollationInclusionBox({ address, maxSessions }) {
           <b style={{ whiteSpace: "pre" }}>{`${nCollator} / ${maxSessions}`}</b>
         </Typography>
       </Tooltip>
-    </ValCollationMetricBox>
+    </CollatorMetricBox>
   );
 }

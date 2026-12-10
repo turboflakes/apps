@@ -4,7 +4,7 @@ import isUndefined from "lodash/isUndefined";
 import Typography from "@mui/material/Typography";
 import Tooltip from "@mui/material/Tooltip";
 import { useTheme } from "@mui/material/styles";
-import ValCollationMetricBox from "./ValCollationMetricBox";
+import CollatorMetricBox from "./CollatorMetricBox";
 import {
   useGetValidatorsQuery,
   selectCollationSummaryByAddressAndSessions,
@@ -76,7 +76,7 @@ export default function ValCollationMcrBox({ address, maxSessions }) {
       : undefined;
 
   return (
-    <ValCollationMetricBox
+    <CollatorMetricBox
       caption="missed collation ratio"
       value={isUndefined(mcr) ? "-" : mcr !== 0 ? mcr.toFixed(4) : 0}
       subtitle={
@@ -116,6 +116,6 @@ export default function ValCollationMcrBox({ address, maxSessions }) {
           </Typography>
         </Tooltip>
       ) : undefined}
-    </ValCollationMetricBox>
+    </CollatorMetricBox>
   );
 }

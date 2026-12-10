@@ -39,7 +39,7 @@ const timeDisplay = (seconds) => {
   return `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
 };
 
-export default function ValCollationSlotBox({ address, chainKey, name }) {
+export default function CollatorSlotBox({ address, chainKey, name }) {
   const theme = useTheme();
   const dispatch = useDispatch();
   const navigate = useNavigate();

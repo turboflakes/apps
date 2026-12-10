@@ -35,6 +35,39 @@ export const gradeByValidator = (v) => {
   )
 }
 
+// Grade of the sessions of a validator (records of the `validators` endpoint),
+// where the recent sessions weigh more: the weight of a session halves every
+// quarter of `numberSessions`, counted back from the latest session
+export const gradeBySessions = (records = [], numberSessions = 1) => {
+  const latest = Math.max(...records.map((r) => r.session))
+  const halfLife = numberSessions / 4
+  const mvr = { sum: 0, total: 0 }
+  const bur = { sum: 0, total: 0 }
+  const mcr = { sum: 0, total: 0 }
+  const add = (acc, value, weight) => {
+    if (Number.isFinite(value)) {
+      acc.sum += value * weight
+      acc.total += weight
+    }
+  }
+
+  records.forEach((r) => {
+    const weight = Math.pow(0.5, (latest - r.session) / halfLife)
+    if (r.is_para && !isUndefined(r.para_summary) && !isUndefined(r.para)) {
+      add(mvr, calculateMVR(r.para_summary.ev, r.para_summary.iv, r.para_summary.mv), weight)
+      add(bur, calculateBUR(r.para.bitfields?.ba, r.para.bitfields?.bu), weight)
+    }
+    const expected = r.collation_summary?.eb
+    if (expected > 0) {
+      mcr.sum += (expected - r.collation_summary.pb) * weight
+      mcr.total += expected * weight
+    }
+  })
+
+  const ratio = (acc) => (acc.total > 0 ? acc.sum / acc.total : undefined)
+  return gradeByRatios(ratio(mvr), ratio(bur), ratio(mcr))
+}
+
 const gradeByRatio = (ratio) => {
   if (isUndefined(ratio) || isNaN(ratio)) {
     return "-"

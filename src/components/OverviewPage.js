@@ -138,7 +138,7 @@ export default function OverviewPage({tab}) {
                       <CollationAuthoritiesBox chainKey={chainKey} />
                     </Grid>
                     <Grid item xs={12} md={size} sx={detailsSx}>
-                      <CollationBlocksBox chainKey={chainKey} />
+                      <CollationBlocksBox chainKey={chainKey} showAuthor={isCollatorsTab || chainKeys.length <= 2} />
                     </Grid>
                     <Grid item xs={12} md={size} sx={detailsSx}>
                       <CollationPointsBox chainKey={chainKey} />

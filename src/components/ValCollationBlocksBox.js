@@ -1,7 +1,7 @@
 import * as React from "react";
 import { useSelector, shallowEqual } from "react-redux";
 import isUndefined from "lodash/isUndefined";
-import ValCollationMetricBox from "./ValCollationMetricBox";
+import CollatorMetricBox from "./CollatorMetricBox";
 import { useAvgBlockTime } from "./AvgBlockTime";
 import { SELECT_BEST_BLOCK } from "./SessionElapsed";
 import { selectChain } from "../features/chain/chainSlice";
@@ -22,7 +22,7 @@ import {
 
 // The chain where the last block was authored most recently (the block
 // numbers of different chains are not comparable, so it is by time)
-const mostRecent = (chains) =>
+export const mostRecent = (chains) =>
   chains
     .filter(({ lab }) => !isUndefined(lab))
     .map((chain) => ({
@@ -129,7 +129,7 @@ export default function ValCollationBlocksBox({ address, maxSessions }) {
   highest.current.total = isHistory ? 0 : total;
 
   return (
-    <ValCollationMetricBox
+    <CollatorMetricBox
       caption="collation blocks"
       value={(isHistory ? collation.pb : total).format()}
       subtitle={

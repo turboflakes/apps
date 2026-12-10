@@ -1,7 +1,7 @@
 import * as React from "react";
 import { useSelector, shallowEqual } from "react-redux";
 import isUndefined from "lodash/isUndefined";
-import ValCollationMetricBox from "./ValCollationMetricBox";
+import CollatorMetricBox from "./CollatorMetricBox";
 import { selectCollationSummaryByAddressAndSessions } from "../features/api/validatorsSlice";
 import { selectOpenSlotsPointsByAddress, useGetSlotCurrentQuery } from "../features/api/slotsSlice";
 import { selectSessionCurrent } from "../features/api/sessionsSlice";
@@ -64,7 +64,7 @@ export default function ValCollationPointsBox({ address }) {
   highest.current.points = points;
 
   return (
-    <ValCollationMetricBox
+    <CollatorMetricBox
       caption="collation points"
       value={points.format()}
       subtitle={`since session ${currentSession.format()} started`}

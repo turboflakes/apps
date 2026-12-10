@@ -9,6 +9,7 @@ import CollatorsGradesBox from "./CollatorsGradesBox";
 import CollatorsKindBox from "./CollatorsKindBox";
 import CollatorsPointsBox from "./CollatorsPointsBox";
 import CollatorsCumulativePointsChart from "./CollatorsCumulativePointsChart";
+import CollatorsCumulativeBlocksChart from "./CollatorsCumulativeBlocksChart";
 import ChainToggle from "./ChainToggle";
 import {
   useGetCollatorsQuery,
@@ -26,7 +27,8 @@ export default function CollatorsSection() {
   const selectedChain = useSelector(selectChain);
   const chainKey = useSelector(selectChainKey);
   const [chartsHidden, setChartsHidden] = React.useState(false);
-  const [distribution, setDistribution] = React.useState("points");
+  const [distribution, setDistribution] = React.useState("kind");
+  const [cumulative, setCumulative] = React.useState("blocks");
 
   // range of sessions selected in history mode
   const isHistoryMode = useSelector(selectIsHistoryMode);
@@ -115,7 +117,17 @@ export default function CollatorsSection() {
             </Grid>
             {!isHistoryMode && (
               <Grid item xs={12}>
-                <CollatorsCumulativePointsChart chainKey={chainKey} />
+                {cumulative === "points" ? (
+                  <CollatorsCumulativePointsChart
+                    chainKey={chainKey}
+                    onSwitch={() => setCumulative("blocks")}
+                  />
+                ) : (
+                  <CollatorsCumulativeBlocksChart
+                    chainKey={chainKey}
+                    onSwitch={() => setCumulative("points")}
+                  />
+                )}
               </Grid>
             )}
           </Grid>

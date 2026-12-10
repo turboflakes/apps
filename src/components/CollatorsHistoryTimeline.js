@@ -10,7 +10,8 @@ import {
   ComposedChart,
   Bar,
   Line,
-  Cell,
+  ReferenceArea,
+  ReferenceLine,
   XAxis,
   YAxis,
   CartesianGrid,
@@ -33,7 +34,7 @@ const AXIS_WIDTH = 64;
 
 const renderLegend = (theme) => (
   <Box sx={{ mt: -1, mr: 9, display: "flex", justifyContent: "flex-end" }}>
-    <Typography variant="caption" color="inherit">
+    <Typography variant="caption" color="inherit" sx={{ mr: 1 }}>
       <span
         style={{ marginRight: "8px", color: theme.palette.semantics.purple }}
       >
@@ -50,14 +51,6 @@ const renderLegend = (theme) => (
       Session Points
     </Typography>
     <Typography variant="caption" color="inherit" sx={{ mr: 1 }}>
-      <span
-        style={{ marginRight: "8px", color: theme.palette.grey[700] }}
-      >
-        ●
-      </span>
-      Selected Session
-    </Typography>
-    <Typography variant="caption" color="inherit" sx={{ ml: 1 }}>
       <span
         style={{ marginRight: "8px", color: theme.palette.semantics.amber }}
       >
@@ -204,6 +197,21 @@ export default function CollatorsHistoryTimeline({ chainKey, maxSessions }) {
           margin={{ top: 8, right: 0, left: 0, bottom: 8 }}
         >
           <CartesianGrid strokeDasharray="1 4" vertical={false} />
+          {selectedData.length ? (
+            <ReferenceArea
+              x1={selectedData[0].session}
+              x2={selectedData[selectedData.length - 1].session}
+              fill={theme.palette.grey[300]}
+              fillOpacity={0.5}
+            />
+          ) : null}
+          {selectedData.length === 1 ? (
+            <ReferenceLine
+              x={selectedData[0].session}
+              stroke={theme.palette.grey[700]}
+              strokeWidth={2}
+            />
+          ) : null}
           <XAxis
             dataKey="session"
             style={{ fontSize: "0.8rem" }}
@@ -227,18 +235,7 @@ export default function CollatorsHistoryTimeline({ chainKey, maxSessions }) {
             content={() => renderLegend(theme)}
             height={24}
           />
-          <Bar dataKey="points" cursor="pointer">
-            {data.map((entry) => (
-              <Cell
-                key={entry.session}
-                fill={
-                  isSelected(entry.session)
-                    ? theme.palette.grey[700]
-                    : theme.palette.grey[300]
-                }
-              />
-            ))}
-          </Bar>
+          <Bar dataKey="points" cursor="pointer" fill={theme.palette.grey[300]} />
           <YAxis
             yAxisId="rightPoints"
             orientation="right"

@@ -62,11 +62,15 @@ const networkSettings = {
         image: galenWEBP,
       },
     ],
-    isCollationAvailable: false,
     isDNAvailable: false,
     isTestNetwork: false,
     stepUnits: 1000,
     stepMultiplier: 10,
+    isCollationAvailable: true,
+    collationBlocksPerSlot: { ah: 12, pp: 12, bu: 4 },
+    collationChainName: { ah: "Asset Hub", pp: "People", bu: "Bulletin" },
+    collationMaximumSlotsNumber: 128,
+    collationOnlyMaximumSessions: 6,
   },
   kusama: {
     name: "Kusama",
@@ -135,11 +139,15 @@ const networkSettings = {
         image: fofoWEBP,
       },
     ],
-    isCollationAvailable: false,
     isDNAvailable: false,
     isTestNetwork: false,
     stepUnits: 1,
     stepMultiplier: 50,
+    isCollationAvailable: true,
+    collationBlocksPerSlot: { ah: 12, pp: 4 },
+    collationChainName: { ah: "Asset Hub", pp: "People" },
+    collationMaximumSlotsNumber: 128,
+    collationOnlyMaximumSessions: 6,
   },
   paseo: {
     name: "Paseo",
@@ -159,11 +167,15 @@ const networkSettings = {
     poolIds: [],
     chains: prodParasPaseo,
     validators: [],
-    isCollationAvailable: false,
     isDNAvailable: false,
     isTestNetwork: true,
     stepUnits: 1000,
     stepMultiplier: 25,
+    isCollationAvailable: true,
+    collationBlocksPerSlot: { ah: 6, pp: 6 },
+    collationChainName: { ah: "Asset Hub", pp: "People" },
+    collationMaximumSlotsNumber: 128,
+    collationOnlyMaximumSessions: 6,
   },
   westend: {
     name: "Westend",
@@ -182,13 +194,15 @@ const networkSettings = {
     poolIds: [process.env.REACT_APP_WESTEND_POOL_ID_1],
     chains: prodParasWestend,
     validators: [],
-    isCollationAvailable: true,
-    collationBlocksPerSlot: { ah: 12, pp: 12, bu: 4 },
-    collationChainName: { ah: "Asset Hub", pp: "People", bu: "Bulletin" },
     isDNAvailable: false,
     isTestNetwork: true,
     stepUnits: 10,
     stepMultiplier: 1,
+    isCollationAvailable: true,
+    collationBlocksPerSlot: { ah: 12, pp: 12, bu: 4 },
+    collationChainName: { ah: "Asset Hub", pp: "People", bu: "Bulletin" },
+    collationMaximumSlotsNumber: 128,
+    collationOnlyMaximumSessions: 6,
   },
 };
 
@@ -286,6 +300,12 @@ export const getCollationChainKeys = (network) =>
 
 export const isCollationChainAvailable = (network, chainKey) =>
   getCollationChainKeys(network).includes(chainKey);
+
+export const getCollationMaximumSlotsNumber = (network) =>
+  networkSettings[network].collationMaximumSlotsNumber;
+
+export const getCollationOnlyMaximumSessions = (network) =>
+  networkSettings[network].collationOnlyMaximumSessions;
 
 export const getCollationBlocksPerSlot = (network, chainKey) =>
   networkSettings[network].collationBlocksPerSlot?.[chainKey];

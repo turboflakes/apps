@@ -33,7 +33,10 @@ const initialState = {
   collationHidden: { ah: true, pp: true, bu: true },
   // range [from, to] of system chain sessions selected in the collators page
   // in history mode, by system chain (null until one is selected)
-  collatorsHistoryRange: { ah: null, pp: null, bu: null }
+  collatorsHistoryRange: { ah: null, pp: null, bu: null },
+  // system chain session selected in the collator history, by system chain
+  // (null until one is selected)
+  collationSessionHistory: { ah: null, pp: null, bu: null }
 };
 
 const layoutSlice = createSlice({
@@ -68,6 +71,10 @@ const layoutSlice = createSlice({
       const { chainKey, range } = action.payload;
       state.collatorsHistoryRange[chainKey] = range;
     },
+    collationSessionHistoryChanged: (state, action) => {
+      const { chainKey, session } = action.payload;
+      state.collationSessionHistory[chainKey] = session;
+    },
     // hides (true) or shows (false) the collation details of all system chains
     collationHiddenChanged: (state, action) => {
       state.collationHidden = {
@@ -91,6 +98,8 @@ export const selectChainKey = (state) => state.layout.chainKey;
 export const selectPerRelaySession = (state) => state.layout.perRelaySession;
 export const selectCollatorsHistoryRange = (state, chainKey) =>
   state.layout.collatorsHistoryRange[chainKey];
+export const selectCollationSessionHistory = (state, chainKey) =>
+  state.layout.collationSessionHistory[chainKey];
 export const selectCollationHidden = (state, chainKey) => state.layout.collationHidden[chainKey];
 export const selectInsightsColumnVisibilityModel = (state) =>
   state.layout.insightsColumnVisibilityModel;
@@ -105,6 +114,7 @@ export const {
   chainKeyChanged,
   perRelaySessionChanged,
   collatorsHistoryRangeChanged,
+  collationSessionHistoryChanged,
   collationHiddenChanged
  } = layoutSlice.actions;
 

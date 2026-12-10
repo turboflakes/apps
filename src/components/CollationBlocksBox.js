@@ -1,20 +1,27 @@
 import * as React from "react";
-import { useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
+import { useSelector, useDispatch } from "react-redux";
 import isUndefined from "lodash/isUndefined";
 import Paper from "@mui/material/Paper";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import {
+  selectCollatorByChainSessionAndAddress,
   selectCollatorsSummaryLatest,
 } from "../features/api/collatorsSlice";
+import { selectCollatorIdentityByAddress } from "../features/api/collatorProfilesSlice";
 import { useGetSlotCurrentQuery, selectSlotCurrentByChain } from "../features/api/slotsSlice";
 import { selectCollationStatsBySessionAndPid } from "../features/api/collationStatsSlice";
-import { selectChain } from "../features/chain/chainSlice";
-import { isCollationAvailable } from "../constants";
+import { selectChain, addressChanged } from "../features/chain/chainSlice";
+import { pageChanged } from "../features/layout/layoutSlice";
+import { isCollationAvailable, getNetworkSS58Format } from "../constants";
+import { nameDisplayMiddle, stashDisplay } from "../util/display";
+import { chainAddress } from "../util/crypto";
 import CollationEmptyBox from "./CollationEmptyBox";
 
-// Blocks of the latest session of the system chain (`chainKey`)
-export default function CollationBlocksBox({ chainKey, name }) {
+export default function CollationBlocksBox({ chainKey, name, showAuthor = false }) {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
   const selectedChain = useSelector(selectChain);
   const isReady = isCollationAvailable(selectedChain);
 
@@ -33,6 +40,34 @@ export default function CollationBlocksBox({ chainKey, name }) {
   // open slot of the chain
   useGetSlotCurrentQuery({ chain_key: chainKey }, { skip: !isReady });
   const slot = useSelector((state) => selectSlotCurrentByChain(state, chainKey));
+
+  const identity = useSelector((state) =>
+    selectCollatorIdentityByAddress(state, slot?.address),
+  );
+  const kind = useSelector((state) =>
+    selectCollatorByChainSessionAndAddress(
+      state,
+      chainKey,
+      summary?.session,
+      slot?.address,
+    ),
+  )?.kind;
+  const page =
+    kind === "v" ? "validator" : kind === "i" || kind === "p" ? "collator" : undefined;
+  const handleAddressClick = (address) => {
+    dispatch(addressChanged(address));
+    dispatch(pageChanged(`${page}/${address}`));
+    navigate(`/${page}/${address}`);
+  };
+
+  const author = showAuthor && slot?.address
+    ? identity
+      ? nameDisplayMiddle(identity, 18)
+      : stashDisplay(
+          chainAddress(slot.address, getNetworkSS58Format(selectedChain)),
+          4,
+        )
+    : undefined;
 
   if (!isReady || isUndefined(stats)) {
     return <CollationEmptyBox />;
@@ -66,14 +101,39 @@ export default function CollationBlocksBox({ chainKey, name }) {
         <Typography variant="h6">
           {(stats.pb + (slot?.ab?.length ?? 0)).format()}
         </Typography>
-        <Typography
-          variant="subtitle2"
-          sx={{ whiteSpace: "nowrap", lineHeight: 0.875 }}
-        >
-          {!isUndefined(slot) && slot.ab?.length
-            ? `last #${Math.max(...slot.ab)}`
-            : "-"}
-        </Typography>
+        {!isUndefined(slot) && slot.ab?.length ? (
+          <Typography
+            variant="subtitle2"
+            noWrap
+            sx={{ lineHeight: 0.875, pb: "3px", mb: "-3px" }}
+            title={`last #${Math.max(...slot.ab)}${author ? ` by ${author}` : ""}`}
+          >
+            {`last #${Math.max(...slot.ab)}`}
+            {author ? (
+              <React.Fragment>
+                {" by "}
+                <Box
+                  component="span"
+                  onClick={page ? () => handleAddressClick(slot.address) : undefined}
+                  sx={
+                    page
+                      ? { cursor: "pointer", "&:hover": { textDecoration: "underline" } }
+                      : undefined
+                  }
+                >
+                  {author}
+                </Box>
+              </React.Fragment>
+            ) : null}
+          </Typography>
+        ) : (
+          <Typography
+            variant="subtitle2"
+            sx={{ whiteSpace: "nowrap", lineHeight: 0.875 }}
+          >
+            -
+          </Typography>
+        )}
       </Box>
     </Paper>
   );
