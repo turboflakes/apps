@@ -10,13 +10,13 @@ import {
   useGetSessionsQuery,
   useGetSessionByIndexQuery,
 } from "../features/api/sessionsSlice";
-import { selectAllSessionsAH } from "../features/api/sessionsAHSlice";
-import { selectAllSessionsPP } from "../features/api/sessionsPPSlice";
-import { selectAllSessionsBU } from "../features/api/sessionsBUSlice";
 import {
   useGetCollatorsQuery,
   selectCollatorsAll,
   selectCollatorsSummaryLatest,
+  selectIsCollationRelay,
+  selectCollationSessions,
+  collationSessionsArgs,
 } from "../features/api/collatorsSlice";
 import {
   useGetSlotCurrentQuery,
@@ -34,16 +34,6 @@ import {
 } from "../constants";
 import { gradeByRatios } from "../util/grade";
 import { calculateMCR } from "../util/math";
-
-const SELECT_ALL = {
-  ah: selectAllSessionsAH,
-  pp: selectAllSessionsPP,
-  bu: selectAllSessionsBU,
-};
-
-// for the chains without system chain sessions (relay chain)
-const NO_SESSIONS = [];
-const selectNone = () => NO_SESSIONS;
 
 const defineColumns = (theme) => [
   {
@@ -127,6 +117,7 @@ export const useCollatorChainSessions = (
   finishedOnly = false,
 ) => {
   const selectedChain = useSelector(selectChain);
+  const isRelay = useSelector(selectIsCollationRelay);
   // no requests without an address
   const skip =
     isUndefined(address) ||
@@ -147,14 +138,15 @@ export const useCollatorChainSessions = (
   // sessions)
   useGetSessionByIndexQuery(
     { index: "current", chain_key: chainKey, stats: true },
-    { skip },
+    // the current relay chain session is always loaded
+    { skip: skip || isRelay },
   );
   useGetSessionsQuery(
-    { chain_key: chainKey, number_last_sessions: maxSessions, stats: true },
+    collationSessionsArgs(isRelay, chainKey, maxSessions),
     { skip },
   );
   const chainSessions = useSelector(
-    SELECT_ALL[chainKey] ?? selectNone,
+    (state) => selectCollationSessions(state, chainKey),
     shallowEqual,
   );
   const collators = useSelector(

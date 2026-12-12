@@ -18,7 +18,6 @@ const emptyBox = ({theme, dark, height = 96}) => {
     <Paper sx={{
       p: 2,
       display: 'flex',
-      // flexDirection: 'column',
       justifyContent: 'space-between',
       alignItems: 'center',
       width: '100%',
@@ -60,7 +59,6 @@ export default function GradesSmallBox({
 
   const sortedGrades = gradesData.slice().filter(a => !!a.quantity).sort((a, b) => b.value - a.value);
   const topGrade = sortedGrades[0];
-  // const bottomGrade = sortedGrades[sortedGrades.length - 1];
   return (
     <Paper
       sx={{

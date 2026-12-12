@@ -37,6 +37,7 @@ import {
   chainKeyChanged,
 } from "./features/layout/layoutSlice";
 import { useGetPkgQuery } from "./features/api/apiSlice";
+import { useGetPointsSharesQuery } from "./features/api/pointsSharesSlice";
 import { isNetworkSupported, isCollationAvailable } from "./constants";
 import onetSVG from "./assets/onet.svg";
 import nomiSVG from "./assets/nomi.svg";
@@ -91,6 +92,7 @@ const ValidateChain = () => {
 
 const App = () => {
   useGetPkgQuery();
+  useGetPointsSharesQuery();
   const selectedApp = useSelector(selectApp);
   const selectedChain = useSelector(selectChain);
   // const best_block = useSelector(selectBestBlock);

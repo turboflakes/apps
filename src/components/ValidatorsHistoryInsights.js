@@ -2,35 +2,11 @@ import * as React from "react";
 import { useSelector } from "react-redux";
 import Paper from "@mui/material/Paper";
 import ValidatorsHistoryDataGrid from "./ValidatorsHistoryDataGrid";
-import {
-  useGetSessionsQuery,
-  selectSessionHistoryIds,
-} from "../features/api/sessionsSlice";
-import { useGetValidatorsQuery } from "../features/api/validatorsSlice";
 import { selectChain } from "../features/chain/chainSlice";
+import { Typography } from "@mui/material";
 
 export default function ValidatorsHistoryInsights({ skip, chartsHidden, onToggleCharts }) {
-  const historySessionIds = useSelector(selectSessionHistoryIds);
   const selectedChain = useSelector(selectChain);
-
-  const { isFetching: isFetchingValidators } = useGetValidatorsQuery(
-    {
-      role: "authority",
-      from: historySessionIds[0],
-      to: historySessionIds[5],
-      summary: true,
-      profile: true,
-      discovery: true,
-    },
-    { skip },
-  );
-  const { isFetching: isFetchingSessions } = useGetSessionsQuery(
-    { from: historySessionIds[0], to: historySessionIds[5], stats: true },
-    { skip },
-  );
-
-  const isFetching = isFetchingValidators || isFetchingSessions;
-
   return (
     <Paper
       sx={{
@@ -45,7 +21,6 @@ export default function ValidatorsHistoryInsights({ skip, chartsHidden, onToggle
       }}
     >
       <ValidatorsHistoryDataGrid
-        isFetching={isFetching}
         chartsHidden={chartsHidden}
         onToggleCharts={onToggleCharts}
       />

@@ -28,6 +28,7 @@ import {
   selectCollatorByChainSessionAndAddress,
   selectCollatorsSummaryLatest,
   selectEraChainSessionIds,
+  selectIsCollationRelay,
   loadChainSessions,
   loadEraChainSessions,
   selectEraCollatorsPoints,
@@ -130,8 +131,9 @@ export default function ValChainPointsHistogramChart({
     address,
     chainKey,
   );
+  const isRelay = useSelector(selectIsCollationRelay);
   const elapsed = useSessionElapsed(
-    chainKey,
+    isRelay ? "rc" : chainKey,
     isHistory ? undefined : chainSession,
   );
 

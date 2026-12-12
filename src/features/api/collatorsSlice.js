@@ -7,33 +7,70 @@ import {
 } from "@reduxjs/toolkit";
 import isUndefined from "lodash/isUndefined";
 import maxBy from "lodash/maxBy";
+import * as React from "react";
+import { useDispatch, useSelector } from "react-redux";
 import apiSlice from "./apiSlice";
 import { socketActions } from "./socketSlice";
 import { calculateMCR } from "../../util/math";
-import { extendedApi as sessionsApi } from "./sessionsSlice";
-import { selectAllSessionsAH } from "./sessionsAHSlice";
-import { selectAllSessionsPP } from "./sessionsPPSlice";
-import { selectAllSessionsBU } from "./sessionsBUSlice";
+import {
+  extendedApi as sessionsApi,
+  selectSessionsAll,
+  selectSessionByIndex,
+  selectSessionCurrent,
+} from "./sessionsSlice";
+import { selectChain } from "../chain/chainSlice";
+import {
+  isCollationSessionRelayDefault,
+  getSessionsPerEra,
+  getCollationChainKeys,
+} from "../../constants";
+import {
+  selectAllSessionsAH,
+  selectSessionCurrentIndexAH,
+} from "./sessionsAHSlice";
+import {
+  selectAllSessionsPP,
+  selectSessionCurrentIndexPP,
+} from "./sessionsPPSlice";
+import {
+  selectAllSessionsBU,
+  selectSessionCurrentIndexBU,
+} from "./sessionsBUSlice";
 import {
   selectCollatorsHistoryRange,
   selectIsHistoryMode,
 } from "../layout/layoutSlice";
 
+// Whether the collation of the network is shown by relay chain session rather
+// than by the session of each system chain
+export const selectIsCollationRelay = (state) => {
+  const network = selectChain(state);
+  return !!network && !!isCollationSessionRelayDefault(network);
+};
+
 export const extendedApi = apiSlice.injectEndpoints({
   tagTypes: ["Collators"],
   endpoints: (builder) => ({
     getCollators: builder.query({
-      query: ({
-        chain,
-        chain_key,
-        session,
-        stats,
-        kind_counter,
-        block_numbers,
-        missed_slots,
-        address,
-        number_last_sessions,
-      }) => ({
+      queryFn: (
+        {
+          chain,
+          chain_key,
+          session,
+          stats,
+          kind_counter,
+          block_numbers,
+          missed_slots,
+          address,
+          number_last_sessions,
+          from,
+          to,
+          relay,
+        },
+        { getState },
+        _extraOptions,
+        baseQuery,
+      ) => baseQuery({
         url: `/collators`,
         params: {
           chain,
@@ -45,27 +82,37 @@ export const extendedApi = apiSlice.injectEndpoints({
           missed_slots,
           address,
           number_last_sessions,
+          from,
+          to,
+          relay: relay ?? (selectIsCollationRelay(getState()) || undefined),
           profile:
-            isUndefined(address) && (isUndefined(session) || session === "current")
+            isUndefined(address) &&
+            isUndefined(from) &&
+            (isUndefined(session) || session === "current")
               ? true
               : undefined,
         },
       }),
       providesTags: (result, error, arg) => [{ type: "Collators", id: arg }],
-      async onQueryStarted(params, { dispatch }) {
+      async onQueryStarted(params, { dispatch, getState }) {
         // subscribe the current session of the system chain (the server
-        // ignores duplicated subscriptions)
+        // ignores duplicated subscriptions). With `relay` the collators and
+        // stats pushed are of the relay chain session
         const chainKey = params.chain_key ?? params.chain;
         if (
           !isUndefined(chainKey) &&
           isUndefined(params.address) &&
+          isUndefined(params.from) &&
           (isUndefined(params.session) || params.session === "current")
         ) {
           dispatch(
             socketActions.messageQueued(
               JSON.stringify({
                 method: "subscribe_collators",
-                params: [chainKey],
+                params:
+                  (params.relay ?? selectIsCollationRelay(getState()))
+                    ? [chainKey, "relay"]
+                    : [chainKey],
               }),
             ),
           );
@@ -132,6 +179,8 @@ const collatorsSlice = createSlice({
   reducers: {},
   extraReducers(builder) {
     builder.addMatcher(matchCollatorsReceived, (state, action) => {
+      // a range (`from`, `to`) is returned without summary, only the
+      // collators of each session
       // `payload` is the response itself or the one pushed by the websocket
       // eslint-disable-next-line no-unused-vars
       // the kind counter is kept apart in the collation kind slice
@@ -169,6 +218,16 @@ export default collatorsSlice;
 export const { selectAll: selectCollatorsAll, selectById: selectCollatorById } =
   adapter.getSelectors((state) => state.collators);
 
+// Latest collator entry of an address in a system chain, whatever the session
+// (the sessions of the slots are of the system chain, not of the relay chain)
+export const selectCollatorByChainAndAddress = (state, chainKey, address) =>
+  maxBy(
+    selectCollatorsAll(state).filter(
+      (c) => c.chain_key === chainKey && c.address === address,
+    ),
+    (c) => c.session,
+  );
+
 export const selectCollatorByChainSessionAndAddress = (
   state,
   chainKey,
@@ -202,7 +261,95 @@ export const selectCollatorsNumberByChain = (state, chainKey) => {
   return isUndefined(summary) ? undefined : summary.stats?.nc;
 };
 
+// Maximum number of sessions between `from` and `to` the server accepts
+export const COLLATORS_MAXIMUM_RANGE = 12;
+
+// Ranges of at most `max` sessions covering `from` to `to`
+export const splitSessionsRange = (from, to, max = COLLATORS_MAXIMUM_RANGE) => {
+  const ranges = [];
+  for (let start = from; start <= to; start += max) {
+    ranges.push({ from: start, to: Math.min(start + max - 1, to) });
+  }
+  return ranges;
+};
+
+// Loads the collators of the chains for the sessions from `from` to `to`, in
+// ranges the server accepts. Returns whether any is being fetched
+export const useCollatorsRange = (chainKeys, from, to, skip) => {
+  const dispatch = useDispatch();
+  const [isFetching, setIsFetching] = React.useState(false);
+  const chainsKey = chainKeys.join(",");
+
+  React.useEffect(() => {
+    if (skip || !chainsKey || isUndefined(from) || isUndefined(to)) {
+      return undefined;
+    }
+    let cancelled = false;
+    const requests = chainsKey
+      .split(",")
+      .flatMap((chain_key) =>
+        splitSessionsRange(from, to).map((range) =>
+          dispatch(extendedApi.endpoints.getCollators.initiate({ chain_key, ...range })),
+        ),
+      );
+    setIsFetching(true);
+    Promise.allSettled(requests).then(() => {
+      if (!cancelled) {
+        setIsFetching(false);
+      }
+    });
+    return () => {
+      cancelled = true;
+      requests.forEach((request) => request.unsubscribe());
+    };
+  }, [dispatch, chainsKey, from, to, skip]);
+
+  return isFetching;
+};
+
+// Loads the collators of the sessions of the validators history, so the grade
+// of the metanodes can be calculated (only by relay chain session). Returns
+// whether any is being fetched
+export const useCollatorsHistoryForGrades = (sessionIds, skip) => {
+  const network = useSelector(selectChain);
+  return useCollatorsRange(
+    getCollationChainKeys(network),
+    sessionIds?.length ? Math.min(...sessionIds) : undefined,
+    sessionIds?.length ? Math.max(...sessionIds) : undefined,
+    skip || !isCollationSessionRelayDefault(network),
+  );
+};
+
 export const loadEraChainSessions = (chainKey, eix) => async (dispatch, getState) => {
+  if (selectIsCollationRelay(getState())) {
+    const state = getState();
+    const current = selectSessionByIndex(state, selectSessionCurrent(state));
+    if (isUndefined(current?.esix) || isUndefined(eix)) {
+      return;
+    }
+    const sessionsPerEra = getSessionsPerEra(selectChain(state));
+    const from =
+      current.six -
+      current.esix +
+      1 -
+      (current.eix - eix) * sessionsPerEra;
+    const to = Math.min(from + sessionsPerEra - 1, current.six - 1);
+    dispatch(
+      extendedApi.endpoints.getCollators.initiate(
+        { chain_key: chainKey, stats: true },
+        { subscribe: false },
+      ),
+    );
+    if (to >= from) {
+      dispatch(
+        sessionsApi.endpoints.getSessions.initiate(
+          { from, to, stats: true, collation_stats: true },
+          { subscribe: false },
+        ),
+      );
+    }
+    return;
+  }
   await Promise.all([
     dispatch(
       extendedApi.endpoints.getCollators.initiate(
@@ -255,18 +402,71 @@ const SELECT_ALL_SESSIONS = {
   bu: (state) => selectAllSessionsBU(state),
 };
 
+const SELECT_CURRENT_SESSION = {
+  ah: selectSessionCurrentIndexAH,
+  pp: selectSessionCurrentIndexPP,
+  bu: selectSessionCurrentIndexBU,
+};
+
+// Relay chain sessions with the stats the system chain (`chainKey`) had in each
+// one, in the shape of the system chain sessions
+const makeSelectRelayCollationSessions = (chainKey) =>
+  createSelector(
+    [
+      (state) => selectSessionsAll(state),
+      (state) => state.collation_stats.entities,
+      (state) => selectCollatorsSummaryLatest(state, chainKey),
+    ],
+    (sessions, entities, summary) =>
+      sessions.map(({ six, eix, esix }) => {
+        const stats =
+          entities[`rc_${six}_${summary?.para_id}`] ??
+          (six === summary?.session ? summary?.stats : undefined);
+        return { six, eix, esix, sbix: stats?.sbix, stats };
+      }),
+  );
+
+const SELECT_RELAY_SESSIONS = {
+  ah: makeSelectRelayCollationSessions("ah"),
+  pp: makeSelectRelayCollationSessions("pp"),
+  bu: makeSelectRelayCollationSessions("bu"),
+};
+
+const NO_SESSIONS = [];
+
+// Sessions of the collation of a system chain, the relay chain ones or its own
+export const selectCollationSessions = (state, chainKey) =>
+  (selectIsCollationRelay(state)
+    ? SELECT_RELAY_SESSIONS
+    : SELECT_ALL_SESSIONS)[chainKey]?.(state) ?? NO_SESSIONS;
+
+export const selectCollationSessionCurrent = (state, chainKey) =>
+  selectIsCollationRelay(state)
+    ? selectSessionCurrent(state)
+    : SELECT_CURRENT_SESSION[chainKey]?.(state);
+
+// Args of `getSessions` for the sessions of the collation of a system chain
+export const collationSessionsArgs = (isRelay, chainKey, number_last_sessions) =>
+  isRelay
+    ? { number_last_sessions, stats: true, collation_stats: true }
+    : { chain_key: chainKey, number_last_sessions, stats: true };
+
 // Sessions of the system chain (`chainKey`) in an era (`eix`), sorted. The
 // latest session of the chain is only part of them with `includeLatest`, as
 // long as it is of the era (it is open until the next one starts).
 export const selectEraChainSessionIds = createSelector(
   [
-    (state, chainKey) => SELECT_ALL_SESSIONS[chainKey]?.(state),
+    (state, chainKey) => selectCollationSessions(state, chainKey),
     (_state, _chainKey, eix) => eix,
     (state, chainKey) => selectCollatorsSummaryLatest(state, chainKey),
     (_state, _chainKey, _eix, includeLatest) => includeLatest,
   ],
   (sessions = [], eix, summary, includeLatest) => {
-    const ids = sessions.filter((s) => s.eix === eix).map((s) => s.six);
+    // the relay chain sessions include the latest one, which is open
+    const ids = sessions
+      .filter((s) => s.eix === eix)
+      .map((s) => s.six)
+      .filter((six) => includeLatest || six !== summary?.session);
     if (
       includeLatest &&
       !isUndefined(eix) &&

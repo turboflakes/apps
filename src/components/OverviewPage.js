@@ -84,26 +84,25 @@ export default function OverviewPage({tab}) {
 
   return (
 		<Box sx={{ m: 2, mt: 2, pt: 1, minHeight: '100vh'}}>
-      <Grid container spacing={2}>
-
-        <Grid item xs={12} md={2}>
-          <AuthoritiesBox sessionIndex={currentSession} />
-        </Grid>
-        <Grid item xs={12} md={2}>
-          <GradesSmallBox sessionIndex={currentSession} />
-        </Grid>
+       <Grid container spacing={2}>
          <Grid item xs={12} md={2}>
-          <AuthoredBlocksBox />
-        </Grid>
-        <Grid item xs={12} md={2}>
-          <BackingPointsBox />
-        </Grid>
-        <Grid item xs={12} md={2}>
-          <SessionPointsBox />
-        </Grid>
-        <Grid item xs={12} md={2}>
-          <EraPointsBox />
-        </Grid>
+            <AuthoritiesBox sessionIndex={currentSession} />
+          </Grid>
+          <Grid item xs={12} md={2}>
+            <GradesSmallBox sessionIndex={currentSession} />
+          </Grid>
+           <Grid item xs={12} md={2}>
+            <AuthoredBlocksBox />
+          </Grid>
+          <Grid item xs={12} md={2}>
+            <BackingPointsBox />
+          </Grid>
+          <Grid item xs={12} md={2}>
+            <SessionPointsBox />
+          </Grid>
+          <Grid item xs={12} md={2}>
+            <EraPointsBox />
+          </Grid>
 
         {isCollationAvailable(selectedChain) && (
           <>
@@ -126,7 +125,6 @@ export default function OverviewPage({tab}) {
                 <Grid item xs={12} md={columns} key={chainKey} sx={hiddenIfNotSelected(chainKey)}>
                   <Grid container spacing={1}>
                     <Grid item xs={12}>
-                      {/* the button lives in the row of the last visible header */}
                       <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
                         <Box sx={{ flexGrow: 1 }}>
                           <CollationHeader chainKey={chainKey} name={name} isCollatorsTab={isCollatorsTab} />

@@ -21,6 +21,10 @@ import {
 } from "recharts";
 import { calculateMCR } from "../util/math";
 import { useGetSessionsQuery } from "../features/api/sessionsSlice";
+import {
+  selectIsCollationRelay,
+  collationSessionsArgs,
+} from "../features/api/collatorsSlice";
 import CollatorsHistoryRangeBox, {
   useCollatorsHistorySessions,
 } from "./CollatorsHistoryRangeBox";
@@ -119,11 +123,10 @@ const renderTooltip = ({ theme, active, payload }) => {
 export default function CollatorsHistoryTimeline({ chainKey, maxSessions }) {
   const theme = useTheme();
   const dispatch = useDispatch();
-  useGetSessionsQuery({
-    chain_key: chainKey,
-    number_last_sessions: maxSessions,
-    stats: true,
-  });
+  const isRelay = useSelector(selectIsCollationRelay);
+  useGetSessionsQuery(
+    collationSessionsArgs(isRelay, chainKey, maxSessions),
+  );
   const sessions = useCollatorsHistorySessions(chainKey, maxSessions);
   const range = useSelector((state) =>
     selectCollatorsHistoryRange(state, chainKey),

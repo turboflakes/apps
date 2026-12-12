@@ -10,15 +10,15 @@ import {
   selectSessionCurrent,
   buildSessionIdsArrayHelper,
 } from "../features/api/sessionsSlice";
-
-// sessions of an era
-const SESSIONS_PER_ERA = 6;
+import { selectChain } from "../features/chain/chainSlice";
+import { getSessionsPerEra } from "../constants";
 
 export default function ValCollationEraPointsHistoryBox({
   address,
   maxSessions,
 }) {
   const currentSession = useSelector(selectSessionCurrent);
+  const sessionsPerEra = getSessionsPerEra(useSelector(selectChain));
   const { isFetching } = useGetValidatorsQuery({
     address,
     number_last_sessions: maxSessions,
@@ -42,7 +42,7 @@ export default function ValCollationEraPointsHistoryBox({
         isLoading
           ? "-"
           : Math.round(
-              collation.pt / (collation.sessions / SESSIONS_PER_ERA),
+              collation.pt / (collation.sessions / sessionsPerEra),
             ).format()
       }
     />

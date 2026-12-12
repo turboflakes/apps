@@ -87,8 +87,14 @@ const InsightsInfoLegend = ({showDisputes, placement = 'left'}) => {
               <Typography variant="caption" paragraph>
                 GRADE RATIO (Collators only) = 1 - MCR
               </Typography>
+              <Typography variant="caption" gutterBottom>
+                GRADE RATIO (Metanodes) = GRADE RATIO (Validators only) * (1 - W) + (1 - MCR) * W
+              </Typography>
+              <Typography variant="caption" gutterBottom>
+                W = collation weight, by the chains collated
+              </Typography>
               <Typography variant="caption" paragraph>
-                GRADE RATIO (Metanodes) = 1 - (0.6 * MVR + 0.15 * BUR + 0.25 * MCR)
+                MCR = average of the MCR of each chain collated, by its share
               </Typography>
               <Typography variant="caption" paragraph>
                 SCORE (Validators only) = (1 - mvr) * 0.50 + bar * 0.25 + ((avg_pv_pts - min_avg_pv_pts) / (max_avg_pv_pts - min_avg_pv_pts)) * 0.18 + (pv_sessions / total_sessions) * 0.07

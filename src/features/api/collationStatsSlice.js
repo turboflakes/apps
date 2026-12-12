@@ -112,6 +112,31 @@ export const selectCollationPointsBySession = (state, six, chainKey) => {
     : stats.reduce((acc, s) => acc + (s.pt ?? 0), 0);
 };
 
+// Points and blocks of a system chain (`pid`) in the previous relay chain
+// sessions of the era of a session. Returns undefined (unknown) while any of
+// them has no collation stats loaded yet.
+export const selectEraPreviousCollationBySession = (state, sessionId, pid) => {
+  const session = selectSessionByIndex(state, sessionId);
+  if (isUndefined(session)) {
+    return undefined;
+  }
+  let points = 0;
+  let blocks = 0;
+  for (let i = 1; i < session.esix; i++) {
+    const stats = selectCollationStatsBySessionAndPid(
+      state,
+      session.six - i,
+      pid,
+    );
+    if (isUndefined(stats)) {
+      return undefined;
+    }
+    points += stats.pt ?? 0;
+    blocks += stats.pb ?? 0;
+  }
+  return { points, blocks };
+};
+
 // Collation points of all the sessions of the era of a session (the open slots
 // are added for the session itself). Returns undefined (unknown) while any of
 // the sessions has no collation stats loaded yet.

@@ -6,6 +6,7 @@ import Typography from "@mui/material/Typography";
 import {
   useGetCollatorsQuery,
   selectCollatorsSummaryLatest,
+  selectIsCollationRelay,
 } from "../features/api/collatorsSlice";
 import { selectChain } from "../features/chain/chainSlice";
 import {
@@ -30,6 +31,7 @@ export default function CollationHeader({ chainKey, name, isCollatorsTab }) {
   const [searchParams] = useSearchParams();
   const selectedChain = useSelector(selectChain);
   const isReady = isCollationAvailable(selectedChain);
+  const isRelay = useSelector(selectIsCollationRelay);
 
   const summary = useSelector((state) =>
     selectCollatorsSummaryLatest(state, chainKey),
@@ -87,7 +89,7 @@ export default function CollationHeader({ chainKey, name, isCollatorsTab }) {
   );
   const boxes = (
     <Box sx={{ display: "flex", alignItems: "center" }}>
-      {isCollatorsTab ? <SessionBoxHeader chain_key={chainKey} /> : null}
+      {isCollatorsTab ? <SessionBoxHeader chain_key={isRelay ? "rc" : chainKey} /> : null}
       <FinalizedBlockBoxHeader chain_key={chainKey} />
       <FinalityLagBoxHeader chain_key={chainKey} />
       {isCollatorsTab ? <AvgBlockTimeBoxHeader chain_key={chainKey} /> : null}

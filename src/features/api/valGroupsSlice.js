@@ -9,10 +9,13 @@ import isUndefined from 'lodash/isUndefined'
 import { calculateMVR, calculateBAR } from '../../util/math'
 import { versionDisplay } from '../../util/display'
 import { gradeByValidator } from '../../util/grade'
+import { selectPointsShares } from './pointsSharesSlice'
 import {
   matchValidatorReceived,
   matchValidatorsReceived,
-  selectValidatorById
+  selectValidatorById,
+  selectCollatorsStatsBySessionAndAddress,
+  withCollationStats
 } from './validatorsSlice'
 import {
   selectValProfileByAddress,
@@ -82,7 +85,6 @@ const valGroupsSlice = createSlice({
           _backing_points: parseInt(group.map(v => ((v.auth.ep - v.auth.sp) - (v.auth.ab.length * 20)) ? (v.auth.ep - v.auth.sp) - (v.auth.ab.length * 20) : 0).reduce((a, b) => a + b, 0)  / group.length),
           _availability: group.map(v => v.para.bitfields.ba).reduce((a, b) => a + b, 0),
           _unavailability: group.map(v => v.para.bitfields.bu).reduce((a, b) => a + b, 0),
-          _grades: group.map(v => gradeByValidator(v)),
           ...(group.some(v => !isUndefined(v.discovery)) ? { _versions: group.map(v => versionDisplay(v.discovery?.nv)) } : {}),
         }})
         adapter.upsertMany(state, groups)
@@ -139,8 +141,14 @@ export const selectValGroupCoreAssignmentsBySessionAndGroupId = (state, session,
 export const selectValGroupVersionsBySessionAndGroupId = (state, session, groupId) => !isUndefined(selectById(state, `${session}_${groupId}`)) ?
   (!isUndefined(selectById(state, `${session}_${groupId}`)._versions) ? selectById(state, `${session}_${groupId}`)._versions : 0) : 0;
 
-export const selectValGroupGradesBySessionAndGroupId = (state, session, groupId) => !isUndefined(selectById(state, `${session}_${groupId}`)) ?
-  (!isUndefined(selectById(state, `${session}_${groupId}`)._grades) ? selectById(state, `${session}_${groupId}`)._grades : 0) : 0;
+// calculated here, they depend on the points shares of the backend
+export const selectValGroupGradesBySessionAndGroupId = (state, session, groupId) => {
+  const pointsShares = selectPointsShares(state)
+  const collatorsStats = selectCollatorsStatsBySessionAndAddress(state)
+  return selectValidatorsBySessionAndGroupId(state, session, groupId)
+    .filter(v => !isUndefined(v))
+    .map(v => gradeByValidator(withCollationStats(v, collatorsStats), pointsShares))
+}
 
 export const selectValidatorsBySessionAndGroupId = (state, session, groupId) =>
   selectValidatorIdsBySessionAndGroupId(state, session, groupId).map(id => {

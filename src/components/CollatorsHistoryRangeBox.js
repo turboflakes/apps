@@ -1,45 +1,28 @@
 import * as React from "react";
-import { useSelector, useDispatch, useStore } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
 import Box from "@mui/material/Box";
 import Spinner from "./Spinner";
 import SessionSliderRange from "./SessionSliderRange";
 import { useGetSessionsQuery } from "../features/api/sessionsSlice";
 import {
-  selectAllSessionsAH,
-  selectSessionCurrentIndexAH,
-} from "../features/api/sessionsAHSlice";
-import {
-  selectAllSessionsPP,
-  selectSessionCurrentIndexPP,
-} from "../features/api/sessionsPPSlice";
-import {
-  selectAllSessionsBU,
-  selectSessionCurrentIndexBU,
-} from "../features/api/sessionsBUSlice";
-import {
-  extendedApi,
-  selectCollatorsSummaryByChainAndSession,
+  useCollatorsRange,
+  selectIsCollationRelay,
+  selectCollationSessions,
+  selectCollationSessionCurrent,
+  collationSessionsArgs,
 } from "../features/api/collatorsSlice";
 import {
   selectCollatorsHistoryRange,
   collatorsHistoryRangeChanged,
 } from "../features/layout/layoutSlice";
 
-const SELECT_ALL = {
-  ah: selectAllSessionsAH,
-  pp: selectAllSessionsPP,
-  bu: selectAllSessionsBU,
-};
-
-const SELECT_CURRENT = {
-  ah: selectSessionCurrentIndexAH,
-  pp: selectSessionCurrentIndexPP,
-  bu: selectSessionCurrentIndexBU,
-};
-
 export const useCollatorsHistorySessions = (chainKey, maxSessions) => {
-  const sessions = useSelector(SELECT_ALL[chainKey]);
-  const currentSession = useSelector(SELECT_CURRENT[chainKey]);
+  const sessions = useSelector((state) =>
+    selectCollationSessions(state, chainKey),
+  );
+  const currentSession = useSelector((state) =>
+    selectCollationSessionCurrent(state, chainKey),
+  );
   return React.useMemo(
     () =>
       sessions
@@ -60,17 +43,14 @@ export default function CollatorsHistoryRangeBox({
   insetRight = SLIDER_MARGIN_RIGHT,
 }) {
   const dispatch = useDispatch();
-  const store = useStore();
-  const { isFetching: isFetchingSessions } = useGetSessionsQuery({
-    chain_key: chainKey,
-    number_last_sessions: maxSessions,
-    stats: true,
-  });
+  const isRelay = useSelector(selectIsCollationRelay);
+  const { isFetching: isFetchingSessions } = useGetSessionsQuery(
+    collationSessionsArgs(isRelay, chainKey, maxSessions),
+  );
   const sessions = useCollatorsHistorySessions(chainKey, maxSessions);
   const range = useSelector((state) =>
     selectCollatorsHistoryRange(state, chainKey),
   );
-  const [isFetching, setIsFetching] = React.useState(false);
 
   // by default the latest era (6 sessions) of the timeline is selected
   React.useEffect(() => {
@@ -87,43 +67,13 @@ export default function CollatorsHistoryRangeBox({
     }
   }, [range, sessions, chainKey, dispatch]);
 
-  // loads the collators of the sessions of the range that are not loaded yet
-  React.useEffect(() => {
-    if (!range) {
-      return undefined;
-    }
-    let cancelled = false;
-    (async () => {
-      setIsFetching(true);
-      for (let session = range[0]; session <= range[1] && !cancelled; session++) {
-        if (
-          selectCollatorsSummaryByChainAndSession(
-            store.getState(),
-            chainKey,
-            session,
-          )
-        ) {
-          continue;
-        }
-        try {
-          await dispatch(
-            extendedApi.endpoints.getCollators.initiate(
-              { chain_key: chainKey, session, stats: true },
-              { subscribe: false },
-            ),
-          );
-        } catch (err) {
-          // the session is skipped
-        }
-      }
-      if (!cancelled) {
-        setIsFetching(false);
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [range, chainKey, dispatch, store]);
+  // loads the collators of the sessions of the range
+  const isFetching = useCollatorsRange(
+    [chainKey],
+    range?.[0],
+    range?.[1],
+    !range,
+  );
 
   if (!range || !sessions.length) {
     return null;

@@ -2,6 +2,7 @@ import {
   createAction,
   createSlice,
   createEntityAdapter,
+  createSelector,
   isAnyOf,
   current,
 } from "@reduxjs/toolkit";
@@ -19,6 +20,7 @@ import { socketActions } from "./socketSlice";
 import {
   matchValidatorsReceived,
   selectValidatorById,
+  selectValidatorGradesBySession,
 } from "./validatorsSlice";
 import {
   selectParachainBySessionAndParaId,
@@ -40,13 +42,7 @@ import {
   isChainSupported,
   isCollationAvailable,
 } from "../../constants";
-import {
-  calculateMVR,
-  calculateBAR,
-  calculateBUR,
-  calculateMCR,
-} from "../../util/math";
-import { gradeByRatios } from "../../util/grade";
+import { calculateMVR, calculateBAR } from "../../util/math";
 import { chainAddress } from "../../util/crypto";
 
 export const extendedApi = apiSlice.injectEndpoints({
@@ -221,33 +217,6 @@ export const matchSessionsReceived = isAnyOf(
 export const isSystemChainSessionRequest = (action) =>
   ["ah", "pp", "bu"].includes(action.meta?.arg?.originalArgs?.chain_key);
 
-const isParaGraded = (v) =>
-  v.is_auth &&
-  v.is_para &&
-  !isUndefined(v.para_summary) &&
-  !isUndefined(v.para);
-
-const isCollationGraded = (v) =>
-  v.is_collator && !isUndefined(v.collation_summary);
-
-// A validator is graded if it is a para-validator and/or a collator
-const isGraded = (v) => isParaGraded(v) || isCollationGraded(v);
-
-// Grade of a validator by the ratios available: para-validation (mvr and bur),
-// collation (mcr) or both
-const validatorGrade = (v) =>
-  gradeByRatios(
-    isParaGraded(v)
-      ? calculateMVR(v.para_summary.ev, v.para_summary.iv, v.para_summary.mv)
-      : undefined,
-    isParaGraded(v)
-      ? calculateBUR(v.para.bitfields?.ba, v.para.bitfields?.bu)
-      : undefined,
-    isCollationGraded(v)
-      ? calculateMCR(v.collation_summary.eb, v.collation_summary.pb)
-      : undefined,
-  );
-
 const sessionsSlice = createSlice({
   name: "sessions",
   initialState: {
@@ -367,9 +336,6 @@ const sessionsSlice = createSlice({
           const _bars = filtered.map((v) =>
             calculateBAR(v.para.bitfields?.ba, v.para.bitfields?.bu),
           );
-          // Grades take into account the collation, if available. Collators that
-          // are not para-validators are graded only by the collation
-          const _grades = validators.filter(isGraded).map(validatorGrade);
           const _validity_votes = filtered.map(
             (v) => v.para_summary.ev + v.para_summary.iv + v.para_summary.mv,
           );
@@ -390,12 +356,6 @@ const sessionsSlice = createSlice({
           const _dispute_stashes = filtered
             .filter((v) => !isUndefined(v.para.disputes))
             .map((v) => v.address);
-          // NOTE: only authorities, para-validators or metanodes
-          const _f_grade_stashes = validators
-            .filter(
-              (v) => v.is_auth && isGraded(v) && validatorGrade(v) === "F",
-            )
-            .map((v) => v.address);
 
           adapter.upsertOne(state, {
             six: parseInt(session, 10),
@@ -403,12 +363,10 @@ const sessionsSlice = createSlice({
             [setKey(action, "_core_ids")]: _core_ids,
             [setKey(action, "_mvrs")]: _mvrs,
             [setKey(action, "_bars")]: _bars,
-            [setKey(action, "_grades")]: _grades,
             [setKey(action, "_validity_votes")]: _validity_votes,
             [setKey(action, "_backing_points")]: _backing_points,
             [setKey(action, "_stashes")]: _stashes,
             [setKey(action, "_dispute_stashes")]: _dispute_stashes,
-            [setKey(action, "_f_grade_stashes")]: _f_grade_stashes,
           });
         });
       })
@@ -928,12 +886,11 @@ export const selectScheduledParachainsBySession = (state, session) => {
     .filter((para) => !isUndefined(para) && !isNull(para.group)).length;
 };
 
-export const selectGradesBySession = (state, session) =>
-  !!selectSessionByIndex(state, session)
-    ? isArray(selectSessionByIndex(state, session)._grades)
-      ? selectSessionByIndex(state, session)._grades
-      : []
-    : [];
+// calculated here, they depend on the points shares and the collators
+export const selectGradesBySession = createSelector(
+  [(state, session) => selectValidatorGradesBySession(state, session)],
+  (grades) => grades.map((g) => g.grade),
+);
 
 export const selectBARsBySession = (state, session) =>
   !!selectSessionByIndex(state, session)
@@ -956,12 +913,11 @@ export const selectDisputesBySession = (state, session) =>
       : []
     : [];
 
-export const selectLowGradesBySession = (state, session) =>
-  !!selectSessionByIndex(state, session)
-    ? isArray(selectSessionByIndex(state, session)._f_grade_stashes)
-      ? selectSessionByIndex(state, session)._f_grade_stashes
-      : []
-    : [];
+export const selectLowGradesBySession = createSelector(
+  [(state, session) => selectValidatorGradesBySession(state, session)],
+  (grades) =>
+    grades.filter((g) => g.isAuth && g.grade === "F").map((g) => g.address),
+);
 
 export const selectValidityVotesBySession = (state, session) =>
   !!selectSessionByIndex(state, session)

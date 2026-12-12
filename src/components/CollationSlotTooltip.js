@@ -5,14 +5,14 @@ import { useTheme } from "@mui/material/styles";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import Tooltip from "@mui/material/Tooltip";
-import { selectCollatorByChainSessionAndAddress } from "../features/api/collatorsSlice";
+import { selectCollatorByChainAndAddress } from "../features/api/collatorsSlice";
 import { selectChainInfo, addressChanged } from "../features/chain/chainSlice";
-import { pageChanged } from "../features/layout/layoutSlice";
+import { pageChanged, chainKeyChanged } from "../features/layout/layoutSlice";
 import { selectValProfileByAddress } from "../features/api/valProfilesSlice";
 import { nameDisplayMiddle } from "../util/display";
 import { chainAddress } from "../util/crypto";
 
-export function OwnerName({ address, chainKey, session, len = 16 }) {
+export function OwnerName({ address, chainKey, len = 16 }) {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const chainInfo = useSelector(selectChainInfo);
@@ -21,8 +21,7 @@ export function OwnerName({ address, chainKey, session, len = 16 }) {
   );
   const isMetanode = useSelector(
     (state) =>
-      selectCollatorByChainSessionAndAddress(state, chainKey, session, address)
-        ?.kind === "v",
+      selectCollatorByChainAndAddress(state, chainKey, address)?.kind === "v",
   );
   const name = nameDisplayMiddle(
     valProfile?.identity
@@ -31,21 +30,24 @@ export function OwnerName({ address, chainKey, session, len = 16 }) {
     len,
   );
 
+  // metanodes go to the validator page, the other collators to the collator one
   const handleClick = () => {
     dispatch(addressChanged(address));
-    dispatch(pageChanged(`validator/${address}`));
-    navigate(`/validator/${address}`);
+    if (isMetanode) {
+      dispatch(pageChanged(`validator/${address}`));
+      navigate(`/validator/${address}`);
+    } else {
+      dispatch(chainKeyChanged(chainKey));
+      dispatch(pageChanged(`collator/${address}`));
+      navigate(`/collator/${address}`);
+    }
   };
 
   return (
     <Box
       component="span"
-      onClick={isMetanode ? handleClick : undefined}
-      sx={
-        isMetanode
-          ? { cursor: "pointer", "&:hover": { textDecoration: "underline" } }
-          : undefined
-      }
+      onClick={handleClick}
+      sx={{ cursor: "pointer", "&:hover": { textDecoration: "underline" } }}
     >
       {name}
     </Box>

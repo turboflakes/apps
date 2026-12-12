@@ -31,7 +31,16 @@ import {
   useGetValidatorsQuery,
   selectValidatorsByAddressAndSessions,
   selectParaAuthoritySessionsByAddressAndSessions,
+  selectCollatorsStatsBySessionAndAddress,
+  withCollationStats,
 } from "../features/api/validatorsSlice";
+import { useGetCollatorsQuery } from "../features/api/collatorsSlice";
+import { selectPointsShares } from "../features/api/pointsSharesSlice";
+import { selectChain } from "../features/chain/chainSlice";
+import {
+  getCollationChainKeys,
+  isCollationSessionRelayDefault,
+} from "../constants";
 import {
   selectSessionCurrent,
   selectSessionHistory,
@@ -44,11 +53,10 @@ import {
 } from "../features/api/sessionsSlice";
 import { selectValProfileByAddress } from "../features/api/valProfilesSlice";
 import { nameDisplay } from "../util/display";
-import { gradeByRatios } from "../util/grade";
+import { gradeByRatios, gradeByValidator } from "../util/grade";
 import {
   calculateMVR,
   calculateBAR,
-  calculateBUR,
   calculateMCR,
 } from "../util/math";
 
@@ -347,6 +355,16 @@ const renderLegend = (theme, hasCollation, collationGrade, backingGrade) => {
         </span>
         Disputes
       </Typography>
+      {hasCollation ? (
+        <Typography variant="caption" color="inherit" sx={{ mr: 1 }}>
+          <span
+            style={{ marginRight: "8px", color: theme.palette.semantics.green }}
+          >
+            ●
+          </span>
+          MCR
+        </Typography>
+      ) : null}
       <Typography variant="caption" color="inherit" sx={{ mr: 1 }}>
         <span style={{ marginRight: "8px", color: theme.palette.primary.main }}>
           ●
@@ -428,6 +446,25 @@ export default function ValidatorSessionHistoryTimelineChart({
   const validators = useSelector((state) =>
     selectValidatorsByAddressAndSessions(state, address, historySessionIds),
   );
+  // the collation by chain of the sessions, to grade a metanode with the
+  // weights (only by relay chain session). At most three collation chains
+  const selectedChain = useSelector(selectChain);
+  const collationChainKeys = getCollationChainKeys(selectedChain);
+  const skipCollators =
+    isUndefined(address) || !isCollationSessionRelayDefault(selectedChain);
+  const collatorsArgs = (i) => ({
+    chain_key: collationChainKeys[i],
+    address,
+    number_last_sessions: maxSessions,
+  });
+  const collatorsOptions = (i) => ({
+    skip: skipCollators || isUndefined(collationChainKeys[i]),
+  });
+  useGetCollatorsQuery(collatorsArgs(0), collatorsOptions(0));
+  useGetCollatorsQuery(collatorsArgs(1), collatorsOptions(1));
+  useGetCollatorsQuery(collatorsArgs(2), collatorsOptions(2));
+  const collatorsStats = useSelector(selectCollatorsStatsBySessionAndAddress);
+  const pointsShares = useSelector(selectPointsShares);
   const allMVRs = useSelector((state) =>
     selectMVRBySessions(state, historySessionIds),
   );
@@ -501,10 +538,6 @@ export default function ValidatorSessionHistoryTimelineChart({
             v.para_summary?.mv,
           )
         : 0;
-    const bur =
-      v.is_para && !isUndefined(v.para)
-        ? calculateBUR(v.para?.bitfields?.ba, v.para?.bitfields?.bu)
-        : 0;
     const bar =
       v.is_para && !isUndefined(v.para)
         ? calculateBAR(v.para?.bitfields?.ba, v.para?.bitfields?.bu)
@@ -513,7 +546,10 @@ export default function ValidatorSessionHistoryTimelineChart({
       v.is_collator && !isUndefined(v.collation_summary)
         ? calculateMCR(v.collation_summary.eb, v.collation_summary.pb)
         : undefined;
-    const gradeValue = gradeByRatios(mvr, bur, mcr);
+    const gradeValue = gradeByValidator(
+      withCollationStats(v, collatorsStats),
+      pointsShares,
+    );
     return {
       session: v.session,
       isAuth: v.is_auth ? 1 : 0,
@@ -789,6 +825,20 @@ export default function ValidatorSessionHistoryTimelineChart({
             stroke={theme.palette.semantics.blue}
             strokeWidth={2}
           />
+
+          {hasCollation ? (
+            <>
+              <YAxis yAxisId="rightMCR" orientation="right" hide={true} />
+              <Line
+                yAxisId="rightMCR"
+                type="monotone"
+                dataKey="collationMcr"
+                dot={false}
+                stroke={theme.palette.semantics.green}
+                strokeWidth={2}
+              />
+            </>
+          ) : null}
 
           {/* disputes */}
           {totalDisputes > 0 ? (

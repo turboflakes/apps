@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { useSelector } from 'react-redux';
+import { useSelector, shallowEqual } from 'react-redux';
 import groupBy from 'lodash/groupBy';
 import isUndefined from 'lodash/isUndefined'
 import Paper from '@mui/material/Paper';
@@ -71,7 +71,7 @@ function ValGroupCardContent({sessionIndex, groupId}) {
   const ba = useSelector(state => selectValGroupAvailabilityBySessionAndGroupId(state, sessionIndex, groupId));
   const bu = useSelector(state => selectValGroupUnavailabilityBySessionAndGroupId(state, sessionIndex, groupId));
   const versions = useSelector(state => selectValGroupVersionsBySessionAndGroupId(state, sessionIndex, groupId));
-  const grades = useSelector(state => selectValGroupGradesBySessionAndGroupId(state, sessionIndex, groupId));
+  const grades = useSelector(state => selectValGroupGradesBySessionAndGroupId(state, sessionIndex, groupId), shallowEqual);
 
   // backing votes
   const dataL4 = createPieDataB(ev, iv, mv);

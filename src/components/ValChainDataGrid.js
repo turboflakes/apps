@@ -14,15 +14,15 @@ import {
   selectSessionByIndex,
   selectSessionCurrent,
 } from "../features/api/sessionsSlice";
-import { selectAllSessionsAH } from "../features/api/sessionsAHSlice";
-import { selectAllSessionsPP } from "../features/api/sessionsPPSlice";
-import { selectAllSessionsBU } from "../features/api/sessionsBUSlice";
 import {
   selectCollatorByChainSessionAndAddress,
   selectCollatorsSummaryLatest,
   selectEraChainSessionIds,
   loadChainSessions,
   loadEraChainSessions,
+  selectIsCollationRelay,
+  selectCollationSessions,
+  collationSessionsArgs,
 } from "../features/api/collatorsSlice";
 import { selectChain } from "../features/chain/chainSlice";
 import { isCollationAvailable, getCollationChainName } from "../constants";
@@ -34,12 +34,6 @@ import {
   selectEraRelayIds,
   selectEraRelayValidators,
 } from "../features/api/validatorsSlice";
-
-const SELECT_ALL = {
-  ah: selectAllSessionsAH,
-  pp: selectAllSessionsPP,
-  bu: selectAllSessionsBU,
-};
 
 const SessionScopeSelect = ({ scope, onChange, chainName }) => (
   <Select
@@ -167,6 +161,7 @@ export default function ValChainDataGrid({ address, chainKey, sessionIndex }) {
   const [scope, setScope] = React.useState("relay");
   const highestByRow = React.useRef({});
   const skip = !isCollationAvailable(selectedChain);
+  const isRelay = useSelector(selectIsCollationRelay);
 
   // relay sessions of the era (of the selected session in the history)
   const { isHistory, session, relayIds, previousSessions } = useSelector(
@@ -202,7 +197,7 @@ export default function ValChainDataGrid({ address, chainKey, sessionIndex }) {
 
   // own sessions of the chain in the era (the current one included)
   useGetSessionsQuery(
-    { chain_key: chainKey, number_last_sessions: 8, stats: true },
+    collationSessionsArgs(isRelay, chainKey, 8),
     { skip: skip || isHistory },
   );
   // in the history only the sessions of the era of the selected session
@@ -212,7 +207,10 @@ export default function ValChainDataGrid({ address, chainKey, sessionIndex }) {
       dispatch(loadEraChainSessions(chainKey, era));
     }
   }, [skip, isHistory, chainKey, era, dispatch]);
-  const chainSessions = useSelector(SELECT_ALL[chainKey], shallowEqual);
+  const chainSessions = useSelector(
+    (state) => selectCollationSessions(state, chainKey),
+    shallowEqual,
+  );
   const chainIds = useSelector(
     (state) =>
       selectEraChainSessionIds(state, chainKey, session?.eix, !isHistory),

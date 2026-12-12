@@ -27,10 +27,15 @@ import {
 } from "./sessionsSlice";
 import { selectIsLiveMode } from "../layout/layoutSlice";
 import { selectValGroupMvrBySessionAndGroupId } from "./valGroupsSlice";
-import { selectChainInfo } from "../chain/chainSlice";
+import { selectChain, selectChainInfo } from "../chain/chainSlice";
+import { selectPointsShares } from "./pointsSharesSlice";
 import { selectValProfileByAddress } from "./valProfilesSlice";
-import { gradeByRatios, gradeBySessions } from "../../util/grade";
+import {
+  gradeBySessions,
+  gradeByValidator,
+} from "../../util/grade";
 import { chainAddress } from "../../util/crypto";
+import { getSessionsPerEra, isCollationSessionRelayDefault } from "../../constants";
 
 export const extendedApi = apiSlice.injectEndpoints({
   tagTypes: ["Validators"],
@@ -279,7 +284,6 @@ export const {
 export const selectValidatorBySessionAndAddress = (state, session, address) =>
   selectValidatorById(state, `${session}_${address}`);
 
-const SESSIONS_PER_ERA = 6;
 
 export const selectEraRelayIds = createSelector(
   [
@@ -290,15 +294,16 @@ export const selectEraRelayIds = createSelector(
         state,
         isUndefined(sessionIndex) ? selectSessionCurrent(state) : sessionIndex,
       ),
+    (state) => getSessionsPerEra(selectChain(state)),
   ],
-  (currentSession, sessionIndex, session) => {
+  (currentSession, sessionIndex, session, sessionsPerEra) => {
     const isHistory = !isUndefined(sessionIndex);
     const baseSession = isHistory ? sessionIndex : currentSession;
     const eraFirst = baseSession - Math.max((session?.esix ?? 1) - 1, 0);
     const previousSessions = Math.max(currentSession - eraFirst, 0);
     const relayIds = isHistory
       ? Array.from(
-          { length: Math.min(SESSIONS_PER_ERA, previousSessions) },
+          { length: Math.min(sessionsPerEra, previousSessions) },
           (_, i) => eraFirst + i,
         )
       : [
@@ -399,16 +404,13 @@ export const selectValidatorGradeBySessionAndAddress = (
   if (!isPara && !isCollation) {
     return "-";
   }
-  return gradeByRatios(
-    isPara
-      ? calculateMVR(v.para_summary.ev, v.para_summary.iv, v.para_summary.mv)
-      : undefined,
-    isPara
-      ? calculateBUR(v.para.bitfields?.ba, v.para.bitfields?.bu)
-      : undefined,
+  // without the collation the grade is the one of the validator only, else as in
+  // the grids (with the collation by chain of the metanodes and the weights)
+  return gradeByValidator(
     isCollation
-      ? calculateMCR(v.collation_summary.eb, v.collation_summary.pb)
-      : undefined,
+      ? withCollationStats(v, selectCollatorsStatsBySessionAndAddress(state))
+      : { ...v, is_collator: false },
+    selectPointsShares(state),
   );
 };
 
@@ -558,15 +560,23 @@ function createBasicRows(
 // https://github.com/turboflakes/one-t/blob/main/SCORES.md
 //
 // Performance Score
-// performance_score = (1 - mvr) * 0.5 + bar * 0.25 + ((avg_pts - min_avg_pts) / (max_avg_pts - min_avg_pts)) * 0.18 + (pv_sessions / total_sessions) * 0.07
+// SCORE_1 = (1 - MVR) * 0.50
+//         + BAR * 0.25
+//         + (AVG_PV_POINTS - MIN_AVG_PV_POINTS) / (MAX_AVG_PV_POINTS - MIN_AVG_PV_POINTS) * 0.18
+//         + PV_SESSIONS / TOTAL_SESSIONS * 0.07
+// As in the grades, the newest sessions weight more: WEIGHT = 0.5 ^ (AGE / H), where AGE is the
+// number of sessions back from the newest one and H a quarter of the sessions given. MVR, BAR and
+// AVG_PV_POINTS are the weighted averages of the para sessions, and PV_SESSIONS / TOTAL_SESSIONS
+// is the ratio of the weights.
 
 // Performance Score with collation
-// Validators with at least MIN_COLLATION_EXPECTED_BLOCKS expected collation blocks
-// over the window: metanode_performance_score = performance_score * 0.75 + (1 - mcr) * 0.25
-// Everyone else keeps the performance_score
-
-// Commission Score
-// commission_score = performance_score * 0.25 + (1 - commission) * 0.75
+// Validators that also collated, with at least MIN_COLLATION_EXPECTED_BLOCKS expected blocks over
+// the sessions, get part of the score from their collation, weighted by the points shares:
+// SCORE_2 = SCORE_1 * (1 - W) + (1 - MCR) * W
+// where MCR is the missed collation ratio of each parachain (weighted missed blocks over weighted
+// expected blocks) averaged by the shares of the parachains, and W is the weighted average over
+// the sessions of the share of the parachains collated (see the points shares).
+// Validators without collation keep SCORE_1.
 
 const performance_score = (
   mvr,
@@ -713,6 +723,70 @@ export const selectValidatorsWaitingBySessions = (
   return filteredRows;
 };
 
+// Blocks expected and produced by each collator in each system chain, from the
+// collators loaded (`${session}_${address}` => `{ [paraId]: { eb, pb } }`).
+// Only by relay chain session, which is the session of the validators.
+// NOTE: read from the state, the collators slice depends on this one
+export const selectCollatorsStatsBySessionAndAddress = createSelector(
+  [
+    (state) => state.collators.entities,
+    (state) => !!isCollationSessionRelayDefault(selectChain(state)),
+  ],
+  (entities, isRelay) => {
+    const byKey = {};
+    if (!isRelay) {
+      return byKey;
+    }
+    Object.values(entities).forEach((c) => {
+      if (isUndefined(c.para_id) || isUndefined(c.eb)) {
+        return;
+      }
+      const key = `${c.session}_${c.address}`;
+      byKey[key] = { ...byKey[key], [c.para_id]: { eb: c.eb, pb: c.pb } };
+    });
+    return byKey;
+  },
+);
+
+// The validator with the collation by chain of a metanode, from the collators
+// loaded (`collatorsStats`), unless it already has it
+export const withCollationStats = (v, collatorsStats) =>
+  v.is_collator && isUndefined(v.collation_stats)
+    ? { ...v, collation_stats: collatorsStats[`${v.session}_${v.address}`] }
+    : v;
+
+// Para-validators and collators are graded, the collators that are not
+// para-validators only by the collation
+const isGraded = (v) =>
+  (v.is_auth &&
+    v.is_para &&
+    !isUndefined(v.para_summary) &&
+    !isUndefined(v.para)) ||
+  (v.is_collator && !isUndefined(v.collation_summary));
+
+// Grade of each validator graded in a session `[{ address, isAuth, grade }]`
+export const selectValidatorGradesBySession = createSelector(
+  [
+    (state, session) => selectSessionByIndex(state, session)?._stashes,
+    (state) => state.validators.entities,
+    (state) => selectCollatorsStatsBySessionAndAddress(state),
+    (state) => selectPointsShares(state),
+    (_state, session) => session,
+  ],
+  (stashes = [], entities, collatorsStats, pointsShares, session) =>
+    stashes
+      .map((address) => entities[`${session}_${address}`])
+      .filter((v) => !isUndefined(v) && isGraded(v))
+      .map((v) => ({
+        address: v.address,
+        isAuth: !!v.is_auth,
+        grade: gradeByValidator(
+          withCollationStats(v, collatorsStats),
+          pointsShares,
+        ),
+      })),
+);
+
 export const selectValidatorsInsightsBySessions = (
   state,
   sessions = [],
@@ -722,6 +796,7 @@ export const selectValidatorsInsightsBySessions = (
   isFetching,
 ) => {
   const chainInfo = selectChainInfo(state);
+  const collatorsStats = selectCollatorsStatsBySessionAndAddress(state);
   const validators = selectValidatorsBySessions(
     state,
     sessions,
@@ -901,7 +976,13 @@ export const selectValidatorsInsightsBySessions = (
       collation_missed_slots,
       collation_chains,
     );
-    return { ...row, grade: gradeBySessions(x, sessions.length) };
+    // the collation by chain of the metanodes, from the collators loaded
+    const records = x.map((y) => withCollationStats(y, collatorsStats));
+    return { ...row, grade: gradeBySessions(
+      records,
+      sessions.length,
+      selectPointsShares(state),
+    ) };
   });
 
   const min_avg_pts = min(

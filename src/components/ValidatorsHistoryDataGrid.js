@@ -37,6 +37,7 @@ import { stakeDisplay, scoreDisplay, versionDisplay } from "../util/display";
 import { chainAddress } from "../util/crypto";
 import {
   isCollationAvailable,
+  isCollationSessionRelayDefault,
 } from "../constants";
 
 // preset groups of columns, toggled together
@@ -420,7 +421,7 @@ const defineColumns = (theme, chainInfo, chain) => {
 };
 
 export default function ValidatorsHistoryDataGrid({
-  isFetching,
+  isFetching = false,
   chartsHidden,
   onToggleCharts,
 }) {
@@ -484,7 +485,7 @@ export default function ValidatorsHistoryDataGrid({
       : columns.filter((c) => c.field !== "commission");
 
   // collation columns are only available for the networks that support it
-  columns = isCollationAvailable(selectedChain)
+  columns = isCollationAvailable(selectedChain) && isCollationSessionRelayDefault(selectedChain)
     ? columns
     : columns.filter(
         (c) => c.field !== "mcr" && !c.field.startsWith("collation_"),

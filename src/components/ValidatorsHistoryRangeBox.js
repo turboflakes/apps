@@ -16,6 +16,9 @@ import {
   buildSessionIdsArrayHelper,
 } from "../features/api/sessionsSlice";
 import { extendedApi } from "../features/api/validatorsSlice";
+import { selectChain } from "../features/chain/chainSlice";
+import { isCollationSessionRelayDefault } from "../constants";
+import { useCollatorsHistoryForGrades } from "../features/api/collatorsSlice";
 
 // The range always covers whole eras: the start is moved to the first session
 // of its era and the end to the last session of its era (within the sessions
@@ -40,6 +43,7 @@ export default function ValidatorsHistoryRangeBox({
   const isAligned = insetLeft !== undefined && insetRight !== undefined;
   const dispatch = useDispatch();
   const currentSession = useSelector(selectSessionCurrent);
+  const isCollation = !!isCollationSessionRelayDefault(useSelector(selectChain));
   const historySessionIds = useSelector(selectSessionHistoryIds);
   const range = useSelector(selectSessionHistoryRange);
   const [isFetching, setIsFetching] = React.useState(false);
@@ -50,7 +54,11 @@ export default function ValidatorsHistoryRangeBox({
     [currentSession, maxSessions],
   );
   const { isFetching: isFetchingSessions } = useGetSessionsQuery(
-    { number_last_sessions: maxSessions, stats: true },
+    {
+      number_last_sessions: maxSessions,
+      stats: true,
+      collation_stats: isCollation || undefined,
+    },
     { skip: isNaN(currentSession) },
   );
   // NOTE: shallowEqual, as the selector returns a new array on every call
@@ -85,6 +93,9 @@ export default function ValidatorsHistoryRangeBox({
     }
   }, [range, sessions, windowIds, dispatch]);
 
+  // the collators of the range, to grade the metanodes (only by relay session)
+  const isFetchingCollators = useCollatorsHistoryForGrades(range);
+
   // the eras of the range, with the first and the last session of each one
   const eras = React.useMemo(() => {
     const inRange = sessions.filter(
@@ -97,8 +108,10 @@ export default function ValidatorsHistoryRangeBox({
   }, [sessions, range]);
   // the effect only runs when the eras change, not on every store update
   const erasKey = JSON.stringify(eras);
-  // eras already loaded (a loaded era is not requested again)
+  // eras already requested, loaded or in flight (an era is not requested twice)
   const loadedEras = React.useRef(new Set());
+  // requests in flight, of all the runs of the effect
+  const inFlight = React.useRef(0);
 
   // loads the validators of every era of the range, one era at a time
   React.useEffect(() => {
@@ -110,11 +123,18 @@ export default function ValidatorsHistoryRangeBox({
     }
     let cancelled = false;
     (async () => {
-      setIsFetching(true);
       for (const era of pending) {
         if (cancelled) {
           break;
         }
+        const key = `${era.from}_${era.to}`;
+        // skipped when it was requested by a previous run of the effect
+        if (loadedEras.current.has(key)) {
+          continue;
+        }
+        loadedEras.current.add(key);
+        inFlight.current += 1;
+        setIsFetching(true);
         try {
           const result = await dispatch(
             extendedApi.endpoints.getValidators.initiate(
@@ -129,15 +149,16 @@ export default function ValidatorsHistoryRangeBox({
               { subscribe: false },
             ),
           );
-          if (!result.isError) {
-            loadedEras.current.add(`${era.from}_${era.to}`);
+          if (result.isError) {
+            loadedEras.current.delete(key);
           }
         } catch (err) {
-          // the era is skipped
+          // the era is skipped and can be requested again
+          loadedEras.current.delete(key);
+        } finally {
+          inFlight.current -= 1;
+          setIsFetching(inFlight.current > 0);
         }
-      }
-      if (!cancelled) {
-        setIsFetching(false);
       }
     })();
     return () => {
@@ -145,7 +166,7 @@ export default function ValidatorsHistoryRangeBox({
     };
   }, [erasKey, dispatch]);
 
-  const isLoading = isFetching || isFetchingSessions;
+  const isLoading = isFetching || isFetchingSessions || isFetchingCollators;
 
   if (!sessions.length) {
     return null;

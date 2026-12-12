@@ -42,6 +42,7 @@ const networkSettings = {
     coreAssignmentsTarget: 240,
     blocksPerSessionTarget: 2400,
     sessionsPerDayTarget: 6,
+    sessionsPerEra: 6,
     cores: 80,
     poolIds: [process.env.REACT_APP_POLKADOT_POOL_ID_1],
     chains: prodParasPolkadot,
@@ -67,6 +68,7 @@ const networkSettings = {
     stepUnits: 1000,
     stepMultiplier: 10,
     isCollationAvailable: true,
+    isCollationSessionRelayDefault: false,
     collationBlocksPerSlot: { ah: 12, pp: 12, bu: 4 },
     collationChainName: { ah: "Asset Hub", pp: "People", bu: "Bulletin" },
     collationMaximumSlotsNumber: 128,
@@ -86,6 +88,7 @@ const networkSettings = {
     coreAssignmentsTarget: 60,
     blocksPerSessionTarget: 600,
     sessionsPerDayTarget: 24,
+    sessionsPerEra: 6,
     cores: 100,
     poolIds: [
       process.env.REACT_APP_KUSAMA_POOL_ID_1,
@@ -144,6 +147,7 @@ const networkSettings = {
     stepUnits: 1,
     stepMultiplier: 50,
     isCollationAvailable: true,
+    isCollationSessionRelayDefault: false,
     collationBlocksPerSlot: { ah: 12, pp: 4 },
     collationChainName: { ah: "Asset Hub", pp: "People" },
     collationMaximumSlotsNumber: 128,
@@ -163,6 +167,7 @@ const networkSettings = {
     coreAssignmentsTarget: 60,
     blocksPerSessionTarget: 600,
     sessionsPerDayTarget: 24,
+    sessionsPerEra: 6,
     cores: 40,
     poolIds: [],
     chains: prodParasPaseo,
@@ -172,6 +177,7 @@ const networkSettings = {
     stepUnits: 1000,
     stepMultiplier: 25,
     isCollationAvailable: true,
+    isCollationSessionRelayDefault: false,
     collationBlocksPerSlot: { ah: 6, pp: 6 },
     collationChainName: { ah: "Asset Hub", pp: "People" },
     collationMaximumSlotsNumber: 128,
@@ -190,6 +196,7 @@ const networkSettings = {
     coreAssignmentsTarget: 60,
     blocksPerSessionTarget: 600,
     sessionsPerDayTarget: 24,
+    sessionsPerEra: 6,
     cores: 20,
     poolIds: [process.env.REACT_APP_WESTEND_POOL_ID_1],
     chains: prodParasWestend,
@@ -199,6 +206,7 @@ const networkSettings = {
     stepUnits: 10,
     stepMultiplier: 1,
     isCollationAvailable: true,
+    isCollationSessionRelayDefault: true,
     collationBlocksPerSlot: { ah: 12, pp: 12, bu: 4 },
     collationChainName: { ah: "Asset Hub", pp: "People", bu: "Bulletin" },
     collationMaximumSlotsNumber: 128,
@@ -293,6 +301,9 @@ export const isDNAvailable = (network) =>
 export const isCollationAvailable = (network) =>
   networkSettings[network].isCollationAvailable;
 
+export const isCollationSessionRelayDefault = (network) =>
+  networkSettings[network].isCollationSessionRelayDefault;
+
 export const getCollationChainKeys = (network) =>
   isCollationAvailable(network)
     ? Object.keys(networkSettings[network].collationChainName ?? {})
@@ -312,6 +323,9 @@ export const getCollationBlocksPerSlot = (network, chainKey) =>
 
 export const getCollationChainName = (network, chainKey) =>
   networkSettings[network].collationChainName?.[chainKey];
+
+export const getSessionsPerEra = (network) =>
+  networkSettings[network]?.sessionsPerEra;
 
 export const isTestNetwork = (network) =>
   networkSettings[network].isTestNetwork;

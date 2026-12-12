@@ -22,6 +22,8 @@ import {
   selectIdentityFilter,
   selectSubsetFilter
  } from '../features/layout/layoutSlice'
+import { selectChain } from '../features/chain/chainSlice'
+import { isCollationSessionRelayDefault } from '../constants'
 import {
   selectSessionHistoryRangeIds,
 } from '../features/api/sessionsSlice'
@@ -33,6 +35,7 @@ export default function GradesWithFilterBox({sessionIndex, isHistoryMode}) {
   const [showPie, setShowPie] = React.useState(true);
   const identityFilter = useSelector(selectIdentityFilter);
   const subsetFilter = useSelector(selectSubsetFilter);
+  const selectedChain = useSelector(selectChain);
   const historySessionRangeIds = useSelector(selectSessionHistoryRangeIds);
   const rows = useSelector(state => selectValidatorsInsightsBySessions(state, isHistoryMode ? historySessionRangeIds : [sessionIndex], isHistoryMode, identityFilter, subsetFilter));
 
@@ -75,7 +78,7 @@ export default function GradesWithFilterBox({sessionIndex, isHistoryMode}) {
           </Typography>
         </Box>
         <Typography variant="subtitle2" sx={{ height: 16, overflow: "hidden", textOverflow: "ellipsis" }}>
-          {subsetFilter !== '' ? <span>Only for subset {subsetFilter}</span> : 'Only para-validators'}
+          {subsetFilter !== '' ? <span>Only for subset {subsetFilter}</span> : (isCollationSessionRelayDefault(selectedChain) ? 'Only Para-validators and Metanodes' : 'Only Para-validators')}
         </Typography>
 
         <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center'}}>

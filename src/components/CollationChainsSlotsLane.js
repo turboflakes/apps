@@ -19,6 +19,7 @@ import { selectCollatorIdentityByAddress } from "../features/api/collatorProfile
 import {
   selectCollatorByChainSessionAndAddress,
   selectCollatorsSummaryLatest,
+  selectIsCollationRelay,
 } from "../features/api/collatorsSlice";
 import {
   addressChanged,
@@ -57,11 +58,14 @@ function NowAuthoring({ chainKey }) {
   const summary = useSelector((state) =>
     selectCollatorsSummaryLatest(state, chainKey),
   );
+  // the collators of a relay session network are by relay session, and the
+  // session of the slot is of the system chain
+  const isRelay = useSelector(selectIsCollationRelay);
   const collator = useSelector((state) =>
     selectCollatorByChainSessionAndAddress(
       state,
       chainKey,
-      slot?.session,
+      isRelay ? summary?.session : slot?.session,
       slot?.address,
     ),
   );
@@ -79,22 +83,26 @@ function NowAuthoring({ chainKey }) {
 
   const isMetanode = collator?.kind === "v";
 
+  // metanodes go to the validator page, the other collators to the collator one
   const handleClick = () => {
     dispatch(addressChanged(slot.address));
     dispatch(chainKeyChanged(chainKey));
-    dispatch(pageChanged(`validator/${slot.address}`));
-    const query = summary?.para_id ? `?para=${summary.para_id}` : "";
-    navigate(`/validator/${slot.address}${query}`);
+    if (isMetanode) {
+      dispatch(pageChanged(`validator/${slot.address}`));
+      const query = summary?.para_id ? `?para=${summary.para_id}` : "";
+      navigate(`/validator/${slot.address}${query}`);
+    } else {
+      dispatch(pageChanged(`collator/${slot.address}`));
+      navigate(`/collator/${slot.address}`);
+    }
   };
 
   return (
     <ListItemButton
       dense
       disableRipple
-      onClick={isMetanode ? handleClick : undefined}
-      sx={{
-        cursor: isMetanode ? "pointer" : "default",
-      }}
+      onClick={handleClick}
+      sx={{ cursor: "pointer" }}
     >
       <ListItemIcon
         sx={{ minWidth: 0, mr: 1, display: "flex", alignItems: "center" }}
