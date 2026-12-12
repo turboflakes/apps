@@ -1,6 +1,6 @@
 import * as React from "react";
 import { useSelector, useDispatch, shallowEqual } from "react-redux";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import { useTheme } from "@mui/material/styles";
 import Grid from "@mui/material/Grid";
 import Box from "@mui/material/Box";
@@ -11,13 +11,13 @@ import CollatorStatsHistoryBox from "./CollatorStatsHistoryBox";
 import CollatorCollationHeader from "./CollatorCollationHeader";
 import ValCollatorSection from "./ValCollatorSection";
 import CollatorSessionHistoryTimelineChart from "./CollatorSessionHistoryTimelineChart";
-import ValidatorSessionHistoryTimelineChart from "./ValidatorSessionHistoryTimelineChart";
 import SectionDivider from "./SectionDivider";
 import OverviewNavTabs from "./OverviewNavTabs";
 import LiveHistoryToggle from "./LiveHistoryToggle";
 import HistoryErasToggle from "./HistoryErasToggle";
 import {
   chainKeyChanged,
+  pageChanged,
   selectChainKey,
   selectIsLiveMode,
   selectIsHistoryMode,
@@ -28,9 +28,9 @@ import {
   selectSessionCurrent,
 } from "../features/api/sessionsSlice";
 import { selectIsSocketConnected } from "../features/api/socketSlice";
-import { useGetValidatorByAddressQuery } from "../features/api/validatorsSlice";
 import {
   useGetCollatorsQuery,
+  useGetCollatorGradeByAddressQuery,
   selectCollatorKindsByAddress,
 } from "../features/api/collatorsSlice";
 import { selectChain } from "../features/chain/chainSlice";
@@ -40,6 +40,7 @@ import { isValidAddress, addressSS58 } from "../util/crypto";
 export default function CollatorPage() {
   const theme = useTheme();
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const { stash } = useParams();
   const isValid = isValidAddress(stash);
   const address = isValid ? addressSS58(stash) : undefined;
@@ -74,16 +75,28 @@ export default function CollatorPage() {
   );
 
   const isMetanode = kinds.includes("v");
-  useGetValidatorByAddressQuery(
-    {
-      address: stash,
-      session: sessionIndex,
-      summary: true,
-      stats: true,
-      discovery: true,
-    },
-    { skip: !isValid || !isMetanode || isNaN(sessionIndex) },
+
+  // the grade of the address in each chain where it collates
+  useGetCollatorGradeByAddressQuery(
+    { address, chain_key: "ah", number_last_sessions: maxHistorySessions },
+    { skip: !address || isMetanode || !kinds[chainKeys.indexOf("ah")] },
   );
+  useGetCollatorGradeByAddressQuery(
+    { address, chain_key: "pp", number_last_sessions: maxHistorySessions },
+    { skip: !address || isMetanode || !kinds[chainKeys.indexOf("pp")] },
+  );
+  useGetCollatorGradeByAddressQuery(
+    { address, chain_key: "bu", number_last_sessions: maxHistorySessions },
+    { skip: !address || isMetanode || !kinds[chainKeys.indexOf("bu")] },
+  );
+
+  // Note: redirect metanodes to the validator page
+  React.useEffect(() => {
+    if (isMetanode && address) {
+      dispatch(pageChanged(`validator/${address}`));
+      navigate(`/validator/${address}`, { replace: true });
+    }
+  }, [dispatch, navigate, isMetanode, address]);
 
   // the page starts in a chain where the address collates
   const collatingKey = chainKeys.find((_, i) => !!kinds[i]);
@@ -114,17 +127,23 @@ export default function CollatorPage() {
     <Box sx={{ m: 2, mt: 2, pt: 1, minHeight: "100vh" }}>
       <Grid container spacing={2}>
         <Grid item xs={12} md={5}>
-          <CollatorAddressProfile address={address} />
+          <CollatorAddressProfile
+            address={address}
+            chainKeys={chainKeys.filter((_, i) => !!kinds[i])}
+            maxSessions={maxHistorySessions}
+          />
         </Grid>
         <Grid item xs={12} md={7}>
           <Grid container spacing={2}>
-            <Grid item xs={12} md={6}>
-              {isLiveMode ? (
+            {isLiveMode ? (
+              <Grid item xs={12} md={6}>
                 <CollatorStateBox address={address} />
-              ) : (
+              </Grid>
+            ) : (
+              <Grid item xs={12} md={6}>
                 <CollatorStatsHistoryBox maxSessions={maxHistorySessions} />
-              )}
-            </Grid>
+              </Grid>
+            )}
           </Grid>
         </Grid>
         <CollatorCollationHeader
@@ -153,13 +172,7 @@ export default function CollatorPage() {
         </Grid>
       </Grid>
       <Box sx={{ mt: 2, display: "flex", flexDirection: "column", gap: 2 }}>
-        {isHistoryMode && isMetanode ? (
-          <ValidatorSessionHistoryTimelineChart
-            address={address}
-            maxSessions={maxHistorySessions}
-          />
-        ) : null}
-        {isHistoryMode && !isMetanode && chainKeys.includes(chainKey) ? (
+        {isHistoryMode && chainKeys.includes(chainKey) ? (
           <CollatorSessionHistoryTimelineChart
             address={address}
             chainKey={chainKey}

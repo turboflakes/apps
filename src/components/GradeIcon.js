@@ -27,9 +27,25 @@ const GRADES = {
   "-" : emptyGrade
 }
 
-export default function GradeIcon({sessionIndex, address, size = 96, maxSessions}) {
+export default function GradeIcon({sessionIndex, address, size = 96, maxSessions, collator}) {
 
-  const {data, isFetching, isSuccess, isError} = useGetValidatorGradeByAddressQuery({address, number_last_sessions: maxSessions});
+  // `collator`: `{grade, isFetching}` of a collator that is not a validator
+  const {data, isFetching, isSuccess, isError} = useGetValidatorGradeByAddressQuery({address, number_last_sessions: maxSessions}, {skip: !!collator});
+
+  if (collator) {
+    if (collator.isFetching) {
+      return (
+        <Tooltip title={`Grade not available.`} arrow>
+          <img src={GRADES['-']} style={{ width: "auto", height: size }} alt={`Grade not available.`}/>
+        </Tooltip>
+      );
+    }
+    return (
+      <Tooltip title={`Collator grade for the last ${maxSessions} sessions.`} arrow>
+        <img src={GRADES[collator.grade] ?? GRADES['-']} style={{ width: "auto", height: size }} alt={`Grade: ${collator.grade}`}/>
+      </Tooltip>
+    );
+  }
 
   if (isFetching || isError) {
     return (

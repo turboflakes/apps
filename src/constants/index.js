@@ -71,6 +71,7 @@ const networkSettings = {
     isCollationSessionRelayDefault: false,
     collationBlocksPerSlot: { ah: 12, pp: 12, bu: 4 },
     collationChainName: { ah: "Asset Hub", pp: "People", bu: "Bulletin" },
+    collationChainParaId: { ah: 1000, pp: 1004, bu: 1010 },
     collationMaximumSlotsNumber: 128,
     collationOnlyMaximumSessions: 6,
   },
@@ -150,6 +151,7 @@ const networkSettings = {
     isCollationSessionRelayDefault: false,
     collationBlocksPerSlot: { ah: 12, pp: 4 },
     collationChainName: { ah: "Asset Hub", pp: "People" },
+    collationChainParaId: { ah: 1000, pp: 1004 },
     collationMaximumSlotsNumber: 128,
     collationOnlyMaximumSessions: 6,
   },
@@ -180,6 +182,7 @@ const networkSettings = {
     isCollationSessionRelayDefault: false,
     collationBlocksPerSlot: { ah: 6, pp: 6 },
     collationChainName: { ah: "Asset Hub", pp: "People" },
+    collationChainParaId: { ah: 1000, pp: 1004 },
     collationMaximumSlotsNumber: 128,
     collationOnlyMaximumSessions: 6,
   },
@@ -209,6 +212,7 @@ const networkSettings = {
     isCollationSessionRelayDefault: true,
     collationBlocksPerSlot: { ah: 12, pp: 12, bu: 4 },
     collationChainName: { ah: "Asset Hub", pp: "People", bu: "Bulletin" },
+    collationChainParaId: { ah: 1000, pp: 1004, bu: 1010 },
     collationMaximumSlotsNumber: 128,
     collationOnlyMaximumSessions: 6,
   },
@@ -323,6 +327,13 @@ export const getCollationBlocksPerSlot = (network, chainKey) =>
 
 export const getCollationChainName = (network, chainKey) =>
   networkSettings[network].collationChainName?.[chainKey];
+
+export const getCollationChainNameByParaId = (network, paraId) => {
+  const chainKey = Object.entries(
+    networkSettings[network].collationChainParaId ?? {},
+  ).find(([, id]) => id === Number(paraId))?.[0];
+  return chainKey ? getCollationChainName(network, chainKey) : undefined;
+};
 
 export const getSessionsPerEra = (network) =>
   networkSettings[network]?.sessionsPerEra;

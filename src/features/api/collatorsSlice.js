@@ -12,6 +12,7 @@ import { useDispatch, useSelector } from "react-redux";
 import apiSlice from "./apiSlice";
 import { socketActions } from "./socketSlice";
 import { calculateMCR } from "../../util/math";
+import { gradeByRatios } from "../../util/grade";
 import {
   extendedApi as sessionsApi,
   selectSessionsAll,
@@ -149,10 +150,22 @@ export const extendedApi = apiSlice.injectEndpoints({
         dispatch(message("unsubscribe_collator"));
       },
     }),
+    // grade of the collator in a system chain, calculated by the backend
+    getCollatorGradeByAddress: builder.query({
+      query: ({ address, chain_key, number_last_sessions }) => ({
+        url: `/collators/${address}/grade`,
+        params: { chain_key, number_last_sessions },
+      }),
+      providesTags: (result, error, arg) => [{ type: "Collators", id: arg }],
+    }),
   }),
 });
 
-export const { useGetCollatorsQuery, useGetCollatorQuery } = extendedApi;
+export const {
+  useGetCollatorsQuery,
+  useGetCollatorQuery,
+  useGetCollatorGradeByAddressQuery,
+} = extendedApi;
 
 export const socketCollatorsReceived = createAction(
   "collators/collatorsReceived",
@@ -632,4 +645,44 @@ export const selectAverageMcrByAddress = (state, address) => {
       : [];
   });
   return mcrs.length ? mcrs.reduce((a, b) => a + b, 0) / mcrs.length : 0;
+};
+
+// Grade of a collator given the grades of the chains where it collates:
+// - one chain: the grade of the backend
+// - more chains: from the MCR of the blocks of all the chains together
+//   (no weights by chain, since the chains of a collator have none)
+export const gradeByChainGrades = (grades) => {
+  if (grades.length === 1) {
+    return grades[0].grade ?? "-";
+  }
+  const produced = grades.reduce((a, g) => a + (g.produced_blocks_total ?? 0), 0);
+  const missed = grades.reduce((a, g) => a + (g.missed_blocks_total ?? 0), 0);
+  if (produced + missed === 0) {
+    return "-";
+  }
+  return gradeByRatios(undefined, undefined, calculateMCR(produced + missed, produced));
+};
+
+// Grade of a collator for the last sessions, in the chains where it collates
+// (`chainKeys`), from the grades loaded by `useGetCollatorGradeByAddressQuery`
+// with the same arguments
+export const selectCollatorGradeByAddress = (
+  state,
+  address,
+  chainKeys,
+  maxSessions,
+) => {
+  const queries = chainKeys.map((chain_key) =>
+    extendedApi.endpoints.getCollatorGradeByAddress.select({
+      address,
+      chain_key,
+      number_last_sessions: maxSessions,
+    })(state),
+  );
+  const isFetching = queries.some((q) => q.isLoading || q.isFetching);
+  const grades = queries.filter((q) => q.isSuccess && q.data).map((q) => q.data);
+  return {
+    isFetching,
+    grade: grades.length && !isFetching ? gradeByChainGrades(grades) : "-",
+  };
 };
