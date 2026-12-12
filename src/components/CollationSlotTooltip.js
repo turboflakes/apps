@@ -8,7 +8,7 @@ import Tooltip from "@mui/material/Tooltip";
 import { selectCollatorByChainAndAddress } from "../features/api/collatorsSlice";
 import { selectChainInfo, addressChanged } from "../features/chain/chainSlice";
 import { pageChanged, chainKeyChanged } from "../features/layout/layoutSlice";
-import { selectValProfileByAddress } from "../features/api/valProfilesSlice";
+import { selectCollatorIdentityByAddress } from "../features/api/collatorProfilesSlice";
 import { nameDisplayMiddle } from "../util/display";
 import { chainAddress } from "../util/crypto";
 
@@ -16,17 +16,15 @@ export function OwnerName({ address, chainKey, len = 16 }) {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const chainInfo = useSelector(selectChainInfo);
-  const valProfile = useSelector((state) =>
-    selectValProfileByAddress(state, address),
+  const identity = useSelector((state) =>
+    selectCollatorIdentityByAddress(state, address),
   );
   const isMetanode = useSelector(
     (state) =>
       selectCollatorByChainAndAddress(state, chainKey, address)?.kind === "v",
   );
   const name = nameDisplayMiddle(
-    valProfile?.identity
-      ? valProfile._identity
-      : (chainAddress(address, chainInfo?.ss58Format) ?? "-"),
+    identity ?? chainAddress(address, chainInfo?.ss58Format) ?? "-",
     len,
   );
 
