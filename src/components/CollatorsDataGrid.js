@@ -18,14 +18,12 @@ import IdentityFilter from "./IdentityFilter";
 import OnetWatermarkBox from "./OnetWatermarkBox";
 import { selectChainCollators } from "../features/api/collatorsSlice";
 import { useGetSlotCurrentQuery, selectSlotCurrentByChain } from "../features/api/slotsSlice";
-import { selectAll as selectValProfilesAll } from "../features/api/valProfilesSlice";
+import { selectCollatorsInsightsByChain } from "../features/api/collatorProfilesSlice";
 import {
   selectIdentityFilter,
   selectIsHistoryMode,
 } from "../features/layout/layoutSlice";
 import { selectChainInfo, selectChain } from "../features/chain/chainSlice";
-import { gradeByRatios } from "../util/grade";
-import { calculateMCR } from "../util/math";
 import { chainAddress } from "../util/crypto";
 import { stashDisplay } from "../util/display";
 import { getNetworkSS58Format } from "../constants";
@@ -171,7 +169,6 @@ export default function CollatorsDataGrid({ chainKey, chartsHidden, onToggleChar
   const slot = isHistoryMode ? undefined : liveSlot;
 
   const identityFilter = useSelector(selectIdentityFilter);
-  const profiles = useSelector(selectValProfilesAll);
   const [onlyMetanodes, setOnlyMetanodes] = React.useState(false);
   const [onlyLowGrades, setOnlyLowGrades] = React.useState(false);
   // low grades filter requested by the navigation (e.g. from the authorities box)
@@ -182,49 +179,17 @@ export default function CollatorsDataGrid({ chainKey, chartsHidden, onToggleChar
     }
   }, [location.state]);
 
-  const rows = React.useMemo(
-    () =>
-      collators.map((c) => {
-        // the collator that owns the open slot also counts it (the slot is
-        // not part of the session stats until it is closed)
-        const isOwner = !isUndefined(slot) && c.address === slot.address;
-        return {
-          ...c,
-          id: `${c.chain_key}_${c.address}`,
-          // grade of the closed slots only
-          grade: gradeByRatios(undefined, undefined, calculateMCR(c.eb, c.pb)),
-          // expected - authored, of the closed slots only
-          mb: c.eb - c.pb,
-          os: isOwner ? c.os + 1 : c.os,
-          pb: isOwner ? c.pb + (slot.ab?.length ?? 0) : c.pb,
-          pt: isOwner ? c.pt + slot.pt : c.pt,
-        };
-      }),
-    [collators, slot],
+  const rows = useSelector((state) =>
+    selectCollatorsInsightsByChain(state, chainKey, slot, identityFilter),
   );
 
   if (isUndefined(chainInfo) || !collators.length) {
     return <OnetWatermarkBox />;
   }
 
-  // filter by identity (when a profile is available) or by address
-  const filter = identityFilter?.toLowerCase();
-  const rowsByIdentity = !filter
-    ? rows
-    : rows.filter(
-        (c) =>
-          profiles
-            .find((p) => p.stash === c.address)
-            ?._identity?.toLowerCase()
-            .includes(filter) ||
-          c.address.toLowerCase().includes(filter) ||
-          chainAddress(c.address, chainInfo.ss58Format)
-            .toLowerCase()
-            .includes(filter),
-      );
   const metanodesCounter = rows.filter((c) => c.kind === "v").length;
   const lowGradesCounter = rows.filter((c) => c.grade === "F").length;
-  const rowsFiltered = rowsByIdentity
+  const rowsFiltered = rows
     .filter((c) => !onlyMetanodes || c.kind === "v")
     .filter((c) => !onlyLowGrades || c.grade === "F");
 

@@ -1,6 +1,11 @@
-import { createSlice, createEntityAdapter } from "@reduxjs/toolkit";
+import { createSlice, createEntityAdapter, createSelector } from "@reduxjs/toolkit";
+import isUndefined from "lodash/isUndefined";
 import apiSlice from "./apiSlice";
-import { matchCollatorsReceived } from "./collatorsSlice";
+import { matchCollatorsReceived, selectChainCollators } from "./collatorsSlice";
+import { selectChainInfo } from "../chain/chainSlice";
+import { gradeByRatios } from "../../util/grade";
+import { calculateMCR } from "../../util/math";
+import { chainAddress } from "../../util/crypto";
 import { selectValProfileByAddress } from "./valProfilesSlice";
 
 export const extendedApi = apiSlice.injectEndpoints({
@@ -81,3 +86,49 @@ export const selectCollatorIdentityByAddress = (state, address) => {
   const valProfile = selectValProfileByAddress(state, address);
   return valProfile?.identity ? valProfile._identity : undefined;
 };
+
+export const selectCollatorsInsightsByChain = createSelector(
+  [
+    (state, chainKey) => selectChainCollators(state, chainKey),
+    (_, __, slot) => slot,
+    (_, __, ___, identityFilter) => identityFilter,
+    (state) => state.collator_profiles.entities,
+    (state) => state.val_profiles.entities,
+    selectChainInfo,
+  ],
+  (collators, slot, identityFilter, collatorProfiles, valProfiles, chainInfo) => {
+    const filter = identityFilter?.toLowerCase();
+    return collators
+      .map((c) => {
+        const isOwner = !isUndefined(slot) && c.address === slot.address;
+        const identity =
+          collatorProfiles[c.address]?.identity
+            ? collatorProfiles[c.address]._identity
+            : valProfiles[c.address]?.identity
+              ? valProfiles[c.address]._identity
+              : undefined;
+        return {
+          ...c,
+          id: `${c.chain_key}_${c.address}`,
+          identity,
+          // grade of the closed slots only
+          grade: gradeByRatios(undefined, undefined, calculateMCR(c.eb, c.pb)),
+          // expected - authored, of the closed slots only
+          mb: c.eb - c.pb,
+          os: isOwner ? c.os + 1 : c.os,
+          pb: isOwner ? c.pb + (slot.ab?.length ?? 0) : c.pb,
+          pt: isOwner ? c.pt + slot.pt : c.pt,
+        };
+      })
+      .filter(
+        (c) =>
+          !filter ||
+          c.identity?.toLowerCase().includes(filter) ||
+          c.address.toLowerCase().includes(filter) ||
+          (!isUndefined(chainInfo) &&
+            chainAddress(c.address, chainInfo.ss58Format)
+              .toLowerCase()
+              .includes(filter)),
+      );
+  },
+);
