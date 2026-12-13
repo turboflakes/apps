@@ -36,6 +36,7 @@ import {
   selectAuthoredBlocksBySessions,
   selectDisputesBySessions,
   sessionHistoryChanged,
+  sessionHistoryRangeChanged,
   buildSessionIdsArrayHelper,
 } from "../features/api/sessionsSlice";
 import { gradeByRatios, collationScore } from "../util/grade";
@@ -373,7 +374,12 @@ export default function SessionHistoryTimelineChart({
 
   const handleClick = (state) => {
     const session = state?.activeLabel;
-    if (!isRange && !isUndefined(session) && historySession !== session) {
+    if (isUndefined(session)) {
+      return;
+    }
+    if (isRange) {
+      dispatch(sessionHistoryRangeChanged([session, session]));
+    } else if (historySession !== session) {
       dispatch(sessionHistoryChanged(session));
     }
   };
@@ -492,12 +498,14 @@ export default function SessionHistoryTimelineChart({
           <Bar
             dataKey="abPoints"
             stackId="points"
+            cursor="pointer"
             barSize={12}
             fill={theme.palette.semantics.grey}
           />
           <Bar
             dataKey="pvPoints"
             stackId="points"
+            cursor="pointer"
             barSize={12}
             shape={(props) => (
               <g>
@@ -529,6 +537,7 @@ export default function SessionHistoryTimelineChart({
             <Bar
               dataKey="collationPoints"
               stackId="points"
+              cursor="pointer"
               barSize={12}
               shape={(props) => (
                 <g>
@@ -636,6 +645,7 @@ export default function SessionHistoryTimelineChart({
             <Bar
               dataKey="disputes"
               yAxisId="rightDisputes"
+              cursor="pointer"
               barSize={12}
               shape={<Rectangle radius={[8, 8, 0, 0]} />}
             >
