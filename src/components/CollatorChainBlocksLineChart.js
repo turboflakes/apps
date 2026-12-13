@@ -36,7 +36,10 @@ const renderTooltip = (props) => {
         }}
       >
         <Typography component="div" variant="caption" color="inherit">
-          <b>{data.name} session {data.six.format()}</b>
+          <b>{data.name}</b>
+        </Typography>
+        <Typography component="div" variant="caption" color="inherit" paragraph>
+          Session {data.six.format()}
         </Typography>
         <Typography component="div" variant="caption" color="inherit">
           {data.pb.format()} authored of {data.eb.format()} expected blocks
