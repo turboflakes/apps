@@ -70,10 +70,9 @@ export default function ValGroupSection({address, sessionIndex}) {
     >
       <Box sx={{ display: "flex", justifyContent: "space-between" }}>
         <Box sx={{ p: 2 }}>
-          <Typography variant="h4" >Val. Group {groupId}</Typography>
+          <Typography variant={primary?.is_collator ? "h5" : "h4"} >Val. Group {groupId}</Typography>
           <Typography variant="subtitle" sx={{ color: theme.palette.grey[700] }}>At session {sessionIndex.format()}</Typography>
         </Box>
-        {primary?.is_collator ? <ChainToggle /> : null}
       </Box>
         <Grid container spacing={2}>
           <Grid item xs={2}>

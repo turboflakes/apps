@@ -16,6 +16,7 @@ import {
   Tooltip,
   ResponsiveContainer,
   Rectangle,
+  ReferenceArea,
 } from "recharts";
 import {
   selectSessionCurrent,
@@ -28,6 +29,7 @@ import {
   selectCollatorsSummaryLatest,
 } from "../features/api/collatorsSlice";
 import { selectChain } from "../features/chain/chainSlice";
+import { selectChainKey } from "../features/layout/layoutSlice";
 import {
   isCollationAvailable,
   isCollationChainAvailable,
@@ -114,6 +116,7 @@ export default function ValChainPointsChart({ address, sessionIndex }) {
   const theme = useTheme();
   const selectedChain = useSelector(selectChain);
   const currentSession = useSelector(selectSessionCurrent);
+  const chainKey = useSelector(selectChainKey);
   const isHistory = !isUndefined(sessionIndex);
   const session = isHistory ? sessionIndex : currentSession;
   const skip = !isCollationAvailable(selectedChain);
@@ -130,6 +133,9 @@ export default function ValChainPointsChart({ address, sessionIndex }) {
   if (isUndefined(validator)) {
     return null;
   }
+
+  const selectedName =
+    chainKey === "rc" ? "Relay" : getCollationChainName(selectedChain, chainKey);
 
   // all the chains of the network are always listed, with no points if there is no data
   const data = [
@@ -233,6 +239,12 @@ export default function ValChainPointsChart({ address, sessionIndex }) {
             tickLine={false}
             width={96}
             axisLine={{ stroke: theme.palette.grey[300], strokeWidth: 1 }}
+          />
+          <ReferenceArea
+            y1={selectedName}
+            y2={selectedName}
+            fill={theme.palette.grey[300]}
+            fillOpacity={0.5}
           />
           <Bar
             dataKey="missed"
