@@ -1,7 +1,9 @@
 import * as React from "react";
 import { useSelector, useDispatch } from "react-redux";
+import isEqual from "lodash/isEqual";
 import Box from "@mui/material/Box";
 import Spinner from "./Spinner";
+import { snapRangeToEras } from "../util/eras";
 import SessionSliderRange from "./SessionSliderRange";
 import { useGetSessionsQuery } from "../features/api/sessionsSlice";
 import {
@@ -52,20 +54,34 @@ export default function CollatorsHistoryRangeBox({
     selectCollatorsHistoryRange(state, chainKey),
   );
 
+  const snapRange = React.useCallback(
+    (newRange) => (isRelay ? snapRangeToEras(newRange, sessions) : newRange),
+    [isRelay, sessions],
+  );
+
   // by default the latest era (6 sessions) of the timeline is selected
   React.useEffect(() => {
     if (!range && sessions.length) {
       dispatch(
         collatorsHistoryRangeChanged({
           chainKey,
-          range: [
+          range: snapRange([
             sessions[Math.max(0, sessions.length - 6)].six,
             sessions[sessions.length - 1].six,
-          ],
+          ]),
         }),
       );
     }
-  }, [range, sessions, chainKey, dispatch]);
+  }, [range, sessions, chainKey, snapRange, dispatch]);
+
+  React.useEffect(() => {
+    if (range && sessions.length) {
+      const snapped = snapRange(range);
+      if (!isEqual(snapped, range)) {
+        dispatch(collatorsHistoryRangeChanged({ chainKey, range: snapped }));
+      }
+    }
+  }, [range, sessions, chainKey, snapRange, dispatch]);
 
   // loads the collators of the sessions of the range
   const isFetching = useCollatorsRange(
@@ -104,7 +120,10 @@ export default function CollatorsHistoryRangeBox({
           range={range}
           onRangeChange={(newRange) =>
             dispatch(
-              collatorsHistoryRangeChanged({ chainKey, range: newRange }),
+              collatorsHistoryRangeChanged({
+                chainKey,
+                range: snapRange(newRange),
+              }),
             )
           }
         />

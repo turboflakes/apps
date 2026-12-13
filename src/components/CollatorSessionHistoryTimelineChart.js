@@ -64,7 +64,7 @@ const renderTooltip = ({ active, payload }, identiy, theme) => {
       </Typography>
       <Typography component="div" variant="caption" color="inherit">
         <span
-          style={{ marginRight: "8px", color: theme.palette.grade[data.grade] }}
+          style={{ display: "inline-block", width: "16px", textAlign: "center", marginRight: "8px", color: theme.palette.grade[data.grade] }}
         >
           ❚
         </span>
@@ -72,18 +72,14 @@ const renderTooltip = ({ active, payload }, identiy, theme) => {
       </Typography>
       <Typography component="div" variant="caption" color="inherit">
         <span
-          style={{ marginRight: "8px", color: theme.palette.semantics.red }}
+          style={{ display: "inline-block", width: "16px", textAlign: "center", marginRight: "8px", color: theme.palette.semantics.red }}
         >
           ❚
         </span>
         Missed Blocks: <b>{data.mb.format()}</b>
       </Typography>
       <Typography component="div" variant="caption" color="inherit">
-        <span style={{ marginRight: "8px", visibility: "hidden" }}>❚</span>
-        Expected Blocks: <b>{data.eb.format()}</b>
-      </Typography>
-      <Typography component="div" variant="caption" color="inherit">
-        <span style={{ marginRight: "8px", color: theme.palette.primary.main }}>
+        <span style={{ display: "inline-block", width: "16px", textAlign: "center", marginRight: "8px", color: theme.palette.primary.main }}>
           ●
         </span>
         MCR: <b>{Math.round(data.mcr * 10000) / 10000}</b>
@@ -170,6 +166,10 @@ export default function CollatorSessionHistoryTimelineChart({
     selectCollatorIdentityByAddress(state, address),
   );
 
+  const collatorName = identity
+    ? nameDisplay(identity, 32)
+    : stashDisplay(address, 4);
+
   const data = sessions
     .filter((c) => !isUndefined(c.eb))
     .map((c) => {
@@ -202,7 +202,7 @@ export default function CollatorSessionHistoryTimelineChart({
       }}
     >
       <Box sx={{ mb: 2, minHeight: 42 }}>
-        <Typography variant="h6">History Timeline</Typography>
+        <Typography variant="h6">{collatorName} History Timeline</Typography>
         <Typography variant="subtitle2">
           {selected
             ? `Session ${selected.session.format()} at ${chainName} selected`
@@ -304,13 +304,7 @@ export default function CollatorSessionHistoryTimelineChart({
             cursor={{ fill: theme.palette.divider }}
             offset={24}
             wrapperStyle={{ zIndex: 100 }}
-            content={(props) => renderTooltip(
-                props,
-                identity
-                  ? nameDisplay(identity, 32)
-                  : stashDisplay(address, 4),
-                theme,
-              )}
+            content={(props) => renderTooltip(props, collatorName, theme)}
           />
           <Legend
             verticalAlign="top"

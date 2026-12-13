@@ -91,7 +91,7 @@ const renderTooltip = (props, identiy, theme) => {
                   <Typography component="div" variant="caption" color="inherit">
                     <span
                       style={{
-                        marginRight: "8px",
+                        display: "inline-block", width: "16px", textAlign: "center", marginRight: "8px",
                         color:
                           theme.palette.grade[data.collationGrade] ??
                           theme.palette.grey[700],
@@ -105,7 +105,7 @@ const renderTooltip = (props, identiy, theme) => {
                 <Typography component="div" variant="caption" color="inherit">
                   <span
                     style={{
-                      marginRight: "8px",
+                      display: "inline-block", width: "16px", textAlign: "center", marginRight: "8px",
                       color: theme.palette.grade[data.gradeValue],
                     }}
                   >
@@ -116,7 +116,7 @@ const renderTooltip = (props, identiy, theme) => {
                 <Typography component="div" variant="caption" color="inherit">
                   <span
                     style={{
-                      marginRight: "8px",
+                      display: "inline-block", width: "16px", textAlign: "center", marginRight: "8px",
                       color: theme.palette.secondary.main,
                     }}
                   >
@@ -127,7 +127,7 @@ const renderTooltip = (props, identiy, theme) => {
                 <Typography component="div" variant="caption" color="inherit">
                   <span
                     style={{
-                      marginRight: "8px",
+                      display: "inline-block", width: "16px", textAlign: "center", marginRight: "8px",
                       color: theme.palette.semantics.red,
                     }}
                   >
@@ -137,14 +137,14 @@ const renderTooltip = (props, identiy, theme) => {
                 </Typography>
                 {!isUndefined(data.collationMcr) ? (
                   <Typography component="div" variant="caption" color="inherit">
-                    <span style={{ marginRight: "8px", visibility: "hidden" }}>❚</span>
+                    <span style={{ display: "inline-block", width: "16px", textAlign: "center", marginRight: "8px", visibility: "hidden" }}>❚</span>
                     MCR: <b>{Math.round(data.collationMcr * 10000) / 10000}</b>
                   </Typography>
                 ) : null}
                 <Typography component="div" variant="caption" color="inherit">
                   <span
                     style={{
-                      marginRight: "8px",
+                      display: "inline-block", width: "16px", textAlign: "center", marginRight: "8px",
                       color: theme.palette.primary.main,
                     }}
                   >
@@ -155,7 +155,7 @@ const renderTooltip = (props, identiy, theme) => {
                 <Typography component="div" variant="caption" color="inherit">
                   <span
                     style={{
-                      marginRight: "8px",
+                      display: "inline-block", width: "16px", textAlign: "center", marginRight: "8px",
                       color: theme.palette.semantics.purple,
                     }}
                   >
@@ -167,7 +167,7 @@ const renderTooltip = (props, identiy, theme) => {
                 <Typography component="div" variant="caption" color="inherit">
                   <span
                     style={{
-                      marginRight: "8px",
+                      display: "inline-block", width: "16px", textAlign: "center", marginRight: "8px",
                       color: theme.palette.semantics.amber,
                     }}
                   >
@@ -179,7 +179,7 @@ const renderTooltip = (props, identiy, theme) => {
                 <Typography component="div" variant="caption" color="inherit">
                   <span
                     style={{
-                      marginRight: "8px",
+                      display: "inline-block", width: "16px", textAlign: "center", marginRight: "8px",
                       color: theme.palette.semantics.darkBlue,
                     }}
                   >
@@ -190,7 +190,7 @@ const renderTooltip = (props, identiy, theme) => {
                 <Typography component="div" variant="caption" color="inherit">
                   <span
                     style={{
-                      marginRight: "8px",
+                      display: "inline-block", width: "16px", textAlign: "center", marginRight: "8px",
                       color: theme.palette.semantics.blue,
                     }}
                   >
@@ -234,7 +234,7 @@ const renderTooltip = (props, identiy, theme) => {
                 <Typography component="div" variant="caption" color="inherit">
                   <span
                     style={{
-                      marginRight: "8px",
+                      display: "inline-block", width: "16px", textAlign: "center", marginRight: "8px",
                       color: theme.palette.secondary.main,
                     }}
                   >
@@ -245,7 +245,7 @@ const renderTooltip = (props, identiy, theme) => {
                 <Typography component="div" variant="caption" color="inherit">
                   <span
                     style={{
-                      marginRight: "8px",
+                      display: "inline-block", width: "16px", textAlign: "center", marginRight: "8px",
                       color: theme.palette.semantics.amber,
                     }}
                   >
@@ -267,7 +267,7 @@ const renderTooltip = (props, identiy, theme) => {
               <Typography component="div" variant="caption" color="inherit">
                 <span
                   style={{
-                    marginRight: "8px",
+                    display: "inline-block", width: "16px", textAlign: "center", marginRight: "8px",
                     color: theme.palette.semantics.amber,
                   }}
                 >
@@ -280,7 +280,7 @@ const renderTooltip = (props, identiy, theme) => {
                 <Typography component="div" variant="caption" color="inherit">
                   <span
                     style={{
-                      marginRight: "8px",
+                      display: "inline-block", width: "16px", textAlign: "center", marginRight: "8px",
                       color:
                         theme.palette.grade[data.collationGrade] ??
                         theme.palette.grey[700],
@@ -293,7 +293,7 @@ const renderTooltip = (props, identiy, theme) => {
               ) : null}
                 {!isUndefined(data.collationMcr) ? (
                   <Typography component="div" variant="caption" color="inherit">
-                    <span style={{ marginRight: "8px", visibility: "hidden" }}>❚</span>
+                    <span style={{ display: "inline-block", width: "16px", textAlign: "center", marginRight: "8px", visibility: "hidden" }}>❚</span>
                     MCR: <b>{Math.round(data.collationMcr * 10000) / 10000}</b>
                   </Typography>
                 ) : null}
@@ -475,6 +475,9 @@ export default function ValidatorSessionHistoryTimelineChart({
   const valProfile = useSelector((state) =>
     selectValProfileByAddress(state, address),
   );
+  const validatorName = nameDisplay(
+    !isUndefined(valProfile) ? valProfile._identity : "-",
+  );
   const paraSessions = useSelector((state) =>
     selectParaAuthoritySessionsByAddressAndSessions(
       state,
@@ -618,7 +621,7 @@ export default function ValidatorSessionHistoryTimelineChart({
         }}
       >
         <Box sx={{ minHeight: 42 }}>
-          <Typography variant="h6">History Timeline</Typography>
+          <Typography variant="h6">{validatorName} History Timeline</Typography>
           <Typography variant="subtitle2">
             Session {historySessionSelected.six.format()} at Era{" "}
             {historySessionSelected.eix.format()} selected
@@ -876,9 +879,7 @@ export default function ValidatorSessionHistoryTimelineChart({
             content={(props) =>
               renderTooltip(
                 props,
-                nameDisplay(
-                  !isUndefined(valProfile) ? valProfile._identity : "-",
-                ),
+                validatorName,
                 theme,
               )
             }
