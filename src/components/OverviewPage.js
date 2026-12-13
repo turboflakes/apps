@@ -17,6 +17,8 @@ import CollationAuthoritiesBox from './CollationAuthoritiesBox';
 import CollationBlocksBox from './CollationBlocksBox';
 import CollationEraPointsBox from './CollationEraPointsBox';
 import CollationPointsBox from './CollationPointsBox';
+import CollationSlotsBox from './CollationSlotsBox';
+import { selectIsCollationRelay } from '../features/api/collatorsSlice';
 import CollationGradesBox from './CollationGradesBox';
 import CollationSlotBox from './CollationSlotBox';
 import CollationHeader from './CollationHeader';
@@ -38,11 +40,11 @@ import {
 } from '../features/api/socketSlice'
 
 export default function OverviewPage({tab}) {
-  // const theme = useTheme();
   const dispatch = useDispatch();
   const isSocketConnected = useSelector(selectIsSocketConnected);
   const isLiveMode = useSelector(selectIsLiveMode);
   const selectedChain = useSelector(selectChain);
+  const isRelay = useSelector(selectIsCollationRelay);
   const selectedChainKey = useSelector(selectChainKey);
   const isCollatorsTab = tab === 1;
   const isNotSelected = (chainKey) => isCollatorsTab && selectedChainKey !== chainKey;
@@ -121,6 +123,63 @@ export default function OverviewPage({tab}) {
               const name = getCollationChainName(selectedChain, chainKey);
               const size = isCollatorsTab ? 3 : 4;
               const detailsSx = hiddenIfNotExpanded(chainKey);
+              const small = isCollatorsTab ? size - 1 : size;
+              const boxesByKey = {
+                authorities: [
+                  "authorities",
+                  isRelay ? size : small,
+                  <CollationAuthoritiesBox chainKey={chainKey} />,
+                ],
+                blocks: [
+                  "blocks",
+                  isRelay ? size : small,
+                  <CollationBlocksBox
+                    chainKey={chainKey}
+                    showAuthor={isCollatorsTab || chainKeys.length <= 2}
+                  />,
+                ],
+                grades: [
+                  "grades",
+                  isRelay ? size : small,
+                  <CollationGradesBox
+                    chainKey={chainKey}
+                    name={name.toLowerCase()}
+                  />,
+                ],
+                points: [
+                  "points",
+                  small,
+                  <CollationPointsBox chainKey={chainKey} />,
+                ],
+                slots: [
+                  "slots",
+                  small,
+                  <CollationSlotsBox chainKey={chainKey} />,
+                ],
+                eraPoints: [
+                  "era-points",
+                  small,
+                  <CollationEraPointsBox
+                    chainKey={chainKey}
+                    name={name.toLowerCase()}
+                  />,
+                ],
+              };
+              const { authorities, blocks, grades, points, slots, eraPoints } =
+                boxesByKey;
+              const boxes = isRelay
+                ? [
+                    authorities,
+                    blocks,
+                    points,
+                    ...(isCollatorsTab ? [slots, eraPoints] : []),
+                    grades,
+                  ]
+                : isCollatorsTab
+                  ? [authorities, grades, blocks, slots]
+                  : [authorities, blocks, slots, grades];
+
+              const laneSize = isCollatorsTab ? (isRelay ? 9 : 4) : 8;
               return (
                 <Grid item xs={12} md={columns} key={chainKey} sx={hiddenIfNotSelected(chainKey)}>
                   <Grid container spacing={1}>
@@ -132,22 +191,12 @@ export default function OverviewPage({tab}) {
                         {buttonChain === chainKey && hideButton}
                       </Box>
                     </Grid>
-                    <Grid item xs={12} md={size} sx={detailsSx}>
-                      <CollationAuthoritiesBox chainKey={chainKey} />
-                    </Grid>
-                    <Grid item xs={12} md={size} sx={detailsSx}>
-                      <CollationBlocksBox chainKey={chainKey} showAuthor={isCollatorsTab || chainKeys.length <= 2} />
-                    </Grid>
-                    <Grid item xs={12} md={size} sx={detailsSx}>
-                      <CollationPointsBox chainKey={chainKey} />
-                    </Grid>
-                    {isCollatorsTab && (<Grid item xs={12} md={3} sx={detailsSx}>
-                      <CollationEraPointsBox chainKey={chainKey} name={name.toLowerCase()} />
-                    </Grid>)}
-                    <Grid item xs={12} md={size} sx={detailsSx}>
-                      <CollationGradesBox chainKey={chainKey} name={name.toLowerCase()} />
-                    </Grid>
-                    <Grid item xs={12} md={isCollatorsTab ? 9 : 8} sx={detailsSx}>
+                    {boxes.map(([key, md, box]) => (
+                      <Grid item xs={12} md={md} key={key} sx={detailsSx}>
+                        {box}
+                      </Grid>
+                    ))}
+                    <Grid item xs={12} md={laneSize} sx={detailsSx}>
                       <CollationSlotBox chainKey={chainKey} />
                     </Grid>
                   </Grid>
