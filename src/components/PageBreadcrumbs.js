@@ -9,6 +9,7 @@ import { isValidAddress, addressSS58 } from "../util/crypto";
 import { stashDisplay } from "../util/display";
 import { pageChanged } from "../features/layout/layoutSlice";
 import { selectValProfileByAddress } from "../features/api/valProfilesSlice";
+import { selectCollatorProfileByAddress } from "../features/api/collatorProfilesSlice";
 
 const PAGE_LABELS = {
   insights: "INSIGHTS",
@@ -25,12 +26,18 @@ export default function PageBreadcrumbs() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const match = useMatch("/validator/:stash");
+  const valMatch = useMatch("/validator/:stash");
+  const colMatch = useMatch("/collator/:stash");
+  const match = valMatch ?? colMatch;
   const stash = match?.params?.stash;
   const address = isValidAddress(stash) ? addressSS58(stash) : undefined;
   const valProfile = useSelector((state) =>
     selectValProfileByAddress(state, address),
   );
+  const colProfile = useSelector((state) =>
+    selectCollatorProfileByAddress(state, address),
+  );
+  const profile = colMatch ? colProfile : valProfile;
   const currentPageLabel = PAGE_LABELS[pathname.replace("/", "")];
 
   // not shown in the dashboard
@@ -55,12 +62,12 @@ export default function PageBreadcrumbs() {
       />
       {match ? (
         <Typography variant="caption" color={theme.palette.grey[300]}>
-          VAL. PROFILE
+          {colMatch ? "COL. PROFILE" : "VAL. PROFILE"}
         </Typography>
       ) : null}
       {match ? (
         <Typography variant="caption" color={theme.palette.grey[700]}>
-          {valProfile?.identity ? valProfile._identity : stashDisplay(stash, 6)}
+          {profile?.identity ? profile._identity : stashDisplay(stash, 6)}
         </Typography>
       ) : currentPageLabel ? (
         <Typography variant="caption" color={theme.palette.grey[700]}>
