@@ -5,6 +5,8 @@ import isUndefined from "lodash/isUndefined";
 import Paper from "@mui/material/Paper";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
+import Tooltip from "@mui/material/Tooltip";
+import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import { DataGrid } from "@mui/x-data-grid";
 import {
   useGetSessionsQuery,
@@ -57,7 +59,17 @@ const defineColumns = (theme) => [
     align: "right",
     sortable: true,
     disableColumnMenu: true,
-    renderCell: (params) => params.row.session.format(),
+    renderCell: (params) =>
+      params.row.isCurrent ? (
+        <Tooltip title="current session" arrow>
+          <Box sx={{ display: "flex", alignItems: "center" }}>
+            <ChevronRightIcon sx={{ fontSize: 18, mr: 0.5 }} />
+            <b>{params.row.session.format()}</b>
+          </Box>
+        </Tooltip>
+      ) : (
+        params.row.session.format()
+      ),
   },
   {
     field: "grade",
@@ -212,6 +224,28 @@ export const useCollatorChainSessionsWindow = (
   };
 };
 
+export const useCollatorHistoryTotals = (address, chainKeys, maxSessions) => {
+  // Note: a chain where the address does not collate has no sessions
+  const sessions = ["ah", "pp", "bu"].flatMap((chainKey) =>
+    // eslint-disable-next-line react-hooks/rules-of-hooks
+    useCollatorChainSessions(
+      chainKeys.includes(chainKey) ? address : undefined,
+      chainKey,
+      maxSessions,
+      true,
+    ),
+  );
+  return sessions.reduce(
+    (acc, c) => ({
+      eb: acc.eb + (c.eb ?? 0),
+      pb: acc.pb + (c.pb ?? 0),
+      os: acc.os + (c.os ?? 0),
+      ms: acc.ms + (c.ms ?? 0),
+    }),
+    { eb: 0, pb: 0, os: 0, ms: 0 },
+  );
+};
+
 export default function CollatorChainDataGrid({
   address,
   chainKey,
@@ -252,6 +286,7 @@ export default function CollatorChainDataGrid({
     pb: c.pb,
     mb: isUndefined(c.eb) ? undefined : c.eb - c.pb,
     ms: c.ms,
+    isCurrent: !isHistory && c.session === currentSession,
   })).map((row) => {
     if (isHistory || row.session !== currentSession || isUndefined(row.pb)) {
       return row;

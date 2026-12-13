@@ -5,6 +5,8 @@ import isUndefined from "lodash/isUndefined";
 import Paper from "@mui/material/Paper";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
+import Tooltip from "@mui/material/Tooltip";
+import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import Select from "@mui/material/Select";
 import MenuItem from "@mui/material/MenuItem";
 import { DataGrid } from "@mui/x-data-grid";
@@ -79,7 +81,18 @@ const defineColumns = (theme, scope, onScopeChange, chainName) => [
         chainName={chainName}
       />
     ),
-    renderCell: (params) => params.row.session.format(),
+    // the current session has a chevron as prefix
+    renderCell: (params) =>
+      params.row.isCurrent ? (
+        <Tooltip title="current session" arrow>
+          <Box sx={{ display: "flex", alignItems: "center" }}>
+            <ChevronRightIcon sx={{ fontSize: 18, mr: 0.5 }} />
+            <b>{params.row.session.format()}</b>
+          </Box>
+        </Tooltip>
+      ) : (
+        params.row.session.format()
+      ),
   },
   {
     field: "grade",
@@ -238,8 +251,8 @@ export default function ValChainDataGrid({ address, chainKey, sessionIndex }) {
 
   const none = { pb: 0, pt: 0 };
   const relayRows = [
-    ...relayIds.map((six, i) =>
-      buildRow(
+    ...relayIds.map((six, i) => ({
+      ...buildRow(
         `relay_${six}`,
         six,
         "Relay",
@@ -248,11 +261,12 @@ export default function ValChainDataGrid({ address, chainKey, sessionIndex }) {
         !isHistory && six === currentSession ? open : none,
         !isHistory && six === currentSession && open.isOwner,
       ),
-    ),
+      isCurrent: !isHistory && six === currentSession,
+    })),
   ];
   const chainRows = [
-    ...chainIds.map((six, i) =>
-      buildRow(
+    ...chainIds.map((six, i) => ({
+      ...buildRow(
         `chain_${six}`,
         six,
         getCollationChainName(selectedChain, chainKey),
@@ -262,7 +276,8 @@ export default function ValChainDataGrid({ address, chainKey, sessionIndex }) {
         !isHistory && six === summary?.session ? open : none,
         !isHistory && six === summary?.session && open.isOwner,
       ),
-    ),
+      isCurrent: !isHistory && six === summary?.session,
+    })),
   ];
 
   const rows = [...(scope === "relay" ? relayRows : chainRows)]

@@ -180,3 +180,11 @@ export const calculateMCR = (expected, produced) => {
   }
   return (expected - produced) / expected
 }
+
+// Missed slots ratio of a collator: the slots owned (closed) with no blocks
+export const calculateMSR = (owned, missed) => {
+  if (!(owned > 0)) {
+    return undefined
+  }
+  return missed / owned
+}

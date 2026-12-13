@@ -1,9 +1,7 @@
 import * as React from "react";
 import { useSelector, shallowEqual } from "react-redux";
-import uniq from "lodash/uniq";
-import Paper from "@mui/material/Paper";
-import Box from "@mui/material/Box";
-import Typography from "@mui/material/Typography";
+import Grid from "@mui/material/Grid";
+import CollatorMetricBox from "./CollatorMetricBox";
 import { selectCollatorKindsByAddress } from "../features/api/collatorsSlice";
 import { selectChain } from "../features/chain/chainSlice";
 import { getCollationChainKeys, getCollationChainName } from "../constants";
@@ -15,7 +13,7 @@ const KINDS = {
   u: "Unknown",
 };
 
-export default function CollatorStateBox({ address }) {
+export default function CollatorStateBox({ address, size }) {
   const selectedChain = useSelector(selectChain);
   const chainKeys = getCollationChainKeys(selectedChain);
   const kinds = useSelector(
@@ -23,33 +21,31 @@ export default function CollatorStateBox({ address }) {
     shallowEqual,
   );
 
-  const status = uniq(kinds.map((kind) => KINDS[kind]).filter(Boolean));
-  const chainNames = chainKeys
-    .filter((_, i) => !!kinds[i])
-    .map((chainKey) => getCollationChainName(selectedChain, chainKey));
+  const byKind = Object.keys(KINDS)
+    .map((kind) => ({
+      kind,
+      chainNames: chainKeys
+        .filter((_, i) => kinds[i] === kind)
+        .map((chainKey) => getCollationChainName(selectedChain, chainKey)),
+    }))
+    .filter(({ chainNames }) => chainNames.length > 0);
 
   return (
-    <Paper
-      sx={{
-        p: 2,
-        display: "flex",
-        justifyContent: "space-between",
-        alignItems: "center",
-        width: "100%",
-        height: 96,
-        borderRadius: 3,
-        boxShadow: "rgba(149, 157, 165, 0.2) 0px 8px 24px",
-      }}
-    >
-      <Box sx={{ px: 1, display: "flex", flexDirection: "column" }}>
-        <Typography variant="caption">collator status</Typography>
-        <Typography variant="h5" sx={{ whiteSpace: "nowrap" }}>
-          {status.length ? status.join(" / ") : "-"}
-        </Typography>
-        <Typography variant="subtitle2" sx={{ whiteSpace: "nowrap" }}>
-          {chainNames.length ? `On ${chainNames.join(", ")}` : "\u00a0"}
-        </Typography>
-      </Box>
-    </Paper>
+    <Grid container spacing={2} justifyContent="flex-end">
+      {(byKind.length ? byKind : [{ kind: undefined, chainNames: [] }]).map(
+        ({ kind, chainNames }) => (
+          <Grid item xs={12} md={6} key={kind ?? "none"}>
+            <CollatorMetricBox
+              size={size}
+              caption="collator status"
+              value={KINDS[kind] ?? "-"}
+              subtitle={
+                chainNames.length ? `On ${chainNames.join(", ")}` : "\u00a0"
+              }
+            />
+          </Grid>
+        ),
+      )}
+    </Grid>
   );
 }

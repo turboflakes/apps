@@ -6,12 +6,16 @@ import Tooltip from "./Tooltip";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import { useTheme } from "@mui/material/styles";
 
+const SIZES = { sm: 80, md: 96 };
+
 export default function CollatorMetricBox({
   caption,
   value,
   subtitle,
   children,
   info,
+  // height of the box: sm (80) or md (96)
+  size = "sm",
 }) {
   const theme = useTheme();
   return (
@@ -23,7 +27,7 @@ export default function CollatorMetricBox({
         justifyContent: "space-between",
         alignItems: "center",
         width: "100%",
-        height: 80,
+        height: SIZES[size] ?? SIZES.sm,
         borderRadius: 3,
         boxShadow: "rgba(149, 157, 165, 0.2) 0px 8px 24px",
       }}
@@ -40,7 +44,7 @@ export default function CollatorMetricBox({
         <Typography variant="caption" sx={{ whiteSpace: "nowrap" }}>
           {caption}
         </Typography>
-        <Typography variant="h6" sx={{ width: "fit-content" }}>
+        <Typography variant={size === "md" ? "h5" : "h6"} sx={{ width: "fit-content" }}>
           {value}
         </Typography>
         {children ?? (

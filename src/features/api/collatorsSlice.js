@@ -11,7 +11,7 @@ import * as React from "react";
 import { useDispatch, useSelector } from "react-redux";
 import apiSlice from "./apiSlice";
 import { socketActions } from "./socketSlice";
-import { calculateMCR } from "../../util/math";
+import { calculateMCR, calculateMSR } from "../../util/math";
 import { gradeByRatios } from "../../util/grade";
 import {
   extendedApi as sessionsApi,
@@ -615,6 +615,19 @@ const selectCollatorsLatestByChain = (state, chainKey) =>
     selectCollatorsSummaryLatest(state, chainKey)?.session,
   );
 
+// Collator in the latest session of the system chain (undefined if none)
+export const selectCollatorLatestByChainAndAddress = (
+  state,
+  chainKey,
+  address,
+) =>
+  selectCollatorByChainSessionAndAddress(
+    state,
+    chainKey,
+    selectCollatorsSummaryLatest(state, chainKey)?.session,
+    address,
+  );
+
 export const selectCollatorKindsByAddress = (state, chainKeys, address) =>
   chainKeys.map(
     (chainKey) =>
@@ -645,6 +658,20 @@ export const selectAverageMcrByAddress = (state, address) => {
       : [];
   });
   return mcrs.length ? mcrs.reduce((a, b) => a + b, 0) / mcrs.length : 0;
+};
+
+// Average MSR of the collators of the system chains where the address is a
+// collator (0 if there are none)
+export const selectAverageMsrByAddress = (state, address) => {
+  const msrs = CHAIN_KEYS.flatMap((chainKey) => {
+    const collators = selectCollatorsLatestByChain(state, chainKey);
+    return collators.some((c) => c.address === address)
+      ? collators
+          .map((c) => calculateMSR(c.os, c.ms))
+          .filter((msr) => !isUndefined(msr))
+      : [];
+  });
+  return msrs.length ? msrs.reduce((a, b) => a + b, 0) / msrs.length : 0;
 };
 
 // Grade of a collator given the grades of the chains where it collates:

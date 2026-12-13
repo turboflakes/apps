@@ -6,42 +6,25 @@ import { mostRecent } from "./ValCollationBlocksBox";
 import { useAvgBlockTime } from "./AvgBlockTime";
 import { SELECT_BEST_BLOCK } from "./SessionElapsed";
 import { selectChain } from "../features/chain/chainSlice";
-import { getCollationChainName, isCollationChainAvailable } from "../constants";
-import {
-  useGetSlotCurrentQuery,
-  selectOpenSlotsBlocksByAddress,
-} from "../features/api/slotsSlice";
-import {
-  selectCollatorsSummaryLatest,
-  selectCollatorByChainSessionAndAddress,
-} from "../features/api/collatorsSlice";
+import { getCollationChainName } from "../constants";
+import { selectOpenSlotsBlocksByAddress } from "../features/api/slotsSlice";
+import { selectCollatorLatestByChainAndAddress } from "../features/api/collatorsSlice";
 
-export const useChainCurrent = (address, chainKeys, chainKey) => {
-  const selectedChain = useSelector(selectChain);
+const useChainCurrent = (address, chainKeys, chainKey) => {
   const isCollating = chainKeys.includes(chainKey);
-  useGetSlotCurrentQuery(
-    { chain_key: chainKey },
-    {
-      skip: !isCollating || !isCollationChainAvailable(selectedChain, chainKey),
-    },
+  const collator = useSelector(
+    (state) =>
+      isCollating
+        ? selectCollatorLatestByChainAndAddress(state, chainKey, address)
+        : undefined,
+    shallowEqual,
   );
-  const collator = useSelector((state) => {
-    const session = selectCollatorsSummaryLatest(state, chainKey)?.session;
-    return isCollating
-      ? selectCollatorByChainSessionAndAddress(
-          state,
-          chainKey,
-          session,
-          address,
-        )
-      : undefined;
-  }, shallowEqual);
   const best = useSelector(SELECT_BEST_BLOCK[chainKey]);
   const avgBlockTime = useAvgBlockTime(chainKey);
   return { chainKey, collator, lab: collator?.lab, best, avgBlockTime };
 };
 
-export default function CollatorBlocksBox({ address, chainKeys }) {
+export default function CollatorBlocksBox({ address, chainKeys, size }) {
   const selectedChain = useSelector(selectChain);
   const chains = [
     useChainCurrent(address, chainKeys, "ah"),
@@ -68,6 +51,7 @@ export default function CollatorBlocksBox({ address, chainKeys }) {
       caption="collation blocks"
       info="Collation blocks are the sum of the blocks authored in each chain where this collator collates, over the current session of each, including any open slot."
       value={total.format()}
+      size={size}
       subtitle={
         !isUndefined(last)
           ? `last #${last.lab} on ${getCollationChainName(selectedChain, last.chainKey)}`
