@@ -106,7 +106,7 @@ export const stakeDisplayNumber = (stake, networkDetails) => {
 };
 
 export const ratioToHex = (ratio, h = 353, l = 81) => {
-  return hslToHex(h, l, convertToPercentage(ratio, [0, 1]));
+  return hslToHex(h, l, limitLightness(convertToPercentage(ratio, [0, 1])));
 };
 
 export const commissionDisplay = (commission) => {
@@ -163,9 +163,11 @@ const convertToPercentage = (value, intervalIn) => {
   return ((value - minIn) * 100) / (maxIn - minIn);
 };
 
-// The lightness is limited so that no version is presented as white or black
+// The lightness is limited so that nothing is presented as white or black
+const limitLightness = (l) => Math.min(Math.max(l, 10), 90);
+
 const versionLightness = (n) =>
-  Math.min(Math.max(convertToPercentage(n, interval), 10), 90);
+  limitLightness(convertToPercentage(n, interval));
 
 export const versionToHex = (version) => {
   return hslToHex(210, 40, versionLightness(versionToNumber(version)));
