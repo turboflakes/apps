@@ -19,7 +19,7 @@ import { isCollationAvailable, getCollationChainName } from "../constants";
 import { gradeByRatios } from "../util/grade";
 import { calculateMCR } from "../util/math";
 
-const SIZE = 48;
+const SIZE = 52;
 const GRADES = ["A+", "A", "B+", "B", "C+", "C", "D+", "D", "F"];
 
 export default function CollationTopGradeBadge({ chainKey }) {

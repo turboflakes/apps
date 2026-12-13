@@ -228,7 +228,7 @@ export default function DashboardPage() {
                 <BestBlockAuthorArc />
               </Box>
               {getCollationChainKeys(selectedChain).reverse().map((chainKey, i) => {
-                const angle = ((90 + i * 34) * Math.PI) / 180;
+                const angle = ((90 + i * 36) * Math.PI) / 180;
                 return (
                   <Box
                     key={chainKey}
