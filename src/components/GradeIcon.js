@@ -27,13 +27,16 @@ const GRADES = {
   "-" : emptyGrade
 }
 
-export default function GradeIcon({sessionIndex, address, size = 96, maxSessions, collator}) {
+export default function GradeIcon({sessionIndex, address, size = 96, maxSessions, collator, current}) {
+
+  // `current`: `{grade, title}` of the validator in a session, already calculated
+  const preset = collator ?? current;
 
   // `collator`: `{grade, isFetching}` of a collator that is not a validator
-  const {data, isFetching, isSuccess, isError} = useGetValidatorGradeByAddressQuery({address, number_last_sessions: maxSessions}, {skip: !!collator});
+  const {data, isFetching, isSuccess, isError} = useGetValidatorGradeByAddressQuery({address, number_last_sessions: maxSessions}, {skip: !!preset});
 
-  if (collator) {
-    if (collator.isFetching) {
+  if (preset) {
+    if (preset.isFetching) {
       return (
         <Tooltip title={`Grade not available.`} arrow>
           <img src={GRADES['-']} style={{ width: "auto", height: size }} alt={`Grade not available.`}/>
@@ -41,8 +44,8 @@ export default function GradeIcon({sessionIndex, address, size = 96, maxSessions
       );
     }
     return (
-      <Tooltip title={`Collator grade for the last ${maxSessions} sessions.`} arrow>
-        <img src={GRADES[collator.grade] ?? GRADES['-']} style={{ width: "auto", height: size }} alt={`Grade: ${collator.grade}`}/>
+      <Tooltip title={preset.title ?? `Collator grade for the last ${maxSessions} sessions.`} arrow>
+        <img src={GRADES[preset.grade] ?? GRADES['-']} style={{ width: "auto", height: size }} alt={`Grade: ${preset.grade}`}/>
       </Tooltip>
     );
   }

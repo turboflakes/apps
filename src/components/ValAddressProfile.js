@@ -20,7 +20,10 @@ import {
   selectValProfileByAddress,
   useGetValidatorProfileByAddressQuery,
 } from "../features/api/valProfilesSlice";
-import { selectValidatorBySessionAndAddress } from "../features/api/validatorsSlice";
+import {
+  selectValidatorBySessionAndAddress,
+  selectValidatorGradeBySessionAndAddress,
+} from "../features/api/validatorsSlice";
 import { selectChain, selectChainInfo } from "../features/chain/chainSlice";
 import { selectIsLiveMode } from "../features/layout/layoutSlice";
 import { stakeDisplay, stashDisplay } from "../util/display";
@@ -54,6 +57,27 @@ export default function ValAddressProfile({
     selectValidatorBySessionAndAddress(state, sessionIndex, address),
   );
   const isMetanode = !!validator?.is_collator;
+  const liveGrade = useSelector((state) =>
+    selectValidatorGradeBySessionAndAddress(
+      state,
+      currentSession,
+      address,
+      true,
+    ),
+  );
+  const grades = [
+    {
+      label: "live",
+      current: {
+        grade: liveGrade,
+        title: "Validator grade for the current session.",
+      },
+    },
+    { label: "history" },
+  ];
+  if (!isLiveMode) {
+    grades.reverse();
+  }
   const [copied, setCopied] = React.useState(false);
   const handleCopy = () => {
     navigator.clipboard
@@ -198,23 +222,37 @@ export default function ValAddressProfile({
                   />
                 </Box>
               ) : null}
-              <Box
-                sx={{
-                  mr: theme.spacing(2),
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "left",
-                }}
-              >
-                {showGrade ? (
-                  <GradeIcon
-                    sessionIndex={sessionIndex}
-                    maxSessions={maxSessions}
-                    address={address}
-                    size={64}
-                  />
-                ) : null}
-              </Box>
+              {showGrade ? (
+                grades.map(({ label, current }, index) => (
+                  <Box
+                    key={label}
+                    sx={{
+                      width: index === 0 ? 64 : 40,
+                      mr: theme.spacing(2),
+                      display: "flex",
+                      flexDirection: "column",
+                      alignItems: "center",
+                    }}
+                  >
+                    <GradeIcon
+                      sessionIndex={sessionIndex}
+                      maxSessions={maxSessions}
+                      address={address}
+                      current={current}
+                      size={index === 0 ? 64 : 32}
+                    />
+                    <Typography
+                      sx={{ mt: 1 }}
+                      variant="caption"
+                      color={theme.palette.grey[800]}
+                    >
+                      {index === 0 ? <b>{label}</b> : label}
+                    </Typography>
+                  </Box>
+                ))
+              ) : (
+                <Box sx={{ mr: theme.spacing(2) }} />
+              )}
               {selectedChain !== "polkadot" ? (
                 <Box
                   sx={{

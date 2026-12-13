@@ -690,6 +690,27 @@ export const gradeByChainGrades = (grades) => {
   return gradeByRatios(undefined, undefined, calculateMCR(produced + missed, produced));
 };
 
+// Grade of a collator in the current session, in the chains where it collates
+// (`chainKeys`): the MCR of the latest session of each chain, as in the live
+// MCR box, pooled when it collates in more than one chain
+export const selectCollatorLiveGradeByAddress = (state, address, chainKeys) => {
+  const { eb, pb } = chainKeys.reduce(
+    (acc, chainKey) => {
+      const collator = selectCollatorLatestByChainAndAddress(
+        state,
+        chainKey,
+        address,
+      );
+      return { eb: acc.eb + (collator?.eb ?? 0), pb: acc.pb + (collator?.pb ?? 0) };
+    },
+    { eb: 0, pb: 0 },
+  );
+  return {
+    isFetching: false,
+    grade: gradeByRatios(undefined, undefined, calculateMCR(eb, pb)),
+  };
+};
+
 // Grade of a collator for the last sessions, in the chains where it collates
 // (`chainKeys`), from the grades loaded by `useGetCollatorGradeByAddressQuery`
 // with the same arguments

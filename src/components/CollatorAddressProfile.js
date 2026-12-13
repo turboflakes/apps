@@ -12,7 +12,11 @@ import {
   useGetCollatorProfileByAddressQuery,
 } from "../features/api/collatorProfilesSlice";
 import GradeIcon from "./GradeIcon";
-import { selectCollatorGradeByAddress } from "../features/api/collatorsSlice";
+import {
+  selectCollatorGradeByAddress,
+  selectCollatorLiveGradeByAddress,
+} from "../features/api/collatorsSlice";
+import { selectIsLiveMode } from "../features/layout/layoutSlice";
 import SectionDivider from "./SectionDivider";
 import { selectChainInfo } from "../features/chain/chainSlice";
 import { stashDisplay, stakeDisplay } from "../util/display";
@@ -34,11 +38,30 @@ export default function CollatorAddressProfile({
   const chainInfo = useSelector(selectChainInfo);
   const selectedChain = useSelector(selectChain);
   const candidacy = collatorProfile?.candidacy ?? [];
-  const collatorGrade = useSelector(
+  const isLiveMode = useSelector(selectIsLiveMode);
+
+  const historyGrade = useSelector(
     (state) =>
       selectCollatorGradeByAddress(state, address, chainKeys, maxSessions),
     shallowEqual,
   );
+  const liveGrade = useSelector(
+    (state) => selectCollatorLiveGradeByAddress(state, address, chainKeys),
+    shallowEqual,
+  );
+  const grades = [
+    {
+      label: "live",
+      collator: {
+        ...liveGrade,
+        title: "Collator grade for the current session.",
+      },
+    },
+    { label: "history", collator: historyGrade },
+  ];
+  if (!isLiveMode) {
+    grades.reverse();
+  }
   const [copied, setCopied] = React.useState(false);
 
   if (!chainInfo) {
@@ -113,20 +136,32 @@ export default function CollatorAddressProfile({
             </Box>
             <SectionDivider sx={{ my: 2 }} />
             <Box sx={{ display: "flex", width: "100%" }}>
-              <Box
-                sx={{
-                  mr: theme.spacing(2),
-                  display: "flex",
-                  flexDirection: "column",
-                }}
-              >
-                <GradeIcon
-                  address={address}
-                  maxSessions={maxSessions}
-                  collator={collatorGrade}
-                  size={64}
-                />
-              </Box>
+              {grades.map(({ label, collator }, index) => (
+                <Box
+                  key={label}
+                  sx={{
+                    width: index === 0 ? 64 : 40,
+                    mr: theme.spacing(2),
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "center",
+                  }}
+                >
+                  <GradeIcon
+                    address={address}
+                    maxSessions={maxSessions}
+                    collator={collator}
+                    size={index === 0 ? 64 : 32}
+                  />
+                  <Typography
+                    sx={{ mt: 1 }}
+                    variant="caption"
+                    color={theme.palette.grey[800]}
+                  >
+                    {index === 0 ? <b>{label}</b> : label}
+                  </Typography>
+                </Box>
+              ))}
               {candidacy.map(({ pid, deposit }) => (
                 <Box
                   key={pid}
