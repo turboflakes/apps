@@ -212,7 +212,7 @@ export default function ValAddressProfile({
                   sx={{
                     mr: theme.spacing(2),
                     display: "flex",
-                    alignItems: "center",
+                    alignItems: "flex-start",
                   }}
                 >
                   <img
@@ -227,10 +227,11 @@ export default function ValAddressProfile({
                   <Box
                     key={label}
                     sx={{
-                      width: index === 0 ? 64 : 40,
+                      width: index === 0 ? 64 : 48,
                       mr: theme.spacing(2),
                       display: "flex",
                       flexDirection: "column",
+                      justifyContent: index === 0 ? "flex-start" : "flex-end",
                       alignItems: "center",
                     }}
                   >

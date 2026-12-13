@@ -140,10 +140,11 @@ export default function CollatorAddressProfile({
                 <Box
                   key={label}
                   sx={{
-                    width: index === 0 ? 64 : 40,
+                    width: index === 0 ? 64 : 48,
                     mr: theme.spacing(2),
                     display: "flex",
                     flexDirection: "column",
+                    justifyContent: index === 0 ? "flex-start" : "flex-end",
                     alignItems: "center",
                   }}
                 >
