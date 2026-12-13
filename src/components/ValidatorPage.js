@@ -14,7 +14,7 @@ import ValHeaderBox from './ValHeaderBox';
 import ValBodySection from './ValBodySection';
 import ValCollatorSection from './ValCollatorSection';
 import PageMessage from './PageMessage';
-import { selectChainKey } from "../features/layout/layoutSlice";
+import { selectChainKey, chainKeyChanged } from "../features/layout/layoutSlice";
 import { isValidAddress, addressSS58 } from '../util/crypto'
 import {
   selectAddress,
@@ -82,6 +82,12 @@ export default function ValidatorPage() {
       dispatch(addressChanged(addressSS58(stash)));
     }
   }, [dispatch, stash, selectedAddress]);
+
+  React.useEffect(() => {
+    if (hasData && !isUndefined(validator) && !validator.is_collator && chainKey !== 'rc') {
+      dispatch(chainKeyChanged('rc'));
+    }
+  }, [dispatch, hasData, validator, chainKey]);
 
   React.useEffect(() => {
     if (hasData || isError) {
