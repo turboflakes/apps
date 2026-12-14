@@ -12,8 +12,10 @@ import {
 import { selectChain } from "../features/chain/chainSlice";
 import { isCollationAvailable } from "../constants";
 import CollationEmptyBox from "./CollationEmptyBox";
+import { useSessionElapsed } from "./SessionElapsed";
+import { elapsedDisplay } from "../util/display";
 
-export default function CollationSlotsBox({ chainKey, name }) {
+export default function CollationSlotsBox({ chainKey, name, showElapsed = false }) {
   const selectedChain = useSelector(selectChain);
   const isReady = isCollationAvailable(selectedChain);
 
@@ -27,6 +29,8 @@ export default function CollationSlotsBox({ chainKey, name }) {
   const slot = useSelector((state) =>
     selectSlotCurrentByChain(state, chainKey),
   );
+
+  const elapsed = useSessionElapsed(chainKey, summary?.session);
 
   if (!isReady || isUndefined(summary)) {
     return <CollationEmptyBox />;
@@ -64,7 +68,11 @@ export default function CollationSlotsBox({ chainKey, name }) {
           variant="subtitle2"
           sx={{ whiteSpace: "nowrap", lineHeight: 0.875 }}
         >
-          {`since session ${summary.session.format()}`}
+          {`since session ${summary.session.format()}${
+            showElapsed && !isUndefined(elapsed)
+              ? ` (~${elapsedDisplay(elapsed)} ago)`
+              : ""
+          }`}
         </Typography>
       </Box>
     </Paper>

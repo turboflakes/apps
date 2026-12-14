@@ -154,7 +154,10 @@ export default function OverviewPage({tab}) {
                 slots: [
                   "slots",
                   small,
-                  <CollationSlotsBox chainKey={chainKey} />,
+                  <CollationSlotsBox
+                    chainKey={chainKey}
+                    showElapsed={isCollatorsTab}
+                  />,
                 ],
                 eraPoints: [
                   "era-points",
