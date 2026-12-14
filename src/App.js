@@ -90,6 +90,22 @@ const ValidateChain = () => {
   return <Navigate to="/dashboard" />;
 };
 
+// The keys that zoom the page out in the browser of the visitor (`⌘ −` on
+// macOS, `Ctrl −` on the other desktops), undefined where there are none
+// (phones and tablets)
+const zoomOutKeys = () => {
+  const platform =
+    navigator.userAgentData?.platform ?? navigator.platform ?? "";
+  const agent = navigator.userAgent ?? "";
+  // NOTE: iPads report themselves as a Mac, with a touch screen
+  const isTouch =
+    /Android|iPhone|iPad|iPod|Mobi/i.test(agent) || navigator.maxTouchPoints > 1;
+  if (isTouch) {
+    return undefined;
+  }
+  return /Mac/i.test(platform) ? "⌘ −" : "Ctrl −";
+};
+
 const App = () => {
   useGetPkgQuery();
   useGetPointsSharesQuery();
@@ -127,21 +143,29 @@ const App = () => {
                 src={onetSVG}
                 style={{
                   margin: "32px",
-                  opacity: 0.1,
+                  opacity: 0.2,
                   width: 128,
                   height: 128,
                 }}
                 alt={"ONE-T"}
               />
-              <Typography variant="h6" color="secondary" align="center">
-                Reach a BIGGER screen to get full experience :)
+              <Typography sx={{
+                color: (theme) => theme.palette.grey[300],
+              }} variant="h6" align="center">
+                Reach a BIGGER screen :)
               </Typography>
-              <Typography variant="caption" color="secondary" align="center">
-                ONE-T is currently optimized for screens with a width of 1440
-                pixels or greater.
+              <Typography sx={{
+                color: (theme) => theme.palette.grey[300],
+              }} variant="caption" align="center">
+                {`ONE-T works from 1440 pixels wide.${
+                  zoomOutKeys()
+                    ? ` Zooming out with ${zoomOutKeys()} can help.`
+                    : ""
+                }`}
               </Typography>
             </React.Fragment>
           ) : null}
+          {/* TODO: Deprecate NOMI */}
           {selectedApp === "nomi" ? (
             <React.Fragment>
               <img
@@ -155,7 +179,7 @@ const App = () => {
                 alt={"NOMI"}
               />
               <Typography variant="h6" color="secondary" align="center">
-                Reach a BIGGER screen to get full experience :)
+                Reach a BIGGER screen :)
               </Typography>
               <Typography variant="caption" color="secondary" align="center">
                 NOMI is currently optimized for screens with a width of 1024
