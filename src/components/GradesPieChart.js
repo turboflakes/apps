@@ -34,15 +34,15 @@ export const renderGradeTooltip = (props, unit = "validators", title) => {
   return null;
 };
 
-export default function GradesPieChart({data, size, dark, showNetworkName, networkName, onClick, children}) {
+export default function GradesPieChart({data, size, dark, showNetworkName, networkName, onClick, centered, children}) {
   const theme = useTheme();
   return (
     <Box
         sx={{
           display: 'flex',
           flexDirection: 'column',
-          justifyContent: 'flex-end',
-          alignItems: 'flex-end',
+          justifyContent: centered ? 'center' : 'flex-end',
+          alignItems: centered ? 'center' : 'flex-end',
           width: size === "lg" ? 288 : (size === "md" ? 208 : 64),
         }}
         >

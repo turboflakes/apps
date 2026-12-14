@@ -17,6 +17,7 @@ import LayoutPage from "./components/LayoutPage";
 // import UnderMaintenancePage from "./components/UnderMaintenancePage";
 // ONE-T Pages
 import DashboardPage from "./components/DashboardPage";
+import GradesChartPage from "./components/GradesChartPage";
 import OverviewPage from "./components/OverviewPage";
 import ValidatorPage from "./components/ValidatorPage";
 import CollatorPage from "./components/CollatorPage";
@@ -213,6 +214,7 @@ const App = () => {
             <React.Fragment>
               <Route index element={<Navigate to="/dashboard" />} />
               <Route path="dashboard" element={<DashboardPage />} />
+              <Route path="grades" element={<GradesChartPage />} />
               <Route path="insights" element={<OverviewPage tab={0} />} />
               <Route path="parachains" element={<OverviewPage tab={2} />} />
               <Route path="val-groups" element={<OverviewPage tab={3} />} />

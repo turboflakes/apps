@@ -30,7 +30,6 @@ import {
   getNetworkName,
   getNetworkURL,
   isCollationAvailable,
-  isCollationSessionRelayDefault,
 } from "../constants";
 
 const SKILLS = [
@@ -197,7 +196,7 @@ export default function DashboardPage() {
                   >
                     {getNetworkName(selectedChain)}
                   </Link>
-                  {` network. Discover ${isCollationAvailable(selectedChain) && isCollationSessionRelayDefault(selectedChain) ? "Metanodes, Validators and Collators" : "Validators, Collators and Pools"}, monitor their performance, and explore historical and real-time analytics.`}
+                  {` network.`}
                   {` `}
                   <Link
                     component="button"

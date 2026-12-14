@@ -1,17 +1,12 @@
 import * as React from "react";
 import { useSelector } from "react-redux";
-import { useTheme } from "@mui/material/styles";
 import Box from "@mui/material/Box";
-import Typography from "@mui/material/Typography";
-import Tooltip from "./Tooltip";
 import { useOnetIdenticon } from "./OnetIdenticon";
 import {
   selectAuthorDisplayByAddress,
   useGetValidatorProfileByAddressQuery,
 } from "../features/api/valProfilesSlice";
 import { selectBestBlock } from "../features/api/blocksSlice";
-import { selectChain } from "../features/chain/chainSlice";
-import { getNetworkName } from "../constants";
 
 // the circles around the center of the identicon, the center one is left out
 const DOTS = 19;
@@ -29,10 +24,7 @@ export default function BestBlockAuthorArc({
   // the author and number of the best block
   const best = useSelector(selectBestBlock);
   const address = best?.author;
-  const blockNumber = best?.block_number;
   const { dots } = useOnetIdenticon(address);
-  const theme = useTheme();
-  const selectedChain = useSelector(selectChain);
   useGetValidatorProfileByAddressQuery(address, { skip: !address });
   const author = useSelector((state) =>
     selectAuthorDisplayByAddress(state, address),
@@ -44,18 +36,6 @@ export default function BestBlockAuthorArc({
 
   const size = (radius + DOT_RADIUS) * 2;
   const center = size / 2;
-
-  // the text goes clockwise from the last circle to the first one, so it reads
-  // upright on the right side. Its baseline is inside, to be centred on the arc
-  const textRadius = radius - 4;
-  const gap = 10;
-  const from = startAngle + (DOTS - 1) * step + gap;
-  const to = startAngle - gap + 360;
-  const point = (degrees) => {
-    const angle = (degrees * Math.PI) / 180;
-    return `${center + textRadius * Math.cos(angle)} ${center + textRadius * Math.sin(angle)}`;
-  };
-  const textPath = `M ${point(from)} A ${textRadius} ${textRadius} 0 ${to - from > 180 ? 1 : 0} 1 ${point(to)}`;
 
   return (
     <Box
@@ -84,47 +64,6 @@ export default function BestBlockAuthorArc({
           />
         );
       })}
-      <path id="best-block-author-arc" d={textPath} fill="none" />
-      <Tooltip
-        placement="top"
-        title={
-          <Box
-            sx={{
-              p: 1,
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "left",
-            }}
-          >
-            <Typography component="div" variant="caption">
-              <b>{getNetworkName(selectedChain)} Best Block</b>
-            </Typography>
-            <Typography component="div" variant="caption" gutterBottom>
-              #{blockNumber}
-            </Typography>
-            <Typography component="div" variant="caption">
-              Validator: <b>{author}</b>
-            </Typography>
-          </Box>
-        }
-      >
-        <text
-          fill={theme.typography.caption.color}
-          style={{
-            pointerEvents: "auto",
-            fontFamily: theme.typography.caption.fontFamily,
-            fontSize: "0.75rem",
-          }}
-        >
-          <textPath
-            href="#best-block-author-arc"
-            startOffset="50%"
-            textAnchor="middle"
-          >
-            #{blockNumber} by {author}
-          </textPath>
-        </text>
-      </Tooltip>
     </Box>
   );
 }

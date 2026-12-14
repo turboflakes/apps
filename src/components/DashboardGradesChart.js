@@ -19,7 +19,11 @@ const FIN_SPREAD = 62;
 
 const toRadians = (degrees) => (degrees * Math.PI) / 180;
 
-export default function DashboardGradesChart({ sessionIndex, onClick }) {
+export default function DashboardGradesChart({
+  sessionIndex,
+  onClick,
+  showLegend = true,
+}) {
   const theme = useTheme();
   const selectedChain = useSelector(selectChain);
   const badgeKeys = getCollationChainKeys(selectedChain).reverse();
@@ -50,7 +54,12 @@ export default function DashboardGradesChart({ sessionIndex, onClick }) {
       ];
 
   return (
-    <GradesBox sessionIndex={sessionIndex} size="lg" onClick={onClick}>
+    <GradesBox
+      sessionIndex={sessionIndex}
+      size="lg"
+      onClick={onClick}
+      showLegend={showLegend}
+    >
       <Box sx={{ position: "absolute", left: CHART_CENTER, top: CHART_CENTER }}>
         <BestBlockAuthorArc />
       </Box>
@@ -65,7 +74,7 @@ export default function DashboardGradesChart({ sessionIndex, onClick }) {
             height: 0,
             borderLeft: `${width}px solid transparent`,
             borderRight: `${width}px solid transparent`,
-            borderBottom: `${height}px solid ${theme.palette.grey[200]}`,
+            borderBottom: `${height}px solid ${theme.palette.primary.main}`,
             transform: `translate(-50%, -50%) rotate(${angle + Math.PI / 2}rad)`,
             pointerEvents: "none",
           }}

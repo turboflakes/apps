@@ -137,9 +137,6 @@ export default function CollationTopGradeBadge({ chainKey, showGrade = false }) 
           ) : null}
         </Box>
       )}
-      <Typography variant="caption" sx={{ mt: 0.5, whiteSpace: "nowrap" }}>
-        {name}
-      </Typography>
     </Box>
   );
 }

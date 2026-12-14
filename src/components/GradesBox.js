@@ -21,7 +21,13 @@ import { getNetworkName } from "../constants";
 
 const grades = ["A+", "A", "B+", "B", "C+", "C", "D+", "D", "F"];
 
-export default function GradesBox({ sessionIndex, size, onClick, children }) {
+export default function GradesBox({
+  sessionIndex,
+  size,
+  onClick,
+  showLegend = true,
+  children,
+}) {
   const theme = useTheme();
   const selectedChain = useSelector(selectChain);
   useGetValidatorsQuery(
@@ -107,59 +113,67 @@ export default function GradesBox({ sessionIndex, size, onClick, children }) {
         display: "flex",
         flexDirection: "column",
         width: "100%",
-        height: 320,
+        height: showLegend ? 320 : "auto",
       }}
     >
-      <Box sx={{ display: "flex" }}>
+      <Box
+        sx={{
+          display: "flex",
+          justifyContent: showLegend ? "start" : "center",
+        }}
+      >
         <GradesPieChart
           data={gradesData}
           size={size}
           onClick={onClick}
           showNetworkName
+          centered={!showLegend}
           networkName={getNetworkName(selectedChain)}
         >
           {children}
         </GradesPieChart>
-        <Box
-          sx={{ ml: 4, display: "flex", flexDirection: "column", width: 144 }}
-        >
-          <Box sx={{ ml: 1, display: "flex" }}>
-            <Tooltip
-              disableFocusListener
-              placement="bottom-end"
-              componentsProps={{ tooltip: { sx: { maxWidth: 480 } } }}
-              title={<GradesInfoBox />}
-            >
-              <InfoOutlinedIcon
-                fontSize="small"
-                sx={{ color: theme.palette.action.active }}
-              />
-            </Tooltip>
-          </Box>
-          <List dense>
-            {gradesData.map((g, i) => (
-              <ListItem
-                key={i}
-                secondaryAction={
-                  <Typography variant="caption">{`${Math.round(g.value * 100) / 100}%`}</Typography>
-                }
+        {showLegend ? (
+          <Box
+            sx={{ ml: 4, display: "flex", flexDirection: "column", width: 144 }}
+          >
+            <Box sx={{ ml: 1, display: "flex" }}>
+              <Tooltip
+                disableFocusListener
+                placement="bottom-end"
+                componentsProps={{ tooltip: { sx: { maxWidth: 480 } } }}
+                title={<GradesInfoBox />}
               >
-                <ListItemIcon sx={{ minWidth: "24px" }}>
-                  <Box
-                    sx={{
-                      width: "8px",
-                      height: "8px",
-                      borderRadius: "50%",
-                      bgcolor: theme.palette.grade[g.name],
-                      display: "inline-block",
-                    }}
-                  ></Box>
-                </ListItemIcon>
-                <ListItemText sx={{ m: 0 }} primary={`${g.name}`} />
-              </ListItem>
-            ))}
-          </List>
-        </Box>
+                <InfoOutlinedIcon
+                  fontSize="small"
+                  sx={{ color: theme.palette.action.active }}
+                />
+              </Tooltip>
+            </Box>
+            <List dense>
+              {gradesData.map((g, i) => (
+                <ListItem
+                  key={i}
+                  secondaryAction={
+                    <Typography variant="caption">{`${Math.round(g.value * 100) / 100}%`}</Typography>
+                  }
+                >
+                  <ListItemIcon sx={{ minWidth: "24px" }}>
+                    <Box
+                      sx={{
+                        width: "8px",
+                        height: "8px",
+                        borderRadius: "50%",
+                        bgcolor: theme.palette.grade[g.name],
+                        display: "inline-block",
+                      }}
+                    ></Box>
+                  </ListItemIcon>
+                  <ListItemText sx={{ m: 0 }} primary={`${g.name}`} />
+                </ListItem>
+              ))}
+            </List>
+          </Box>
+        ) : null}
       </Box>
     </Box>
   );
