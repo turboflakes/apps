@@ -1,9 +1,9 @@
 import { createAction, isAnyOf } from "@reduxjs/toolkit";
 import apiSlice from "./apiSlice";
 import { socketActions } from "./socketSlice";
-import { selectSlotCurrentAH } from "./slotsAHSlice";
-import { selectSlotCurrentPP } from "./slotsPPSlice";
-import { selectSlotCurrentBU } from "./slotsBUSlice";
+import { selectSlotCurrentAH, selectAllSlotsAH } from "./slotsAHSlice";
+import { selectSlotCurrentPP, selectAllSlotsPP } from "./slotsPPSlice";
+import { selectSlotCurrentBU, selectAllSlotsBU } from "./slotsBUSlice";
 
 export const extendedApi = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
@@ -59,6 +59,18 @@ export const selectSlotCurrentByChain = (state, chainKey) =>
     pp: selectSlotCurrentPP,
     bu: selectSlotCurrentBU,
   })[chainKey]?.(state);
+
+// Latest slot of a system chain owned by the address, the open one included
+// (undefined if none is loaded)
+export const selectSlotLastByChainAndAddress = (state, chainKey, address) => {
+  const slots = {
+    ah: selectAllSlotsAH,
+    pp: selectAllSlotsPP,
+    bu: selectAllSlotsBU,
+  }[chainKey]?.(state);
+  // the slots are sorted by index
+  return [...(slots ?? [])].reverse().find((slot) => slot.address === address);
+};
 
 // Open slots owned by the address in the system chains
 const selectOpenSlotsByAddress = (state, address) =>

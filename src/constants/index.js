@@ -42,6 +42,7 @@ const networkSettings = {
     coreAssignmentsTarget: 240,
     blocksPerSessionTarget: 2400,
     sessionsPerDayTarget: 6,
+    sessionsPerEra: 6,
     cores: 80,
     poolIds: [process.env.REACT_APP_POLKADOT_POOL_ID_1],
     chains: prodParasPolkadot,
@@ -62,11 +63,17 @@ const networkSettings = {
         image: galenWEBP,
       },
     ],
-    isCollationAvailable: false,
     isDNAvailable: false,
     isTestNetwork: false,
     stepUnits: 1000,
     stepMultiplier: 10,
+    isCollationAvailable: true,
+    isCollationSessionRelayDefault: false,
+    collationBlocksPerSlot: { ah: 12, pp: 12, bu: 4 },
+    collationChainName: { ah: "Asset Hub", pp: "People", bu: "Bulletin" },
+    collationChainParaId: { ah: 1000, pp: 1004, bu: 1010 },
+    collationMaximumSlotsNumber: 128,
+    collationOnlyMaximumSessions: 6,
   },
   kusama: {
     name: "Kusama",
@@ -82,6 +89,7 @@ const networkSettings = {
     coreAssignmentsTarget: 60,
     blocksPerSessionTarget: 600,
     sessionsPerDayTarget: 24,
+    sessionsPerEra: 6,
     cores: 100,
     poolIds: [
       process.env.REACT_APP_KUSAMA_POOL_ID_1,
@@ -135,11 +143,17 @@ const networkSettings = {
         image: fofoWEBP,
       },
     ],
-    isCollationAvailable: false,
     isDNAvailable: false,
     isTestNetwork: false,
     stepUnits: 1,
     stepMultiplier: 50,
+    isCollationAvailable: true,
+    isCollationSessionRelayDefault: false,
+    collationBlocksPerSlot: { ah: 12, pp: 4 },
+    collationChainName: { ah: "Asset Hub", pp: "People" },
+    collationChainParaId: { ah: 1000, pp: 1004 },
+    collationMaximumSlotsNumber: 128,
+    collationOnlyMaximumSessions: 6,
   },
   paseo: {
     name: "Paseo",
@@ -155,15 +169,22 @@ const networkSettings = {
     coreAssignmentsTarget: 60,
     blocksPerSessionTarget: 600,
     sessionsPerDayTarget: 24,
+    sessionsPerEra: 6,
     cores: 40,
     poolIds: [],
     chains: prodParasPaseo,
     validators: [],
-    isCollationAvailable: false,
     isDNAvailable: false,
     isTestNetwork: true,
     stepUnits: 1000,
     stepMultiplier: 25,
+    isCollationAvailable: true,
+    isCollationSessionRelayDefault: false,
+    collationBlocksPerSlot: { ah: 6, pp: 6 },
+    collationChainName: { ah: "Asset Hub", pp: "People" },
+    collationChainParaId: { ah: 1000, pp: 1004 },
+    collationMaximumSlotsNumber: 128,
+    collationOnlyMaximumSessions: 6,
   },
   westend: {
     name: "Westend",
@@ -178,17 +199,22 @@ const networkSettings = {
     coreAssignmentsTarget: 60,
     blocksPerSessionTarget: 600,
     sessionsPerDayTarget: 24,
+    sessionsPerEra: 6,
     cores: 20,
     poolIds: [process.env.REACT_APP_WESTEND_POOL_ID_1],
     chains: prodParasWestend,
     validators: [],
-    isCollationAvailable: true,
-    collationBlocksPerSlot: { ah: 12, pp: 12, bu: 4 },
-    collationChainName: { ah: "Asset Hub", pp: "People", bu: "Bulletin" },
     isDNAvailable: false,
     isTestNetwork: true,
     stepUnits: 10,
     stepMultiplier: 1,
+    isCollationAvailable: true,
+    isCollationSessionRelayDefault: true,
+    collationBlocksPerSlot: { ah: 12, pp: 12, bu: 4 },
+    collationChainName: { ah: "Asset Hub", pp: "People", bu: "Bulletin" },
+    collationChainParaId: { ah: 1000, pp: 1004, bu: 1010 },
+    collationMaximumSlotsNumber: 128,
+    collationOnlyMaximumSessions: 6,
   },
 };
 
@@ -279,11 +305,38 @@ export const isDNAvailable = (network) =>
 export const isCollationAvailable = (network) =>
   networkSettings[network].isCollationAvailable;
 
+export const isCollationSessionRelayDefault = (network) =>
+  networkSettings[network].isCollationSessionRelayDefault;
+
+export const getCollationChainKeys = (network) =>
+  isCollationAvailable(network)
+    ? Object.keys(networkSettings[network].collationChainName ?? {})
+    : [];
+
+export const isCollationChainAvailable = (network, chainKey) =>
+  getCollationChainKeys(network).includes(chainKey);
+
+export const getCollationMaximumSlotsNumber = (network) =>
+  networkSettings[network].collationMaximumSlotsNumber;
+
+export const getCollationOnlyMaximumSessions = (network) =>
+  networkSettings[network].collationOnlyMaximumSessions;
+
 export const getCollationBlocksPerSlot = (network, chainKey) =>
   networkSettings[network].collationBlocksPerSlot?.[chainKey];
 
 export const getCollationChainName = (network, chainKey) =>
   networkSettings[network].collationChainName?.[chainKey];
+
+export const getCollationChainNameByParaId = (network, paraId) => {
+  const chainKey = Object.entries(
+    networkSettings[network].collationChainParaId ?? {},
+  ).find(([, id]) => id === Number(paraId))?.[0];
+  return chainKey ? getCollationChainName(network, chainKey) : undefined;
+};
+
+export const getSessionsPerEra = (network) =>
+  networkSettings[network]?.sessionsPerEra;
 
 export const isTestNetwork = (network) =>
   networkSettings[network].isTestNetwork;

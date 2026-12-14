@@ -6,15 +6,19 @@ import Typography from "@mui/material/Typography";
 import {
   useGetCollatorsQuery,
   selectCollatorsSummaryLatest,
+  selectIsCollationRelay,
 } from "../features/api/collatorsSlice";
 import { selectChain } from "../features/chain/chainSlice";
 import {
-  selectIsHistoryMode,
   pageChanged,
   chainKeyChanged,
   collationHiddenChanged,
 } from "../features/layout/layoutSlice";
-import { isCollationAvailable } from "../constants";
+import {
+  isCollationAvailable,
+  getCollationChainKeys,
+  getCollationMaximumSlotsNumber,
+} from "../constants";
 import SessionBoxHeader from "./SessionBoxHeader";
 import FinalizedBlockBoxHeader from "./FinalizedBlockBoxHeader";
 import FinalityLagBoxHeader from "./FinalityLagBoxHeader";
@@ -27,8 +31,7 @@ export default function CollationHeader({ chainKey, name, isCollatorsTab }) {
   const [searchParams] = useSearchParams();
   const selectedChain = useSelector(selectChain);
   const isReady = isCollationAvailable(selectedChain);
-
-  const isHistoryMode = useSelector(selectIsHistoryMode);
+  const isRelay = useSelector(selectIsCollationRelay);
 
   const summary = useSelector((state) =>
     selectCollatorsSummaryLatest(state, chainKey),
@@ -55,9 +58,6 @@ export default function CollationHeader({ chainKey, name, isCollatorsTab }) {
     navigate(query ? `/collators?${query}` : "/collators");
   };
 
-  // the lane is shorter (fewer slots) when there are fewer boxes to its right
-  const isLaneFullWidth = !(isCollatorsTab && !isHistoryMode);
-
   const title = (
     <Typography
       ml={2}
@@ -73,14 +73,23 @@ export default function CollationHeader({ chainKey, name, isCollatorsTab }) {
       {name}
     </Typography>
   );
-  const lane = isLaneFullWidth ? (
-    <CollationSlotsLane chainKey={chainKey} numberSlots={48} hideTitle={false} />
-  ) : (
-    <CollationSlotsLane chainKey={chainKey} numberSlots={128} hideTitle={false} />
+  const maximumSlots = getCollationMaximumSlotsNumber(selectedChain);
+  const numberSlots = isCollatorsTab
+    ? maximumSlots
+    : Math.min(
+        maximumSlots,
+        Math.floor(144 / getCollationChainKeys(selectedChain).length),
+      );
+  const lane = (
+    <CollationSlotsLane
+      chainKey={chainKey}
+      numberSlots={numberSlots}
+      hideTitle={false}
+    />
   );
   const boxes = (
     <Box sx={{ display: "flex", alignItems: "center" }}>
-      {isCollatorsTab ? <SessionBoxHeader chain_key={chainKey} /> : null}
+      {isCollatorsTab ? <SessionBoxHeader chain_key={isRelay ? "rc" : chainKey} /> : null}
       <FinalizedBlockBoxHeader chain_key={chainKey} />
       <FinalityLagBoxHeader chain_key={chainKey} />
       {isCollatorsTab ? <AvgBlockTimeBoxHeader chain_key={chainKey} /> : null}

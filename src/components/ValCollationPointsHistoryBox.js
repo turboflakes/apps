@@ -1,7 +1,7 @@
 import * as React from "react";
 import { useSelector, shallowEqual } from "react-redux";
 import isUndefined from "lodash/isUndefined";
-import ValCollationMetricBox from "./ValCollationMetricBox";
+import CollatorMetricBox from "./CollatorMetricBox";
 import {
   useGetValidatorsQuery,
   selectCollationSummaryByAddressAndSessions,
@@ -35,7 +35,7 @@ export default function ValCollationPointsHistoryBox({
   }
 
   return (
-    <ValCollationMetricBox
+    <CollatorMetricBox
       caption="collation points (x̅)"
       value={
         isFetching || isUndefined(collation)

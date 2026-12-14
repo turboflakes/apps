@@ -34,7 +34,7 @@ export const renderGradeTooltip = (props, unit = "validators", title) => {
   return null;
 };
 
-export default function GradesPieChart({data, size, dark, showNetworkName, tooltipTitle, onClick, children}) {
+export default function GradesPieChart({data, size, dark, showNetworkName, networkName, onClick, children}) {
   const theme = useTheme();
   return (
     <Box
@@ -130,7 +130,7 @@ export default function GradesPieChart({data, size, dark, showNetworkName, toolt
               <Tooltip
                 cursor={{fill: 'transparent'}}
                 wrapperStyle={{ zIndex: 100 }}
-                content={(props) => renderGradeTooltip(props, "validators", tooltipTitle)} />
+                content={(props) => renderGradeTooltip(props, "validators", networkName)} />
             </PieChart>
             {children}
         </Box>

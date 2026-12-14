@@ -16,6 +16,7 @@ import {
   Tooltip,
   ResponsiveContainer,
   Rectangle,
+  ReferenceArea,
 } from "recharts";
 import {
   selectSessionCurrent,
@@ -28,17 +29,17 @@ import {
   selectCollatorsSummaryLatest,
 } from "../features/api/collatorsSlice";
 import { selectChain } from "../features/chain/chainSlice";
-import { isCollationAvailable } from "../constants";
+import { selectChainKey } from "../features/layout/layoutSlice";
+import {
+  isCollationAvailable,
+  isCollationChainAvailable,
+  getCollationChainKeys,
+  getCollationChainName,
+} from "../constants";
 import { elapsedDisplay } from "../util/display";
 import { gradeByRatios } from "../util/grade";
 import { calculateMVR, calculateBUR, calculateMCR } from "../util/math";
 import { useSessionElapsed } from "./SessionElapsed";
-
-const CHAINS = [
-  ["ah", "Asset Hub"],
-  ["pp", "People"],
-  ["bu", "Bulletin"],
-];
 
 const renderTooltip = (props, theme) => {
   const { active, payload } = props;
@@ -78,8 +79,14 @@ const renderTooltip = (props, theme) => {
 };
 
 export function useChainOpenSlot(address, chainKey, skip) {
-  useGetCollatorsQuery({ chain_key: chainKey, stats: true }, { skip });
-  useGetSlotCurrentQuery({ chain_key: chainKey }, { skip });
+  const selectedChain = useSelector(selectChain);
+  const isSkipped =
+    skip || !isCollationChainAvailable(selectedChain, chainKey);
+  useGetCollatorsQuery(
+    { chain_key: chainKey, stats: true },
+    { skip: isSkipped },
+  );
+  useGetSlotCurrentQuery({ chain_key: chainKey }, { skip: isSkipped });
   const summary = useSelector((state) =>
     selectCollatorsSummaryLatest(state, chainKey),
   );
@@ -109,6 +116,7 @@ export default function ValChainPointsChart({ address, sessionIndex }) {
   const theme = useTheme();
   const selectedChain = useSelector(selectChain);
   const currentSession = useSelector(selectSessionCurrent);
+  const chainKey = useSelector(selectChainKey);
   const isHistory = !isUndefined(sessionIndex);
   const session = isHistory ? sessionIndex : currentSession;
   const skip = !isCollationAvailable(selectedChain);
@@ -126,7 +134,10 @@ export default function ValChainPointsChart({ address, sessionIndex }) {
     return null;
   }
 
-  // all the chains are always listed, with no points if there is no data
+  const selectedName =
+    chainKey === "rc" ? "Relay" : getCollationChainName(selectedChain, chainKey);
+
+  // all the chains of the network are always listed, with no points if there is no data
   const data = [
     {
       name: "Relay",
@@ -152,7 +163,8 @@ export default function ValChainPointsChart({ address, sessionIndex }) {
             ] ?? theme.palette.grey[300])
           : theme.palette.grey[300],
     },
-    ...CHAINS.map(([chainKey, name]) => {
+    ...getCollationChainKeys(selectedChain).map((chainKey) => {
+      const name = getCollationChainName(selectedChain, chainKey);
       const { paraId, pt, pointsPerBlock } = open[chainKey];
       const stats = validator.collation_stats?.[paraId];
       const expected =
@@ -227,6 +239,12 @@ export default function ValChainPointsChart({ address, sessionIndex }) {
             tickLine={false}
             width={96}
             axisLine={{ stroke: theme.palette.grey[300], strokeWidth: 1 }}
+          />
+          <ReferenceArea
+            y1={selectedName}
+            y2={selectedName}
+            fill={theme.palette.grey[300]}
+            fillOpacity={0.5}
           />
           <Bar
             dataKey="missed"

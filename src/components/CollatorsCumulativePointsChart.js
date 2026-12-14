@@ -1,10 +1,11 @@
 import * as React from "react";
 import { useSelector, shallowEqual } from "react-redux";
 import { useTheme } from "@mui/material/styles";
-import isUndefined from "lodash/isUndefined";
 import Paper from "@mui/material/Paper";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
+import IconButton from "@mui/material/IconButton";
+import SwapHorizIcon from "@mui/icons-material/SwapHoriz";
 import {
   LineChart,
   Line,
@@ -15,17 +16,15 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import OnetWatermarkBox from "./OnetWatermarkBox";
-import {
-  useGetSlotsQuery,
-  useGetSlotCurrentQuery,
-  selectSlotCurrentByChain,
-} from "../features/api/slotsSlice";
+import { useGetSlotsQuery } from "../features/api/slotsSlice";
 import { selectAllSlotsAH } from "../features/api/slotsAHSlice";
 import { selectAllSlotsPP } from "../features/api/slotsPPSlice";
 import { selectAllSlotsBU } from "../features/api/slotsBUSlice";
-import { selectCollatorsSummaryLatest } from "../features/api/collatorsSlice";
 import { selectChain } from "../features/chain/chainSlice";
-import { isCollationAvailable } from "../constants";
+import {
+  isCollationAvailable,
+  getCollationMaximumSlotsNumber,
+} from "../constants";
 
 // 1200 -> 1.2K
 const compact = new Intl.NumberFormat("en", { notation: "compact" });
@@ -67,53 +66,28 @@ const renderTooltip = (props) => {
   return null;
 };
 
-export default function CollatorsCumulativePointsChart({ chainKey }) {
+export default function CollatorsCumulativePointsChart({ chainKey, onSwitch }) {
   const theme = useTheme();
   const selectedChain = useSelector(selectChain);
   const skip = !isCollationAvailable(selectedChain);
-  useGetSlotCurrentQuery({ chain_key: chainKey }, { skip });
-  const summary = useSelector((state) =>
-    selectCollatorsSummaryLatest(state, chainKey),
-  );
-  const session = summary?.session;
-  const openIx = useSelector(
-    (state) => selectSlotCurrentByChain(state, chainKey)?.ix,
-  );
-
-  const requested = React.useRef({});
-  const sslix = summary?.stats?.sslix;
-  if (
-    (requested.current.session !== session ||
-      requested.current.chainKey !== chainKey) &&
-    !isUndefined(sslix) &&
-    !isUndefined(openIx)
-  ) {
-    requested.current = { chainKey, session, count: openIx - sslix + 2 };
-  }
+  const maximumSlots = getCollationMaximumSlotsNumber(selectedChain);
   useGetSlotsQuery(
-    { chain_key: chainKey, number_last_slots: requested.current.count },
-    {
-      skip:
-        skip ||
-        isUndefined(session) ||
-        requested.current.session !== session ||
-        requested.current.chainKey !== chainKey,
-    },
+    { chain_key: chainKey, number_last_slots: maximumSlots },
+    { skip },
   );
   const slots = useSelector(
     (state) => selectSlots[chainKey]?.(state) ?? [],
     shallowEqual,
   );
-  // the slots are sorted by `ix`
   let total = 0;
   const data = slots
-    .filter((slot) => slot.session === session)
+    .slice(-maximumSlots)
     .map((slot) => {
       total += slot.pt ?? 0;
       return { ix: slot.ix, pt: slot.pt ?? 0, total };
     });
 
-  if (isUndefined(session) || !data.length) {
+  if (!data.length) {
     return (
       <Box
         sx={{
@@ -132,6 +106,7 @@ export default function CollatorsCumulativePointsChart({ chainKey }) {
   return (
     <Paper
       sx={{
+        position: "relative",
         p: 2,
         display: "flex",
         flexDirection: "column",
@@ -141,10 +116,10 @@ export default function CollatorsCumulativePointsChart({ chainKey }) {
         boxShadow: "rgba(149, 157, 165, 0.2) 0px 8px 24px",
       }}
     >
-      <Box sx={{ px: 1, mb: 1 }}>
+      <Box>
         <Typography variant="h6">Cumulative points</Typography>
         <Typography variant="subtitle2" sx={{ height: 16 }}>
-          {`${total.format()} points in total from ${slots.length} slots`}
+          {`${total.format()} points in the last ${data.length} slots`}
         </Typography>
       </Box>
       <Box sx={{ flex: 1, minHeight: 0 }}>
@@ -187,6 +162,14 @@ export default function CollatorsCumulativePointsChart({ chainKey }) {
           </LineChart>
         </ResponsiveContainer>
       </Box>
+      {/* top right corner of the box */}
+      {onSwitch && (
+        <Box sx={{ position: "absolute", top: 8, right: 8, display: "flex" }}>
+          <IconButton aria-label="switch-to-blocks" onClick={onSwitch}>
+            <SwapHorizIcon fontSize="small" />
+          </IconButton>
+        </Box>
+      )}
     </Paper>
   );
 }

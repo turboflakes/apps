@@ -28,6 +28,7 @@ import {
   selectCollatorByChainSessionAndAddress,
   selectCollatorsSummaryLatest,
   selectEraChainSessionIds,
+  selectIsCollationRelay,
   loadChainSessions,
   loadEraChainSessions,
   selectEraCollatorsPoints,
@@ -37,7 +38,7 @@ import { useGetSessionByIndexQuery } from "../features/api/sessionsSlice";
 import { useChainOpenSlot } from "./ValChainPointsChart";
 import { useSessionElapsed } from "./SessionElapsed";
 
-const MAX_BUCKETS = 10;
+const MAX_BUCKETS = 8;
 
 function useChainSessionPoints(address, chainKey) {
   const selectedChain = useSelector(selectChain);
@@ -60,8 +61,7 @@ function useChainSessionPoints(address, chainKey) {
   return { chainSession, points, avg, diff };
 }
 
-// Groups the points of the collators in equal width buckets
-const toBuckets = (values) => {
+export const toBuckets = (values) => {
   if (!values.length) {
     return [];
   }
@@ -81,7 +81,7 @@ const toBuckets = (values) => {
   });
 };
 
-const renderTooltip = (props, name) => {
+export const renderTooltip = (props, name, unit = "collator") => {
   const { active, payload } = props;
   if (active && payload && payload.length) {
     const data = payload[0] && payload[0].payload;
@@ -100,7 +100,7 @@ const renderTooltip = (props, name) => {
           <b>Bucket points</b>
         </Typography>
         <Typography component="div" variant="caption" color="inherit">
-          [{data.label}]: {data.collators} {data.collators === 1 ? "collator" : "collators"}
+          [{data.label}]: {data.collators} {data.collators === 1 ? unit : `${unit}s`}
         </Typography>
         {data.isStash ? (
           <>
@@ -130,8 +130,9 @@ export default function ValChainPointsHistogramChart({
     address,
     chainKey,
   );
+  const isRelay = useSelector(selectIsCollationRelay);
   const elapsed = useSessionElapsed(
-    chainKey,
+    isRelay ? "rc" : chainKey,
     isHistory ? undefined : chainSession,
   );
 

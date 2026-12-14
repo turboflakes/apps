@@ -1,9 +1,15 @@
 import * as React from "react";
-import { useSelector } from "react-redux";
+import { useSelector, shallowEqual } from "react-redux";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import { selectChain } from "../features/chain/chainSlice";
-import { isCollationAvailable } from "../constants";
+import { selectCollatorsSummaryLatest } from "../features/api/collatorsSlice";
+import { selectPointsShares } from "../features/api/pointsSharesSlice";
+import {
+  isCollationAvailable,
+  getCollationChainKeys,
+  getCollationChainName,
+} from "../constants";
 
 // Content of the grades info tooltip.
 // The collation ratios are described if `collation` is true. It defaults to
@@ -11,6 +17,25 @@ import { isCollationAvailable } from "../constants";
 export default function GradesInfoBox({ collation }) {
   const selectedChain = useSelector(selectChain);
   const isCollation = collation ?? isCollationAvailable(selectedChain);
+  // share of each chain in the grade of a metanode, in % of the total
+  const pointsShares = useSelector(selectPointsShares);
+  const paraIds = useSelector(
+    (state) =>
+      getCollationChainKeys(selectedChain).map(
+        (chainKey) => selectCollatorsSummaryLatest(state, chainKey)?.para_id,
+      ),
+    shallowEqual,
+  );
+  const shares = pointsShares
+    ? [
+        ["Relay", pointsShares.relay],
+        ...getCollationChainKeys(selectedChain).map((chainKey, i) => [
+          getCollationChainName(selectedChain, chainKey),
+          pointsShares.paras[paraIds[i]],
+        ]),
+      ].filter(([, share]) => share > 0)
+    : [];
+  const total = shares.reduce((acc, [, share]) => acc + share, 0);
   return (
     <Box sx={{ p: 1 }}>
       <Typography variant="caption">
@@ -35,8 +60,20 @@ export default function GradesInfoBox({ collation }) {
           <br />
           <i>RATIO (collators) = 1 - MCR</i>
           <br />
-          <i>RATIO (metanodes) = 1 - (0.6*MVR + 0.15*BUR + 0.25*MCR)</i>
+          <i>RATIO (metanodes) = RATIO (validators) * (1 - W) + (1 - MCR) * W</i>
           <br />
+          <i>W = collation share of the grade, by chains collated</i>
+          <br />
+          <i>MCR = average of the MCR of each chain collated, by its share</i>
+          <br />
+          {total > 0 ? (
+            <i>
+              {`Shares: ${shares
+                .map(([name, share]) => `${name} ${Math.round((share * 100) / total)}%`)
+                .join(", ")}`}
+            </i>
+          ) : null}
+          {total > 0 ? <br /> : null}
         </>
       ) : (
         <>
@@ -45,6 +82,7 @@ export default function GradesInfoBox({ collation }) {
         </>
       )}
       <i>BVR = 1 - MVR</i>
+      <br />
       <br />
       <i>Backing Votes Ratio (BVR)</i>
       <br />

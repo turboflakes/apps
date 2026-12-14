@@ -8,7 +8,6 @@ import Typography from "@mui/material/Typography";
 import Container from "@mui/material/Container";
 import Link from "@mui/material/Link";
 import NetworkPulseChart from "./NetworkPulseChart";
-import BestBlockAuthorArc from "./BestBlockAuthorArc";
 import NetTotalStakedBox from "./NetTotalStakedBox";
 import NetLastRewardBox from "./NetLastRewardBox";
 import HistoryErasMenu from "./HistoryErasMenu";
@@ -16,9 +15,8 @@ import ValidatorsRankingBox from "./ValidatorsRankingBox";
 import PoolsValidatorsRankingBox from "./PoolsValidatorsRankingBox";
 import NetVerticalTabs from "./NetVerticalTabs";
 import CollationChainsSlotsLane from "./CollationChainsSlotsLane";
-import GradesBox from "./GradesBox";
+import DashboardGradesChart from "./DashboardGradesChart";
 import NetPoolHistoryBox from "./NetPoolHistoryBox";
-import CollationTopGradeBadge from "./CollationTopGradeBadge";
 import onetSVG from "../assets/onet.svg";
 import { selectSessionCurrent } from "../features/api/sessionsSlice";
 import {
@@ -32,9 +30,8 @@ import {
   getNetworkName,
   getNetworkURL,
   isCollationAvailable,
+  isCollationSessionRelayDefault,
 } from "../constants";
-
-const CHAIN_KEYS = ["bu", "pp", "ah"];
 
 const SKILLS = [
   "explorer",
@@ -200,7 +197,7 @@ export default function DashboardPage() {
                   >
                     {getNetworkName(selectedChain)}
                   </Link>
-                  {` network. Discover ${isCollationAvailable(selectedChain) ? "Metanodes, Validators and Collators" : "Validators and Nomination pools"}, monitor their performance, and explore historical and real-time analytics.`}
+                  {` network. Discover ${isCollationAvailable(selectedChain) && isCollationSessionRelayDefault(selectedChain) ? "Metanodes, Validators and Collators" : "Validators, Collators and Pools"}, monitor their performance, and explore historical and real-time analytics.`}
                   {` `}
                   <Link
                     component="button"
@@ -219,32 +216,12 @@ export default function DashboardPage() {
               </Box>
             </Box>
           </Grid>
+
           <Grid sx={{ mt: 8 }} item xs={5}>
-            <GradesBox
+            <DashboardGradesChart
               sessionIndex={currentSession}
-              size="lg"
               onClick={handleGradesClick}
-            >
-              <Box sx={{ position: "absolute", left: 136, top: 136 }}>
-                <BestBlockAuthorArc />
-              </Box>
-              {isCollationAvailable(selectedChain) && CHAIN_KEYS.map((chainKey, i) => {
-                const angle = ((90 + i * 34) * Math.PI) / 180;
-                return (
-                  <Box
-                    key={chainKey}
-                    sx={{
-                      position: "absolute",
-                      left: 136 + 138 * Math.cos(angle),
-                      top: 136 + 138 * Math.sin(angle),
-                      transform: "translate(-50%, -24px)",
-                    }}
-                  >
-                    <CollationTopGradeBadge chainKey={chainKey} />
-                  </Box>
-                );
-              })}
-            </GradesBox>
+            />
           </Grid>
 
           <Grid item xs={12} sx={{ my: 2 }}>

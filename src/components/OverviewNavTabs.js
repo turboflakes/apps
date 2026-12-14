@@ -30,7 +30,11 @@ const tabPages = [
 
 const PROFILE_TAB = 6;
 
-export default function OverviewNavTabs({ tab, isProfile = false }) {
+export default function OverviewNavTabs({
+  tab,
+  isProfile = false,
+  profileLabel = "Val. Profile",
+}) {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const selectedChain = useSelector(selectChain);
@@ -56,7 +60,7 @@ export default function OverviewNavTabs({ tab, isProfile = false }) {
     >
       {isProfile ? (
         <Tab
-          label="Val. Profile"
+          label={profileLabel}
           value={PROFILE_TAB}
           disableRipple
           disableFocusRipple

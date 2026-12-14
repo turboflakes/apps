@@ -19,10 +19,10 @@ import { isCollationAvailable, getCollationChainName } from "../constants";
 import { gradeByRatios } from "../util/grade";
 import { calculateMCR } from "../util/math";
 
-const SIZE = 48;
+const SIZE = 58;
 const GRADES = ["A+", "A", "B+", "B", "C+", "C", "D+", "D", "F"];
 
-export default function CollationTopGradeBadge({ chainKey }) {
+export default function CollationTopGradeBadge({ chainKey, showGrade = false }) {
   const theme = useTheme();
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -104,7 +104,7 @@ export default function CollationTopGradeBadge({ chainKey }) {
               cx="50%"
               cy="50%"
               outerRadius={SIZE / 2}
-              innerRadius={SIZE / 2 - 10}
+              innerRadius={SIZE / 2 - 14}
               startAngle={90}
               endAngle={-270}
               stroke="none"
@@ -120,19 +120,21 @@ export default function CollationTopGradeBadge({ chainKey }) {
               content={(props) => renderGradeTooltip(props, "collators", name)}
             />
           </PieChart>
-          <Typography
-            variant="caption"
-            sx={{
-              position: "absolute",
-              top: "50%",
-              left: "50%",
-              transform: "translate(-50%, -50%)",
-              color: theme.palette.primary.main,
-              pointerEvents: "none",
-            }}
-          >
-            {top[0]}
-          </Typography>
+          {showGrade ? (
+            <Typography
+              variant="caption"
+              sx={{
+                position: "absolute",
+                top: "50%",
+                left: "50%",
+                transform: "translate(-50%, -50%)",
+                color: theme.palette.primary.main,
+                pointerEvents: "none",
+              }}
+            >
+              {top[0]}
+            </Typography>
+          ) : null}
         </Box>
       )}
       <Typography variant="caption" sx={{ mt: 0.5, whiteSpace: "nowrap" }}>

@@ -24,10 +24,7 @@ import {
 } from '../features/api/valProfilesSlice';
 import { nameDisplay } from '../util/display'
 import { selectChain } from '../features/chain/chainSlice';
-import { isCollationAvailable } from '../constants';
-
-// sessions of an era
-const SESSIONS_PER_ERA = 6;
+import { isCollationAvailable, getSessionsPerEra } from '../constants';
 
 const renderTooltip = (props, theme) => {
   const { active, payload } = props;
@@ -73,6 +70,7 @@ export default function ValTotalPointsHistoryBox({address, maxSessions, showDark
   const allPointsPerAuthority = useSelector(state => selectPointsPerAuthorityBySessions(state, historySessionIds), shallowEqual);
   const valProfile = useSelector(state => selectValProfileByAddress(state, address));
   const selectedChain = useSelector(selectChain);
+  const sessionsPerEra = getSessionsPerEra(selectedChain);
 
   if (!isSuccess || !isSessionSuccess || isUndefined(valProfile)) {
     return null
@@ -89,16 +87,16 @@ export default function ValTotalPointsHistoryBox({address, maxSessions, showDark
 
   const relayPoints = filtered.map(v => ((v.auth.ep - v.auth.sp) > 0 ? v.auth.ep - v.auth.sp : 0)).reduce((a, b) => a + b, 0);
   const collationPoints = validators.map(collationOf).reduce((a, b) => a + b, 0);
-  const avgPoints = Math.round((relayPoints + collationPoints) / (active.length / SESSIONS_PER_ERA));
-  const avgRelayPoints = filtered.length ? Math.round(relayPoints / (filtered.length / SESSIONS_PER_ERA)) : 0;
+  const avgPoints = Math.round((relayPoints + collationPoints) / (active.length / sessionsPerEra));
+  const avgRelayPoints = filtered.length ? Math.round(relayPoints / (filtered.length / sessionsPerEra)) : 0;
 
   const knownPoints = allPointsPerAuthority.filter(v => !isUndefined(v));
-  const avgAll = !!knownPoints.length ? Math.round(knownPoints.reduce((a, b) => a + b, 0) / (knownPoints.length / SESSIONS_PER_ERA)) : 0;
+  const avgAll = !!knownPoints.length ? Math.round(knownPoints.reduce((a, b) => a + b, 0) / (knownPoints.length / sessionsPerEra)) : 0;
 
   const diff = !!avgAll && !!avgRelayPoints ? Math.round(((avgRelayPoints * 100 / avgAll) - 100) * 10) / 10 : 0;
 
   const data = [
-    {name: nameDisplay(valProfile._identity, 12), value: avgPoints, valueQty: Math.round(filtered.length / SESSIONS_PER_ERA), avg: avgAll, avgQty: Math.round(knownPoints.length / SESSIONS_PER_ERA)},
+    {name: nameDisplay(valProfile._identity, 12), value: avgPoints, valueQty: Math.round(filtered.length / sessionsPerEra), avg: avgAll, avgQty: Math.round(knownPoints.length / sessionsPerEra)},
   ];
 
   return (
@@ -121,7 +119,7 @@ export default function ValTotalPointsHistoryBox({address, maxSessions, showDark
         <Typography variant="h5" color={showDark ? theme.palette.text.secondary : 'default'}>
           {!isUndefined(avgPoints) ? avgPoints.format() : '-'}
         </Typography>
-        <Tooltip title={`${Math.abs(diff)}% ${Math.sign(diff) > 0 ? 'more' : 'less'} than the average of Era Points collected by all Authorities of the last ${Math.round(knownPoints.length / SESSIONS_PER_ERA)} eras.`} arrow>
+        <Tooltip title={`${Math.abs(diff)}% ${Math.sign(diff) > 0 ? 'more' : 'less'} than the average of Era Points collected by all Authorities of the last ${Math.round(knownPoints.length / sessionsPerEra)} eras.`} arrow>
           <Typography variant="subtitle2" sx={{ whiteSpace: 'nowrap',
             lineHeight: 0.875,
             color: Math.sign(diff) > 0 ? theme.palette.semantics.green : theme.palette.semantics.red }}>

@@ -23,7 +23,6 @@ import GridIdentityLink from "./GridIdentityLink";
 import IdentityFilter from "./IdentityFilter";
 import InsightsInfoLegend from "./InsightsInfoLegend";
 import OnetWatermarkBox from "./OnetWatermarkBox";
-import { gradeByRatios } from "../util/grade";
 import { commissionDisplayNumber, commissionDisplay } from "../util/display";
 import { selectValidatorsInsightsBySessions } from "../features/api/validatorsSlice";
 import { selectSessionHistoryRangeIds } from "../features/api/sessionsSlice";
@@ -38,6 +37,7 @@ import { stakeDisplay, scoreDisplay, versionDisplay } from "../util/display";
 import { chainAddress } from "../util/crypto";
 import {
   isCollationAvailable,
+  isCollationSessionRelayDefault,
 } from "../constants";
 
 // preset groups of columns, toggled together
@@ -114,17 +114,14 @@ const defineColumns = (theme, chainInfo, chain) => {
     {
       field: "grade",
       headerName: "Grade",
+      description: "Grade of the sessions selected, weighted towards the recent ones.",
       width: 64,
       headerAlign: "right",
       align: "left",
       sortable: false,
       disableColumnMenu: true,
       renderCell: (params) => {
-        const gradeValue = gradeByRatios(
-          params.row.mvr,
-          params.row.bur,
-          params.row.mcr,
-        );
+        const gradeValue = params.row.grade;
         if (gradeValue !== "-") {
           return (
             <Box>
@@ -424,7 +421,7 @@ const defineColumns = (theme, chainInfo, chain) => {
 };
 
 export default function ValidatorsHistoryDataGrid({
-  isFetching,
+  isFetching = false,
   chartsHidden,
   onToggleCharts,
 }) {
@@ -468,16 +465,10 @@ export default function ValidatorsHistoryDataGrid({
     ? rows.filter((v) => v.disputes > 0)
     : rowsFiltered1;
   const rowsFiltered4 = onlyLowGrades
-    ? rows.filter((v) =>
-        !isNull(v.mvr) && !isNull(v.bur)
-          ? gradeByRatios(v.mvr, v.bur) === "F"
-          : false,
-      )
+    ? rows.filter((v) => !isNull(v.mvr) && v.grade === "F")
     : rowsFiltered3;
-  const gradeFsCounter = rowsFiltered1.filter((v) =>
-    !isNull(v.mvr) && !isNull(v.bur)
-      ? gradeByRatios(v.mvr, v.bur) === "F"
-      : false,
+  const gradeFsCounter = rowsFiltered1.filter(
+    (v) => !isNull(v.mvr) && v.grade === "F",
   ).length;
   const disputesCounter = rows.filter((v) => v.disputes > 0).length;
 
@@ -494,7 +485,7 @@ export default function ValidatorsHistoryDataGrid({
       : columns.filter((c) => c.field !== "commission");
 
   // collation columns are only available for the networks that support it
-  columns = isCollationAvailable(selectedChain)
+  columns = isCollationAvailable(selectedChain) && isCollationSessionRelayDefault(selectedChain)
     ? columns
     : columns.filter(
         (c) => c.field !== "mcr" && !c.field.startsWith("collation_"),

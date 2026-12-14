@@ -3,8 +3,6 @@ import Tooltip from '@mui/material/Tooltip';
 import {
   useGetValidatorGradeByAddressQuery,
  } from '../features/api/validatorsSlice'
-import { gradeByRatios } from '../util/grade'
-import { calculateMVR, calculateBUR, calculateMCR } from '../util/math'
 import gradeAplus from '../assets/grades/grade_a_plus.webp';
 import gradeA from '../assets/grades/grade_a.webp';
 import gradeBplus from '../assets/grades/grade_b_plus.webp';
@@ -29,25 +27,28 @@ const GRADES = {
   "-" : emptyGrade
 }
 
-const gradeOf = (data) => {
-  const mcr = calculateMCR(
-    data.collation_produced_blocks_total + data.collation_missed_blocks_total,
-    data.collation_produced_blocks_total,
-  )
-  if (!Number.isFinite(mcr)) {
-    return data.grade
+export default function GradeIcon({sessionIndex, address, size = 96, maxSessions, collator, current}) {
+
+  // `current`: `{grade, title}` of the validator in a session, already calculated
+  const preset = collator ?? current;
+
+  // `collator`: `{grade, isFetching}` of a collator that is not a validator
+  const {data, isFetching, isSuccess, isError} = useGetValidatorGradeByAddressQuery({address, number_last_sessions: maxSessions}, {skip: !!preset});
+
+  if (preset) {
+    if (preset.isFetching) {
+      return (
+        <Tooltip title={`Grade not available.`} arrow>
+          <img src={GRADES['-']} style={{ width: "auto", height: size }} alt={`Grade not available.`}/>
+        </Tooltip>
+      );
+    }
+    return (
+      <Tooltip title={preset.title ?? `Collator grade for the last ${maxSessions} sessions.`} arrow>
+        <img src={GRADES[preset.grade] ?? GRADES['-']} style={{ width: "auto", height: size }} alt={`Grade: ${preset.grade}`}/>
+      </Tooltip>
+    );
   }
-  const grade = gradeByRatios(
-    calculateMVR(data.explicit_votes_total, data.implicit_votes_total, data.missed_votes_total),
-    calculateBUR(data.bitfields_availability_total, data.bitfields_unavailability_total),
-    mcr,
-  )
-  return grade !== '-' ? grade : data.grade
-}
-
-export default function GradeIcon({sessionIndex, address, size = 96, maxSessions}) {
-
-  const {data, isFetching, isSuccess, isError} = useGetValidatorGradeByAddressQuery({address, number_last_sessions: maxSessions});
 
   if (isFetching || isError) {
     return (
@@ -59,11 +60,14 @@ export default function GradeIcon({sessionIndex, address, size = 96, maxSessions
     );
   }
 
+  // calculated by the backend, the recent sessions weigh more
+  const grade = isSuccess ? data.grade : '-'
+
   return (
-    <Tooltip title={`Validator grade for the last ${maxSessions} sessions.`} arrow>
-      <img src={GRADES[isSuccess ? gradeOf(data) : '-']} style={{
+    <Tooltip title={`Validator grade for the last ${maxSessions} sessions. Recent sessions count more than older ones.`} arrow>
+      <img src={GRADES[grade] ?? GRADES['-']} style={{
           width: "auto",
-          height: size }} alt={isSuccess ? `Grade: ${gradeOf(data)}` : '-' }/>
+          height: size }} alt={`Grade: ${grade}`}/>
     </Tooltip>
   );
 }

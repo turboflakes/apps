@@ -24,7 +24,6 @@ import GridIdentityLink from "./GridIdentityLink";
 import IdentityFilter from "./IdentityFilter";
 import InsightsInfoLegend from "./InsightsInfoLegend";
 import OnetWatermarkBox from "./OnetWatermarkBox";
-import { gradeByRatios } from "../util/grade";
 import { commissionDisplayNumber } from "../util/display";
 import {
   useGetValidatorsQuery,
@@ -44,6 +43,7 @@ import {
   isChainSupported,
   getChainName,
   isCollationAvailable,
+  isCollationSessionRelayDefault,
 } from "../constants";
 import { chainAddress } from "../util/crypto";
 
@@ -157,11 +157,7 @@ const defineColumns = (theme, chain, chainInfo) => {
       sortable: false,
       disableColumnMenu: true,
       renderCell: (params) => {
-        const gradeValue = gradeByRatios(
-          params.row.mvr,
-          params.row.bur,
-          params.row.mcr,
-        );
+        const gradeValue = params.row.grade;
         if (gradeValue !== "-") {
           return (
             <Box>
@@ -530,14 +526,14 @@ export default function ValidatorsDataGrid({
     ? rows.filter((v) => v.disputes > 0)
     : rowsFiltered1;
   const rowsFiltered4 = onlyLowGrades
-    ? rows.filter((v) => gradeByRatios(v.mvr, v.bur, v.mcr) === "F")
+    ? rows.filter((v) => v.grade === "F")
     : rowsFiltered3;
   const metanodesCounter = rows.filter((v) => v.is_collator).length;
   const rowsFiltered5 = onlyMetanodes
     ? rows.filter((v) => v.is_collator)
     : rowsFiltered4;
   const gradeFsCounter = rowsFiltered1.filter(
-    (v) => gradeByRatios(v.mvr, v.bur, v.mcr) === "F",
+    (v) => v.grade === "F",
   ).length;
   const disputesCounter = rows.filter((v) => v.disputes > 0).length;
 
@@ -560,7 +556,7 @@ export default function ValidatorsDataGrid({
       : columns.filter((c) => c.field !== "predictions");
 
   // collation columns are only available for the networks that support it
-  columns = isCollationAvailable(selectedChain)
+  columns = isCollationAvailable(selectedChain) && isCollationSessionRelayDefault(selectedChain)
     ? columns
     : columns.filter(
         (c) => c.field !== "mcr" && !c.field.startsWith("collation_"),
@@ -623,7 +619,7 @@ export default function ValidatorsDataGrid({
               },
             }}
           />
-          {isCollationAvailable(selectedChain) ? (
+          {isCollationAvailable(selectedChain) && isCollationSessionRelayDefault(selectedChain) ? (
             <FormControlLabel
               control={
                 <Switch

@@ -1,12 +1,18 @@
 import * as React from "react";
-import { useSelector } from "react-redux";
+import { useSelector, shallowEqual } from "react-redux";
 import isUndefined from "lodash/isUndefined";
 import Paper from "@mui/material/Paper";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
-import { selectCollatorsSummaryLatest } from "../features/api/collatorsSlice";
+import {
+  selectCollatorsSummaryLatest,
+  selectIsCollationRelay,
+} from "../features/api/collatorsSlice";
 import { useGetSlotCurrentQuery, selectSlotCurrentByChain } from "../features/api/slotsSlice";
-import { selectCollationStatsBySessionAndPid } from "../features/api/collationStatsSlice";
+import {
+  selectCollationStatsBySessionAndPid,
+  selectEraPreviousCollationBySession,
+} from "../features/api/collationStatsSlice";
 import {
   selectSessionByIndexAH,
   selectEraPreviousPointsBySessionAH,
@@ -22,7 +28,10 @@ import {
   selectEraPreviousPointsBySessionBU,
   selectEraPreviousBlocksBySessionBU,
 } from "../features/api/sessionsBUSlice";
-import { useGetSessionByIndexQuery } from "../features/api/sessionsSlice";
+import {
+  useGetSessionByIndexQuery,
+  selectSessionByIndex as selectRelaySessionByIndex,
+} from "../features/api/sessionsSlice";
 import { selectChain } from "../features/chain/chainSlice";
 import { isCollationAvailable } from "../constants";
 import CollationEmptyBox from "./CollationEmptyBox";
@@ -50,6 +59,7 @@ const selectPreviousBlocks = {
 export default function CollationEraPointsBox({ chainKey, name }) {
   const selectedChain = useSelector(selectChain);
   const isReady = isCollationAvailable(selectedChain);
+  const isRelay = useSelector(selectIsCollationRelay);
 
   // latest session of the system chain (not the relay chain session)
   const summary = useSelector((state) =>
@@ -69,20 +79,35 @@ export default function CollationEraPointsBox({ chainKey, name }) {
 
   useGetSessionByIndexQuery(
     { index: "current", stats: true, chain_key: chainKey },
-    { skip: !isReady },
+    // the current relay chain session is always loaded
+    { skip: !isReady || isRelay },
   );
-  const previousPoints = useSelector((state) =>
+  // previous relay chain sessions of the era
+  const relayPrevious = useSelector(
+    (state) =>
+      selectEraPreviousCollationBySession(
+        state,
+        summary?.session,
+        summary?.para_id,
+      ),
+    shallowEqual,
+  );
+  const chainPreviousPoints = useSelector((state) =>
     selectPreviousPoints[chainKey]?.(state, summary?.session),
   );
 
-  const previousBlocks = useSelector((state) =>
+  const chainPreviousBlocks = useSelector((state) =>
     selectPreviousBlocks[chainKey]?.(state, summary?.session),
   );
 
   // era of the latest session of the system chain
-  const era = useSelector(
-    (state) => selectSessionByIndex[chainKey]?.(state, summary?.session)?.eix,
+  const era = useSelector((state) =>
+    isRelay
+      ? selectRelaySessionByIndex(state, summary?.session)?.eix
+      : selectSessionByIndex[chainKey]?.(state, summary?.session)?.eix,
   );
+  const previousPoints = isRelay ? relayPrevious?.points : chainPreviousPoints;
+  const previousBlocks = isRelay ? relayPrevious?.blocks : chainPreviousBlocks;
 
   if (
     !isReady ||

@@ -9,6 +9,7 @@ import CollatorsGradesBox from "./CollatorsGradesBox";
 import CollatorsKindBox from "./CollatorsKindBox";
 import CollatorsPointsBox from "./CollatorsPointsBox";
 import CollatorsCumulativePointsChart from "./CollatorsCumulativePointsChart";
+import CollatorsCumulativeBlocksChart from "./CollatorsCumulativeBlocksChart";
 import ChainToggle from "./ChainToggle";
 import {
   useGetCollatorsQuery,
@@ -20,14 +21,14 @@ import {
   selectCollatorsHistoryRange,
   selectIsHistoryMode,
 } from "../features/layout/layoutSlice";
-import { isCollationAvailable, getCollationChainName } from "../constants";
+import { getCollationChainName, isCollationChainAvailable } from "../constants";
 
 export default function CollatorsSection() {
   const selectedChain = useSelector(selectChain);
-  const skip = !isCollationAvailable(selectedChain);
   const chainKey = useSelector(selectChainKey);
   const [chartsHidden, setChartsHidden] = React.useState(false);
-  const [distribution, setDistribution] = React.useState("points");
+  const [distribution, setDistribution] = React.useState("kind");
+  const [cumulative, setCumulative] = React.useState("blocks");
 
   // range of sessions selected in history mode
   const isHistoryMode = useSelector(selectIsHistoryMode);
@@ -42,9 +43,18 @@ export default function CollatorsSection() {
 
   // the collators of the current session of each system chain (also
   // subscribes to the updates of each chain)
-  useGetCollatorsQuery({ chain_key: "ah", stats: true }, { skip });
-  useGetCollatorsQuery({ chain_key: "pp", stats: true }, { skip });
-  useGetCollatorsQuery({ chain_key: "bu", stats: true }, { skip });
+  useGetCollatorsQuery(
+    { chain_key: "ah", stats: true },
+    { skip: !isCollationChainAvailable(selectedChain, "ah") },
+  );
+  useGetCollatorsQuery(
+    { chain_key: "pp", stats: true },
+    { skip: !isCollationChainAvailable(selectedChain, "pp") },
+  );
+  useGetCollatorsQuery(
+    { chain_key: "bu", stats: true },
+    { skip: !isCollationChainAvailable(selectedChain, "bu") },
+  );
 
   return (
     <Box sx={{ m: 0 }}>
@@ -107,7 +117,17 @@ export default function CollatorsSection() {
             </Grid>
             {!isHistoryMode && (
               <Grid item xs={12}>
-                <CollatorsCumulativePointsChart chainKey={chainKey} />
+                {cumulative === "points" ? (
+                  <CollatorsCumulativePointsChart
+                    chainKey={chainKey}
+                    onSwitch={() => setCumulative("blocks")}
+                  />
+                ) : (
+                  <CollatorsCumulativeBlocksChart
+                    chainKey={chainKey}
+                    onSwitch={() => setCumulative("points")}
+                  />
+                )}
               </Grid>
             )}
           </Grid>

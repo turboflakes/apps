@@ -68,6 +68,12 @@ export default function CollationAuthoritiesBox({ chainKey, name }) {
 
   const { i, p, v } = kind;
 
+  const kinds = [
+    [v, "meta.", "metanodes"],
+    [i, "inv.", "invulnerables"],
+    [p, "perm.", "permissionless"],
+  ].filter(([count]) => count > 0);
+
   const handleOnClick = () => {
     dispatch(chainKeyChanged(chainKey));
     dispatch(pageChanged("collators"));
@@ -91,6 +97,7 @@ export default function CollationAuthoritiesBox({ chainKey, name }) {
       <Box
         sx={{
           px: 1,
+          minWidth: 0,
           display: "flex",
           flexDirection: "column",
           alignItems: "left",
@@ -102,9 +109,18 @@ export default function CollationAuthoritiesBox({ chainKey, name }) {
         <Typography variant="h6">{(i + p + v).format()}</Typography>
         <Typography
           variant="subtitle2"
-          sx={{ whiteSpace: "nowrap", lineHeight: 0.875 }}
+          noWrap
+          title={kinds
+            .map(([count, , label]) => `${count.format()} ${label}`)
+            .join(", ")}
+          sx={{ lineHeight: 0.875 }}
         >
-          {`${v.format()} metanodes`}
+          {kinds
+            .map(
+              ([count, short, label]) =>
+                `${count.format()} ${kinds.length === 1 ? label : short}`,
+            )
+            .join(" ")}
         </Typography>
       </Box>
       {lowGrades > 0 ? (

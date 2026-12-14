@@ -27,11 +27,13 @@ import valGroupsSlice from "../features/api/valGroupsSlice";
 import coresSlice from "../features/api/coresSlice";
 import parachainsSlice from "../features/api/parachainsSlice";
 import valProfilesSlice from "../features/api/valProfilesSlice";
+import collatorProfilesSlice from "../features/api/collatorProfilesSlice";
 import poolsSlice from "../features/api/poolsSlice";
 import poolsMetadataSlice from "../features/api/poolsMetadataSlice";
 import boardsSlice from "../features/api/boardsSlice";
 import boardsLimitsSlice from "../features/api/boardsLimitsSlice";
 import pkgSlice from "../features/api/pkgSlice";
+import pointsSharesSlice from "../features/api/pointsSharesSlice";
 
 export const store = configureStore({
   reducer: {
@@ -57,6 +59,7 @@ export const store = configureStore({
     predictions: predictionsSlice.reducer,
     validators: validatorsSlice.reducer,
     val_profiles: valProfilesSlice.reducer,
+    collator_profiles: collatorProfilesSlice.reducer,
     val_groups: valGroupsSlice.reducer,
     cores: coresSlice.reducer,
     parachains: parachainsSlice.reducer,
@@ -66,6 +69,7 @@ export const store = configureStore({
     boards_limits: boardsLimitsSlice.reducer,
     socket: socketSlice.reducer,
     pkg: pkgSlice.reducer,
+    points_shares: pointsSharesSlice.reducer,
     [apiSlice.reducerPath]: apiSlice.reducer,
   },
   middleware: (getDefaultMiddleware) =>

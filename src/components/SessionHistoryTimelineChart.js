@@ -36,9 +36,17 @@ import {
   selectAuthoredBlocksBySessions,
   selectDisputesBySessions,
   sessionHistoryChanged,
+  sessionHistoryRangeChanged,
   buildSessionIdsArrayHelper,
 } from "../features/api/sessionsSlice";
-import { gradeByRatios } from "../util/grade";
+import { gradeByRatios, collationScore } from "../util/grade";
+import {
+  selectCollationStatsBySession,
+  selectCollationPointsBySession,
+} from "../features/api/collationStatsSlice";
+import { selectPointsShares } from "../features/api/pointsSharesSlice";
+import { selectChain } from "../features/chain/chainSlice";
+import { isCollationSessionRelayDefault } from "../constants";
 
 const renderTooltip = (props, theme) => {
   const { active, payload } = props;
@@ -68,14 +76,37 @@ const renderTooltip = (props, theme) => {
         </Box>
         <Box sx={{ minWidth: "192px" }}>
           <Box>
+            {!isUndefined(data.collationPoints) ? (
+              <Typography component="div" variant="caption" color="inherit">
+                <span
+                  style={{
+                    display: "inline-block",
+                    width: "16px",
+                    textAlign: "center",
+                    marginRight: "8px",
+                    color:
+                      theme.palette.grade[data.collationGrade] ??
+                      theme.palette.grey[700],
+                  }}
+                >
+                  ❚
+                </span>
+                Collation Points: <b>{data.collationPoints.format()}</b>
+              </Typography>
+            ) : null}
             <Typography component="div" variant="caption" color="inherit">
               <span
                 style={{
+                  display: "inline-block",
+                  width: "16px",
+                  textAlign: "center",
                   marginRight: "8px",
-                  color: theme.palette.semantics.grey,
+                  color:
+                    theme.palette.grade[data.gradeValue] ??
+                    theme.palette.semantics.grey,
                 }}
               >
-                ●
+                ❚
               </span>
               Backing Points:{" "}
               <b>{!isUndefined(data.pvPoints) ? data.pvPoints.format() : ""}</b>
@@ -83,11 +114,14 @@ const renderTooltip = (props, theme) => {
             <Typography component="div" variant="caption" color="inherit">
               <span
                 style={{
+                  display: "inline-block",
+                  width: "16px",
+                  textAlign: "center",
                   marginRight: "8px",
-                  color: theme.palette.semantics.purple,
+                  color: theme.palette.semantics.grey,
                 }}
               >
-                ●
+                ❚
               </span>
               Authored Block Points:{" "}
               <b>{!isUndefined(data.abPoints) ? data.abPoints.format() : ""}</b>
@@ -95,6 +129,9 @@ const renderTooltip = (props, theme) => {
             <Typography component="div" variant="caption" color="inherit">
               <span
                 style={{
+                  display: "inline-block",
+                  width: "16px",
+                  textAlign: "center",
                   marginRight: "8px",
                   color: theme.palette.semantics.amber,
                 }}
@@ -107,6 +144,9 @@ const renderTooltip = (props, theme) => {
             <Typography component="div" variant="caption" color="inherit">
               <span
                 style={{
+                  display: "inline-block",
+                  width: "16px",
+                  textAlign: "center",
                   marginRight: "8px",
                   color: theme.palette.semantics.blue,
                 }}
@@ -116,9 +156,29 @@ const renderTooltip = (props, theme) => {
               BAR (All Para-Authorities):{" "}
               <b>{Math.round(data.bar * 10000) / 10000}</b>
             </Typography>
+            {!isUndefined(data.mcr) ? (
+              <Typography component="div" variant="caption" color="inherit">
+                <span
+                  style={{
+                    display: "inline-block",
+                    width: "16px",
+                    textAlign: "center",
+                    marginRight: "8px",
+                    color: theme.palette.semantics.green,
+                  }}
+                >
+                  ●
+                </span>
+                MCR (All Collators):{" "}
+                <b>{Math.round(data.mcr * 10000) / 10000}</b>
+              </Typography>
+            ) : null}
             <Typography component="div" variant="caption" color="inherit">
               <span
                 style={{
+                  display: "inline-block",
+                  width: "16px",
+                  textAlign: "center",
                   marginRight: "8px",
                   color: theme.palette.semantics.red,
                   fontWeight: 600,
@@ -140,22 +200,40 @@ const renderTooltip = (props, theme) => {
 
 const AXIS_WIDTH = 64;
 
-const renderLegend = (theme) => {
+const renderLegend = (theme, isCollation, collationGrade, backingGrade) => {
   return (
     <Box sx={{ mt: -1, mr: 9, display: "flex", justifyContent: "flex-end" }}>
+      {isCollation ? (
+        <Typography variant="caption" color="inherit" sx={{ mr: 1 }}>
+          <span
+            style={{
+              marginRight: "8px",
+              color:
+                theme.palette.grade[collationGrade] ?? theme.palette.primary.main,
+            }}
+          >
+            ❚
+          </span>
+          Collation Points
+        </Typography>
+      ) : null}
       <Typography variant="caption" color="inherit" sx={{ mr: 1 }}>
         <span
-          style={{ marginRight: "8px", color: theme.palette.semantics.grey }}
+          style={{
+            marginRight: "8px",
+            color:
+              theme.palette.grade[backingGrade] ?? theme.palette.primary.main,
+          }}
         >
-          ●
+          ❚
         </span>
         Backing Points
       </Typography>
       <Typography variant="caption" color="inherit" sx={{ mr: 1 }}>
         <span
-          style={{ marginRight: "8px", color: theme.palette.semantics.purple }}
+          style={{ marginRight: "8px", color: theme.palette.primary.main }}
         >
-          ●
+          ❚
         </span>
         Authored Block Points
       </Typography>
@@ -175,6 +253,16 @@ const renderLegend = (theme) => {
         </span>
         BAR (All Para-Authorities)
       </Typography>
+      {isCollation ? (
+        <Typography variant="caption" color="inherit" sx={{ mr: 1 }}>
+          <span
+            style={{ marginRight: "8px", color: theme.palette.semantics.green }}
+          >
+            ●
+          </span>
+          MCR (All Collators)
+        </Typography>
+      ) : null}
       <Typography variant="caption" color="inherit">
         <span
           style={{
@@ -202,8 +290,16 @@ export default function SessionHistoryTimelineChart({
   const dispatch = useDispatch();
   const currentSession = useSelector(selectSessionCurrent);
   const historySession = useSelector(selectSessionHistory);
-  // loads the stats of the sessions of the timeline
-  useGetSessionsQuery({ number_last_sessions: maxSessions, stats: true });
+  const isCollation = !!isCollationSessionRelayDefault(
+    useSelector(selectChain),
+  );
+  // loads the stats (and the collation stats by chain) of the sessions of the
+  // timeline
+  useGetSessionsQuery({
+    number_last_sessions: maxSessions,
+    stats: true,
+    collation_stats: isCollation || undefined,
+  });
   const historySessionIds = buildSessionIdsArrayHelper(
     currentSession - 1,
     maxSessions,
@@ -224,6 +320,31 @@ export default function SessionHistoryTimelineChart({
     selectDisputesBySessions(state, historySessionIds),
   );
   const historyRange = useSelector(selectSessionHistoryRange);
+  // MCR of all the collators of a relay session, as in the grades: the one of
+  // each chain averaged by the shares of the chains
+  const pointsShares = useSelector(selectPointsShares);
+  const allCollationPoints = useSelector(
+    (state) =>
+      historySessionIds.map((id) =>
+        isCollation ? selectCollationPointsBySession(state, id) : undefined,
+      ),
+    shallowEqual,
+  );
+  const allMcrs = useSelector(
+    (state) =>
+      historySessionIds.map((id) => {
+        const stats = isCollation
+          ? selectCollationStatsBySession(state, id)
+          : undefined;
+        return stats
+          ? collationScore(
+              Object.fromEntries(stats.map((s) => [s.pid, s])),
+              pointsShares,
+            )?.mcr
+          : undefined;
+      }),
+    shallowEqual,
+  );
 
   // NOTE: shallowEqual, as the selector returns a new array on every call
   const allSessions = useSelector(
@@ -240,11 +361,25 @@ export default function SessionHistoryTimelineChart({
     disputes: allDisputes[i],
     mvr: allMvrs[i],
     bar: allBars[i],
+    mcr: allMcrs[i],
+    collationPoints: allCollationPoints[i],
+    collationGrade: isUndefined(allMcrs[i])
+      ? undefined
+      : gradeByRatios(undefined, undefined, allMcrs[i]),
   }));
+  const hasDisputes = data.some((d) => d.disputes > 0);
+  const selectedData = !isRange
+    ? data.find((d) => d.session === historySession)
+    : undefined;
 
   const handleClick = (state) => {
     const session = state?.activeLabel;
-    if (!isRange && !isUndefined(session) && historySession !== session) {
+    if (isUndefined(session)) {
+      return;
+    }
+    if (isRange) {
+      dispatch(sessionHistoryRangeChanged([session, session]));
+    } else if (historySession !== session) {
       dispatch(sessionHistoryChanged(session));
     }
   };
@@ -307,7 +442,11 @@ export default function SessionHistoryTimelineChart({
             yAxisId="rightAuth"
             orientation="right"
             style={{ fontSize: "0.8rem", whiteSpace: "nowrap" }}
-            axisLine={{ stroke: theme.palette.grey[300], strokeWidth: 1, width: 100 }}
+            axisLine={{
+              stroke: theme.palette.grey[300],
+              strokeWidth: 1,
+              width: 100,
+            }}
             hide={true}
           />
           <Area
@@ -348,23 +487,85 @@ export default function SessionHistoryTimelineChart({
             type="number"
             width={AXIS_WIDTH}
             style={{ fontSize: "0.8rem", whiteSpace: "nowrap" }}
-            axisLine={{ stroke: theme.palette.grey[300], strokeWidth: 1, width: 100 }}
+            axisLine={{
+              stroke: theme.palette.grey[300],
+              strokeWidth: 1,
+              width: 100,
+            }}
           />
 
-          <Line
-            type="monotone"
-            dataKey="pvPoints"
-            dot={false}
-            stroke={theme.palette.semantics.grey}
-            strokeWidth={2}
-          />
-          <Line
-            type="monotone"
+          {/* points stacked: authored blocks, backing and collation */}
+          <Bar
             dataKey="abPoints"
-            dot={false}
-            stroke={theme.palette.semantics.purple}
-            strokeWidth={2}
+            stackId="points"
+            cursor="pointer"
+            barSize={12}
+            fill={theme.palette.semantics.grey}
           />
+          <Bar
+            dataKey="pvPoints"
+            stackId="points"
+            cursor="pointer"
+            barSize={12}
+            shape={(props) => (
+              <g>
+                <Rectangle
+                  {...props}
+                  radius={props.payload.collationPoints > 0 ? 0 : [8, 8, 0, 0]}
+                />
+                {props.height > 0 && props.payload.abPoints > 0 ? (
+                  <line
+                    x1={props.x}
+                    x2={props.x + props.width}
+                    y1={props.y + props.height}
+                    y2={props.y + props.height}
+                    stroke={theme.palette.background.paper}
+                    strokeWidth={1}
+                  />
+                ) : null}
+              </g>
+            )}
+          >
+            {data.map((entry, index) => (
+              <Cell
+                key={`cell-${index}`}
+                fill={theme.palette.grade[entry.gradeValue]}
+              />
+            ))}
+          </Bar>
+          {isCollation ? (
+            <Bar
+              dataKey="collationPoints"
+              stackId="points"
+              cursor="pointer"
+              barSize={12}
+              shape={(props) => (
+                <g>
+                  <Rectangle {...props} radius={[8, 8, 0, 0]} />
+                  {props.height > 0 ? (
+                    <line
+                      x1={props.x}
+                      x2={props.x + props.width}
+                      y1={props.y + props.height}
+                      y2={props.y + props.height}
+                      stroke={theme.palette.background.paper}
+                      strokeWidth={1}
+                    />
+                  ) : null}
+                </g>
+              )}
+            >
+              {data.map((entry, index) => (
+                <Cell
+                  key={`cell-collation-${index}`}
+                  fill={
+                    theme.palette.grade[entry.collationGrade] ??
+                    theme.palette.grey[700]
+                  }
+                />
+              ))}
+            </Bar>
+          ) : null}
 
           {/* mvr & group mvr */}
           <YAxis
@@ -411,6 +612,21 @@ export default function SessionHistoryTimelineChart({
             strokeWidth={2}
           />
 
+          {/* MCR of the collators (hidden axis, not to move the range slider) */}
+          {isCollation ? (
+            <>
+              <YAxis yAxisId="rightMCR" orientation="right" hide={true} />
+              <Line
+                yAxisId="rightMCR"
+                type="monotone"
+                dataKey="mcr"
+                dot={false}
+                stroke={theme.palette.semantics.green}
+                strokeWidth={2}
+              />
+            </>
+          ) : null}
+
           {/* disputes */}
           <YAxis
             type="number"
@@ -418,18 +634,29 @@ export default function SessionHistoryTimelineChart({
             hide={true}
             width={64}
             style={{ fontSize: "0.8rem", whiteSpace: "nowrap" }}
-            axisLine={{ stroke: theme.palette.grey[300], strokeWidth: 1, width: 100 }}
+            axisLine={{
+              stroke: theme.palette.grey[300],
+              strokeWidth: 1,
+              width: 100,
+            }}
           />
-          <Bar
-            dataKey="disputes"
-            yAxisId="rightDisputes"
-            barSize={12}
-            shape={<Rectangle radius={[8, 8, 0, 0]} />}
-          >
-            {data.map((entry, index) => (
-              <Cell key={`cell-${index}`} fill={theme.palette.semantics.red} />
-            ))}
-          </Bar>
+          {/* only drawn when there are disputes, so that it does not take a share of the width of the bars */}
+          {hasDisputes ? (
+            <Bar
+              dataKey="disputes"
+              yAxisId="rightDisputes"
+              cursor="pointer"
+              barSize={12}
+              shape={<Rectangle radius={[8, 8, 0, 0]} />}
+            >
+              {data.map((entry, index) => (
+                <Cell
+                  key={`cell-${index}`}
+                  fill={theme.palette.semantics.red}
+                />
+              ))}
+            </Bar>
+          ) : null}
 
           <Tooltip
             cursor={{ fill: theme.palette.divider }}
@@ -439,7 +666,14 @@ export default function SessionHistoryTimelineChart({
           />
           <Legend
             verticalAlign="top"
-            content={() => renderLegend(theme)}
+            content={() =>
+              renderLegend(
+                theme,
+                isCollation,
+                selectedData?.collationGrade,
+                selectedData?.gradeValue,
+              )
+            }
             height={24}
           />
         </ComposedChart>

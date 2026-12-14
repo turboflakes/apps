@@ -17,6 +17,8 @@ import CollationAuthoritiesBox from './CollationAuthoritiesBox';
 import CollationBlocksBox from './CollationBlocksBox';
 import CollationEraPointsBox from './CollationEraPointsBox';
 import CollationPointsBox from './CollationPointsBox';
+import CollationSlotsBox from './CollationSlotsBox';
+import { selectIsCollationRelay } from '../features/api/collatorsSlice';
 import CollationGradesBox from './CollationGradesBox';
 import CollationSlotBox from './CollationSlotBox';
 import CollationHeader from './CollationHeader';
@@ -26,7 +28,7 @@ import {
   selectSessionCurrent,
  } from '../features/api/sessionsSlice'
 import { selectChain } from '../features/chain/chainSlice';
-import { isCollationAvailable } from '../constants';
+import { isCollationAvailable, getCollationChainKeys, getCollationChainName } from '../constants';
 import {
   selectIsLiveMode,
   selectChainKey,
@@ -38,11 +40,11 @@ import {
 } from '../features/api/socketSlice'
 
 export default function OverviewPage({tab}) {
-  // const theme = useTheme();
   const dispatch = useDispatch();
   const isSocketConnected = useSelector(selectIsSocketConnected);
   const isLiveMode = useSelector(selectIsLiveMode);
   const selectedChain = useSelector(selectChain);
+  const isRelay = useSelector(selectIsCollationRelay);
   const selectedChainKey = useSelector(selectChainKey);
   const isCollatorsTab = tab === 1;
   const isNotSelected = (chainKey) => isCollatorsTab && selectedChainKey !== chainKey;
@@ -53,9 +55,11 @@ export default function OverviewPage({tab}) {
     pp: selectCollationHidden(state, 'pp'),
     bu: selectCollationHidden(state, 'bu'),
   }), shallowEqual);
-  const isAllHidden = collationHidden.ah && collationHidden.pp && collationHidden.bu;
+  const chainKeys = getCollationChainKeys(selectedChain);
+  const isAllHidden = chainKeys.every((k) => collationHidden[k]);
+  const columns = isCollatorsTab ? 12 : 12 / (chainKeys.length || 1);
   // the button that hides or shows the details lives in the row of the last visible header
-  const buttonChain = isCollatorsTab ? selectedChainKey : 'bu';
+  const buttonChain = isCollatorsTab ? selectedChainKey : chainKeys[chainKeys.length - 1];
 
   const hiddenIfNotExpanded = (chainKey) => collationHidden[chainKey] ? { display: 'none' } : undefined;
   const historySession = useSelector(selectSessionHistory);
@@ -82,26 +86,25 @@ export default function OverviewPage({tab}) {
 
   return (
 		<Box sx={{ m: 2, mt: 2, pt: 1, minHeight: '100vh'}}>
-      <Grid container spacing={2}>
-
-        <Grid item xs={12} md={2}>
-          <AuthoritiesBox sessionIndex={currentSession} />
-        </Grid>
-        <Grid item xs={12} md={2}>
-          <GradesSmallBox sessionIndex={currentSession} />
-        </Grid>
+       <Grid container spacing={2}>
          <Grid item xs={12} md={2}>
-          <AuthoredBlocksBox />
-        </Grid>
-        <Grid item xs={12} md={2}>
-          <BackingPointsBox />
-        </Grid>
-        <Grid item xs={12} md={2}>
-          <SessionPointsBox />
-        </Grid>
-        <Grid item xs={12} md={2}>
-          <EraPointsBox />
-        </Grid>
+            <AuthoritiesBox sessionIndex={currentSession} />
+          </Grid>
+          <Grid item xs={12} md={2}>
+            <GradesSmallBox sessionIndex={currentSession} />
+          </Grid>
+           <Grid item xs={12} md={2}>
+            <AuthoredBlocksBox />
+          </Grid>
+          <Grid item xs={12} md={2}>
+            <BackingPointsBox />
+          </Grid>
+          <Grid item xs={12} md={2}>
+            <SessionPointsBox />
+          </Grid>
+          <Grid item xs={12} md={2}>
+            <EraPointsBox />
+          </Grid>
 
         {isCollationAvailable(selectedChain) && (
           <>
@@ -116,102 +119,93 @@ export default function OverviewPage({tab}) {
                 backgroundImage: 'linear-gradient(to right, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0))'
                 }} />
             </Grid>
-            {/* Asset Hub */}
-            <Grid item xs={12} md={isCollatorsTab ? 12 : 4} sx={{ position: 'relative', ...hiddenIfNotSelected("ah") }}>
-              <Grid container spacing={1}>
-                <Grid item xs={12}>
-                  {/* the button lives in the row of the last visible header */}
-                  <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
-                    <Box sx={{ flexGrow: 1 }}>
-                      <CollationHeader chainKey="ah" name="Asset Hub" isCollatorsTab={isCollatorsTab} />
-                    </Box>
-                    {buttonChain === "ah" && hideButton}
-                  </Box>
+            {chainKeys.map((chainKey) => {
+              const name = getCollationChainName(selectedChain, chainKey);
+              const size = isCollatorsTab ? 3 : 4;
+              const detailsSx = hiddenIfNotExpanded(chainKey);
+              const small = isCollatorsTab ? size - 1 : size;
+              const boxesByKey = {
+                authorities: [
+                  "authorities",
+                  isRelay ? size : small,
+                  <CollationAuthoritiesBox chainKey={chainKey} />,
+                ],
+                blocks: [
+                  "blocks",
+                  isRelay ? size : small,
+                  <CollationBlocksBox
+                    chainKey={chainKey}
+                    showAuthor={isCollatorsTab || chainKeys.length <= 2}
+                  />,
+                ],
+                grades: [
+                  "grades",
+                  isRelay ? size : small,
+                  <CollationGradesBox
+                    chainKey={chainKey}
+                    name={name.toLowerCase()}
+                  />,
+                ],
+                points: [
+                  "points",
+                  small,
+                  <CollationPointsBox chainKey={chainKey} />,
+                ],
+                slots: [
+                  "slots",
+                  small,
+                  <CollationSlotsBox
+                    chainKey={chainKey}
+                    showElapsed={isCollatorsTab}
+                  />,
+                ],
+                eraPoints: [
+                  "era-points",
+                  small,
+                  <CollationEraPointsBox
+                    chainKey={chainKey}
+                    name={name.toLowerCase()}
+                  />,
+                ],
+              };
+              const { authorities, blocks, grades, points, slots, eraPoints } =
+                boxesByKey;
+              const boxes = isRelay
+                ? [
+                    authorities,
+                    blocks,
+                    points,
+                    ...(isCollatorsTab ? [slots, eraPoints] : []),
+                    grades,
+                  ]
+                : isCollatorsTab
+                  ? [authorities, grades, blocks, slots]
+                  : [authorities, blocks, slots, grades];
+
+              const laneSize = isCollatorsTab ? (isRelay ? 9 : 4) : 8;
+              return (
+                <Grid item xs={12} md={columns} key={chainKey} sx={hiddenIfNotSelected(chainKey)}>
+                  <Grid container spacing={1}>
+                    <Grid item xs={12}>
+                      <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
+                        <Box sx={{ flexGrow: 1 }}>
+                          <CollationHeader chainKey={chainKey} name={name} isCollatorsTab={isCollatorsTab} />
+                        </Box>
+                        {buttonChain === chainKey && hideButton}
+                      </Box>
+                    </Grid>
+                    {boxes.map(([key, md, box]) => (
+                      <Grid item xs={12} md={md} key={key} sx={detailsSx}>
+                        {box}
+                      </Grid>
+                    ))}
+                    <Grid item xs={12} md={laneSize} sx={detailsSx}>
+                      <CollationSlotBox chainKey={chainKey} />
+                    </Grid>
+                  </Grid>
                 </Grid>
-                <Grid item xs={12} md={isCollatorsTab ? 3 : 4} sx={hiddenIfNotExpanded("ah")}>
-                  <CollationAuthoritiesBox chainKey="ah" />
-                </Grid>
-                <Grid item xs={12} md={isCollatorsTab ? 3 : 4} sx={hiddenIfNotExpanded("ah")}>
-                  <CollationBlocksBox chainKey="ah" />
-                </Grid>
-                <Grid item xs={12} md={isCollatorsTab ? 3 : 4} sx={hiddenIfNotExpanded("ah")}>
-                  <CollationPointsBox chainKey="ah" />
-                </Grid>
-                {isCollatorsTab && (<Grid item xs={12} md={3} sx={hiddenIfNotExpanded("ah")}>
-                  <CollationEraPointsBox chainKey="ah" name="asset hub" />
-                </Grid>)}
-                <Grid item xs={12} md={isCollatorsTab ? 3 : 4} sx={hiddenIfNotExpanded("ah")}>
-                  <CollationGradesBox chainKey="ah" name="asset hub" />
-                </Grid>
-                <Grid item xs={12} md={isCollatorsTab ? 9 : 8} sx={hiddenIfNotExpanded("ah")}>
-                  <CollationSlotBox chainKey="ah" />
-                </Grid>
-              </Grid>
-            </Grid>
-            {/* People */}
-            <Grid item xs={12} md={isCollatorsTab ? 12 : 4} sx={hiddenIfNotSelected("pp")}>
-              <Grid container spacing={1}>
-                <Grid item xs={12}>
-                  {/* the button lives in the row of the last visible header */}
-                  <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
-                    <Box sx={{ flexGrow: 1 }}>
-                      <CollationHeader chainKey="pp" name="People" isCollatorsTab={isCollatorsTab} />
-                    </Box>
-                    {buttonChain === "pp" && hideButton}
-                  </Box>
-                </Grid>
-                <Grid item xs={12} md={isCollatorsTab ? 3 : 4} sx={hiddenIfNotExpanded("pp")}>
-                  <CollationAuthoritiesBox chainKey="pp" />
-                </Grid>
-                <Grid item xs={12} md={isCollatorsTab ? 3 : 4} sx={hiddenIfNotExpanded("pp")}>
-                  <CollationBlocksBox chainKey="pp" />
-                </Grid>
-                <Grid item xs={12} md={isCollatorsTab ? 3 : 4} sx={hiddenIfNotExpanded("pp")}>
-                  <CollationPointsBox chainKey="pp" />
-                </Grid>
-                {isCollatorsTab && (<Grid item xs={12} md={3} sx={hiddenIfNotExpanded("pp")}>
-                  <CollationEraPointsBox chainKey="pp" name="people" />
-                </Grid>)}
-                <Grid item xs={12} md={isCollatorsTab ? 3 : 4} sx={hiddenIfNotExpanded("pp")}>
-                  <CollationGradesBox chainKey="pp" name="people" />
-                </Grid>
-                <Grid item xs={12} md={isCollatorsTab ? 9 : 8} sx={hiddenIfNotExpanded("pp")}>
-                  <CollationSlotBox chainKey="pp" />
-                </Grid>
-              </Grid>
-            </Grid>
-            {/* Bulletin */}
-            <Grid item xs={12} md={isCollatorsTab ? 12 : 4} sx={hiddenIfNotSelected("bu")}>
-              <Grid container spacing={1}>
-                <Grid item xs={12}>
-                  {/* the button lives in the row of the last visible header */}
-                  <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
-                    <Box sx={{ flexGrow: 1 }}>
-                      <CollationHeader chainKey="bu" name="Bulletin" isCollatorsTab={isCollatorsTab} />
-                    </Box>
-                    {buttonChain === "bu" && hideButton}
-                  </Box>
-                </Grid>
-                <Grid item xs={12} md={isCollatorsTab ? 3 : 4} sx={hiddenIfNotExpanded("bu")}>
-                  <CollationAuthoritiesBox chainKey="bu" />
-                </Grid>
-                <Grid item xs={12} md={isCollatorsTab ? 3 : 4} sx={hiddenIfNotExpanded("bu")}>
-                  <CollationBlocksBox chainKey="bu" />
-                </Grid>
-                <Grid item xs={12} md={isCollatorsTab ? 3 : 4} sx={hiddenIfNotExpanded("bu")}>
-                  <CollationPointsBox chainKey="bu" />
-                </Grid>
-                {isCollatorsTab && (<Grid item xs={12} md={3} sx={hiddenIfNotExpanded("bu")}>
-                  <CollationEraPointsBox chainKey="bu" name="bulletin" />
-                </Grid>)}
-                <Grid item xs={12} md={isCollatorsTab ? 3 : 4} sx={hiddenIfNotExpanded("bu")}>
-                  <CollationGradesBox chainKey="bu" name="bulletin" />
-                </Grid>
-                <Grid item xs={12} md={isCollatorsTab ? 9 : 8} sx={hiddenIfNotExpanded("bu")}>
-                  <CollationSlotBox chainKey="bu" />
-                </Grid>
-              </Grid>
-            </Grid>
+              );
+            })}
           </>
         )}
 

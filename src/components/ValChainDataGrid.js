@@ -5,6 +5,8 @@ import isUndefined from "lodash/isUndefined";
 import Paper from "@mui/material/Paper";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
+import Tooltip from "@mui/material/Tooltip";
+import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import Select from "@mui/material/Select";
 import MenuItem from "@mui/material/MenuItem";
 import { DataGrid } from "@mui/x-data-grid";
@@ -14,15 +16,15 @@ import {
   selectSessionByIndex,
   selectSessionCurrent,
 } from "../features/api/sessionsSlice";
-import { selectAllSessionsAH } from "../features/api/sessionsAHSlice";
-import { selectAllSessionsPP } from "../features/api/sessionsPPSlice";
-import { selectAllSessionsBU } from "../features/api/sessionsBUSlice";
 import {
   selectCollatorByChainSessionAndAddress,
   selectCollatorsSummaryLatest,
   selectEraChainSessionIds,
   loadChainSessions,
   loadEraChainSessions,
+  selectIsCollationRelay,
+  selectCollationSessions,
+  collationSessionsArgs,
 } from "../features/api/collatorsSlice";
 import { selectChain } from "../features/chain/chainSlice";
 import { isCollationAvailable, getCollationChainName } from "../constants";
@@ -34,12 +36,6 @@ import {
   selectEraRelayIds,
   selectEraRelayValidators,
 } from "../features/api/validatorsSlice";
-
-const SELECT_ALL = {
-  ah: selectAllSessionsAH,
-  pp: selectAllSessionsPP,
-  bu: selectAllSessionsBU,
-};
 
 const SessionScopeSelect = ({ scope, onChange, chainName }) => (
   <Select
@@ -85,7 +81,18 @@ const defineColumns = (theme, scope, onScopeChange, chainName) => [
         chainName={chainName}
       />
     ),
-    renderCell: (params) => params.row.session.format(),
+    // the current session has a chevron as prefix
+    renderCell: (params) =>
+      params.row.isCurrent ? (
+        <Tooltip title="current session" arrow>
+          <Box sx={{ display: "flex", alignItems: "center" }}>
+            <ChevronRightIcon sx={{ fontSize: 18, mr: 0.5 }} />
+            <b>{params.row.session.format()}</b>
+          </Box>
+        </Tooltip>
+      ) : (
+        params.row.session.format()
+      ),
   },
   {
     field: "grade",
@@ -152,7 +159,7 @@ const buildRow = (id, session, kind, sbix, stats, open, isOpen) =>
           undefined,
           calculateMCR(stats.eb, stats.pb),
         ),
-        os: stats.os,
+        os: stats.os + (isOpen ? 1 : 0),
         pb: stats.pb + open.pb,
         mb: stats.eb - stats.pb,
         ms: stats.ms,
@@ -167,6 +174,7 @@ export default function ValChainDataGrid({ address, chainKey, sessionIndex }) {
   const [scope, setScope] = React.useState("relay");
   const highestByRow = React.useRef({});
   const skip = !isCollationAvailable(selectedChain);
+  const isRelay = useSelector(selectIsCollationRelay);
 
   // relay sessions of the era (of the selected session in the history)
   const { isHistory, session, relayIds, previousSessions } = useSelector(
@@ -202,7 +210,7 @@ export default function ValChainDataGrid({ address, chainKey, sessionIndex }) {
 
   // own sessions of the chain in the era (the current one included)
   useGetSessionsQuery(
-    { chain_key: chainKey, number_last_sessions: 8, stats: true },
+    collationSessionsArgs(isRelay, chainKey, 8),
     { skip: skip || isHistory },
   );
   // in the history only the sessions of the era of the selected session
@@ -212,7 +220,10 @@ export default function ValChainDataGrid({ address, chainKey, sessionIndex }) {
       dispatch(loadEraChainSessions(chainKey, era));
     }
   }, [skip, isHistory, chainKey, era, dispatch]);
-  const chainSessions = useSelector(SELECT_ALL[chainKey], shallowEqual);
+  const chainSessions = useSelector(
+    (state) => selectCollationSessions(state, chainKey),
+    shallowEqual,
+  );
   const chainIds = useSelector(
     (state) =>
       selectEraChainSessionIds(state, chainKey, session?.eix, !isHistory),
@@ -240,8 +251,8 @@ export default function ValChainDataGrid({ address, chainKey, sessionIndex }) {
 
   const none = { pb: 0, pt: 0 };
   const relayRows = [
-    ...relayIds.map((six, i) =>
-      buildRow(
+    ...relayIds.map((six, i) => ({
+      ...buildRow(
         `relay_${six}`,
         six,
         "Relay",
@@ -250,11 +261,12 @@ export default function ValChainDataGrid({ address, chainKey, sessionIndex }) {
         !isHistory && six === currentSession ? open : none,
         !isHistory && six === currentSession && open.isOwner,
       ),
-    ),
+      isCurrent: !isHistory && six === currentSession,
+    })),
   ];
   const chainRows = [
-    ...chainIds.map((six, i) =>
-      buildRow(
+    ...chainIds.map((six, i) => ({
+      ...buildRow(
         `chain_${six}`,
         six,
         getCollationChainName(selectedChain, chainKey),
@@ -264,19 +276,23 @@ export default function ValChainDataGrid({ address, chainKey, sessionIndex }) {
         !isHistory && six === summary?.session ? open : none,
         !isHistory && six === summary?.session && open.isOwner,
       ),
-    ),
+      isCurrent: !isHistory && six === summary?.session,
+    })),
   ];
 
-  const rows = (scope === "relay" ? relayRows : chainRows).map((row) => {
+  const rows = [...(scope === "relay" ? relayRows : chainRows)]
+    .reverse()
+    .map((row) => {
     if (isUndefined(row.pt)) {
       return row;
     }
     const key = `${address}_${chainKey}_${row.id}`;
-    const highest = highestByRow.current[key] ?? { pb: 0, pt: 0 };
+    const highest = highestByRow.current[key] ?? { os: 0, pb: 0, pt: 0 };
+    const os = Math.max(row.os, highest.os);
     const pb = Math.max(row.pb, highest.pb);
     const pt = Math.max(row.pt, highest.pt);
-    highestByRow.current[key] = { pb, pt };
-    return { ...row, pb, pt };
+    highestByRow.current[key] = { os, pb, pt };
+    return { ...row, os, pb, pt };
   });
 
   return (

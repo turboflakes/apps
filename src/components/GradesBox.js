@@ -116,7 +116,7 @@ export default function GradesBox({ sessionIndex, size, onClick, children }) {
           size={size}
           onClick={onClick}
           showNetworkName
-          tooltipTitle={getNetworkName(selectedChain)}
+          networkName={getNetworkName(selectedChain)}
         >
           {children}
         </GradesPieChart>

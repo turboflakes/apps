@@ -25,7 +25,7 @@ import { useGetSessionByIndexQuery } from "../features/api/sessionsSlice";
 import { selectChain } from "../features/chain/chainSlice";
 import { isCollationAvailable, getCollationChainName } from "../constants";
 
-const renderTooltip = (props) => {
+const renderTooltip = (props, chainName) => {
   const { active, payload } = props;
   if (active && payload && payload.length) {
     const data = payload[0].payload;
@@ -42,7 +42,10 @@ const renderTooltip = (props) => {
         }}
       >
         <Typography component="div" variant="caption" color="inherit">
-          <b>Relay session {data.six.format()}</b>
+          <b>{chainName}</b>
+        </Typography>
+        <Typography component="div" variant="caption" color="inherit" paragraph>
+          Session {data.six.format()}
         </Typography>
         <Typography component="div" variant="caption" color="inherit">
           {data.pb.format()} authored of {data.eb.format()} expected blocks
@@ -55,7 +58,11 @@ const renderTooltip = (props) => {
 
 // Blocks authored and expected by a stash in a system chain on each relay
 // session of the era, from the same data as `ValChainBlocksDonutChart`
-export default function ValChainBlocksLineChart({ address, chainKey, sessionIndex }) {
+export default function ValChainBlocksLineChart({
+  address,
+  chainKey,
+  sessionIndex,
+}) {
   const theme = useTheme();
   const selectedChain = useSelector(selectChain);
   const skip = !isCollationAvailable(selectedChain);
@@ -142,7 +149,14 @@ export default function ValChainBlocksLineChart({ address, chainKey, sessionInde
                 strokeWidth={2}
               />
             ) : null}
-            <Tooltip content={renderTooltip} />
+            <Tooltip
+              content={(props) =>
+                renderTooltip(
+                  props,
+                  getCollationChainName(selectedChain, chainKey),
+                )
+              }
+            />
             <Line
               isAnimationActive={false}
               type="monotone"

@@ -1,7 +1,7 @@
 import * as React from "react";
 import { useSelector } from "react-redux";
 import Grid from "@mui/material/Grid";
-import ValCollationSlotBox from "./ValCollationSlotBox";
+import CollatorSlotBox from "./CollatorSlotBox";
 import ValCollationBlocksBox from "./ValCollationBlocksBox";
 import ValCollationPointsBox from "./ValCollationPointsBox";
 import ValCollationPointsHistoryBox from "./ValCollationPointsHistoryBox";
@@ -10,21 +10,24 @@ import ValCollationEraPointsBox from "./ValCollationEraPointsBox";
 import ValCollationInclusionBox from "./ValCollationInclusionBox";
 import ValCollationEraPointsHistoryBox from "./ValCollationEraPointsHistoryBox";
 import { selectChain } from "../features/chain/chainSlice";
-import { getCollationChainName } from "../constants";
+import { getCollationChainName, getCollationChainKeys } from "../constants";
 
-const CHAIN_KEYS = ["ah", "pp", "bu"];
-
-export default function ValCollationHeader({ address, isLiveMode, maxSessions }) {
+export default function ValCollationHeader({
+  address,
+  isLiveMode,
+  maxSessions,
+}) {
   const selectedChain = useSelector(selectChain);
   const sessions = isLiveMode ? undefined : maxSessions;
+  const chainKeys = getCollationChainKeys(selectedChain);
   return (
     <React.Fragment>
       <Grid item xs={12} md={5}>
         {isLiveMode ? (
           <Grid container spacing={2}>
-          {CHAIN_KEYS.map((chainKey) => (
-              <Grid item xs={12} md={4} key={chainKey}>
-                <ValCollationSlotBox
+          {chainKeys.map((chainKey) => (
+              <Grid item xs={12} md={12 / chainKeys.length} key={chainKey}>
+                <CollatorSlotBox
                   address={address}
                   chainKey={chainKey}
                   name={getCollationChainName(selectedChain, chainKey)}
@@ -42,7 +45,8 @@ export default function ValCollationHeader({ address, isLiveMode, maxSessions })
       </Grid>
       <Grid item xs={12} md={7}>
         <Grid container spacing={2}>
-           {isLiveMode ? (<Grid item xs={12} md={3}>
+          {isLiveMode ? (
+            <Grid item xs={12} md={3}>
               <ValCollationBlocksBox address={address} maxSessions={sessions} />
             </Grid>
           ) : null}

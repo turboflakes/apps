@@ -1,11 +1,11 @@
 import * as React from "react";
 import { useSelector, shallowEqual } from "react-redux";
 import isUndefined from "lodash/isUndefined";
-import ValCollationMetricBox from "./ValCollationMetricBox";
+import CollatorMetricBox from "./CollatorMetricBox";
 import { useAvgBlockTime } from "./AvgBlockTime";
 import { SELECT_BEST_BLOCK } from "./SessionElapsed";
 import { selectChain } from "../features/chain/chainSlice";
-import { getCollationChainName } from "../constants";
+import { getCollationChainName, isCollationChainAvailable } from "../constants";
 import {
   useGetValidatorsQuery,
   selectCollationSummaryByAddressAndSessions,
@@ -22,7 +22,7 @@ import {
 
 // The chain where the last block was authored most recently (the block
 // numbers of different chains are not comparable, so it is by time)
-const mostRecent = (chains) =>
+export const mostRecent = (chains) =>
   chains
     .filter(({ lab }) => !isUndefined(lab))
     .map((chain) => ({
@@ -42,12 +42,30 @@ export default function ValCollationBlocksBox({ address, maxSessions }) {
   const currentSession = useSelector(selectSessionCurrent);
 
   // subscribes to the updates of the chains
-  useGetCollatorsQuery({ chain_key: "ah", stats: true });
-  useGetCollatorsQuery({ chain_key: "pp", stats: true });
-  useGetCollatorsQuery({ chain_key: "bu", stats: true });
-  useGetSlotCurrentQuery({ chain_key: "ah" });
-  useGetSlotCurrentQuery({ chain_key: "pp" });
-  useGetSlotCurrentQuery({ chain_key: "bu" });
+  useGetCollatorsQuery(
+    { chain_key: "ah", stats: true },
+    { skip: !isCollationChainAvailable(selectedChain, "ah") },
+  );
+  useGetCollatorsQuery(
+    { chain_key: "pp", stats: true },
+    { skip: !isCollationChainAvailable(selectedChain, "pp") },
+  );
+  useGetCollatorsQuery(
+    { chain_key: "bu", stats: true },
+    { skip: !isCollationChainAvailable(selectedChain, "bu") },
+  );
+  useGetSlotCurrentQuery(
+    { chain_key: "ah" },
+    { skip: !isCollationChainAvailable(selectedChain, "ah") },
+  );
+  useGetSlotCurrentQuery(
+    { chain_key: "pp" },
+    { skip: !isCollationChainAvailable(selectedChain, "pp") },
+  );
+  useGetSlotCurrentQuery(
+    { chain_key: "bu" },
+    { skip: !isCollationChainAvailable(selectedChain, "bu") },
+  );
   // same request as the other history boxes of the validator
   useGetValidatorsQuery(
     {
@@ -111,7 +129,7 @@ export default function ValCollationBlocksBox({ address, maxSessions }) {
   highest.current.total = isHistory ? 0 : total;
 
   return (
-    <ValCollationMetricBox
+    <CollatorMetricBox
       caption="collation blocks"
       value={(isHistory ? collation.pb : total).format()}
       subtitle={

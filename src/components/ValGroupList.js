@@ -24,14 +24,21 @@ import { stashDisplay, nameDisplay } from '../util/display'
 import { gradeByValidator } from '../util/grade';
 import { chainAddress } from '../util/crypto';
 import { getNetworkSS58Format } from '../constants'
-
-const gradeValue = (v) => gradeByValidator(v);
+import { selectPointsShares } from '../features/api/pointsSharesSlice'
+import {
+  selectCollatorsStatsBySessionAndAddress,
+  withCollationStats,
+} from '../features/api/validatorsSlice'
 
 export default function ValGroupList({sessionIndex, groupId}) {
   const theme = useTheme();
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const selectedChain = useSelector(selectChain);
+  const pointsShares = useSelector(selectPointsShares);
+  const collatorsStats = useSelector(selectCollatorsStatsBySessionAndAddress);
+  const gradeValue = (v) =>
+    gradeByValidator(withCollationStats(v, collatorsStats), pointsShares);
   const validators = useSelector(state => selectValidatorsBySessionAndGroupId(state, sessionIndex, groupId));  
   const validatorsOrderedByPoints = orderBy(validators, o => o.auth.ep - o.auth.sp, "desc");  
   const chainInfo = useSelector(selectChainInfo)

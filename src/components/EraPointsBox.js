@@ -10,7 +10,8 @@ import Tooltip from './Tooltip';
 import {
   selectSessionByIndex,
   selectSessionCurrent,
-  selectEraPointsBySession
+  selectEraPointsBySession,
+  useGetSessionByIndexQuery
 } from '../features/api/sessionsSlice';
 import {
   selectSessionCurrentIndexAH,
@@ -25,7 +26,7 @@ import {
   selectEraPointsBySessionBU,
 } from '../features/api/sessionsBUSlice';
 import { selectChain } from '../features/chain/chainSlice';
-import { isCollationAvailable } from '../constants';
+import { isCollationAvailable, isCollationChainAvailable } from '../constants';
 
 export default function EraPointsBox() {
   const theme = useTheme();
@@ -35,10 +36,26 @@ export default function EraPointsBox() {
   const isCollation = isCollationAvailable(selectedChain);
   const relayPoints = useSelector(state => selectEraPointsBySession(state, currentSession))
   // collation points are the era points of each system chain, in its own sessions
+  // (also fetches the previous sessions of the era of each chain)
+  useGetSessionByIndexQuery(
+    { index: 'current', stats: true, chain_key: 'ah' },
+    { skip: !isCollationChainAvailable(selectedChain, 'ah') }
+  )
+  useGetSessionByIndexQuery(
+    { index: 'current', stats: true, chain_key: 'pp' },
+    { skip: !isCollationChainAvailable(selectedChain, 'pp') }
+  )
+  useGetSessionByIndexQuery(
+    { index: 'current', stats: true, chain_key: 'bu' },
+    { skip: !isCollationChainAvailable(selectedChain, 'bu') }
+  )
   const pointsAH = useSelector(state => selectEraPointsBySessionAH(state, selectSessionCurrentIndexAH(state)))
   const pointsPP = useSelector(state => selectEraPointsBySessionPP(state, selectSessionCurrentIndexPP(state)))
   const pointsBU = useSelector(state => selectEraPointsBySessionBU(state, selectSessionCurrentIndexBU(state)))
-  const collationPoints = isUndefined(pointsAH) || isUndefined(pointsPP) || isUndefined(pointsBU) ? undefined : pointsAH + pointsPP + pointsBU
+  const collationByChain = [['ah', pointsAH], ['pp', pointsPP], ['bu', pointsBU]]
+    .filter(([chainKey]) => isCollationChainAvailable(selectedChain, chainKey))
+    .map(([, points]) => points)
+  const collationPoints = collationByChain.some(isUndefined) ? undefined : collationByChain.reduce((a, b) => a + b, 0)
   // era points = relay points + collation points (unknown until all are loaded)
   const eraPoints = isCollation
     ? (isUndefined(relayPoints) || isUndefined(collationPoints) ? undefined : relayPoints + collationPoints)

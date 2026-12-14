@@ -15,13 +15,11 @@ import Identicon from "@polkadot/react-identicon";
 import CollationSlotsLane from "./CollationSlotsLane";
 import CollationSlotTooltip from "./CollationSlotTooltip";
 import { selectSlotCurrentByChain } from "../features/api/slotsSlice";
-import {
-  selectValProfileByAddress,
-  useGetValidatorProfileByAddressQuery,
-} from "../features/api/valProfilesSlice";
+import { selectCollatorIdentityByAddress } from "../features/api/collatorProfilesSlice";
 import {
   selectCollatorByChainSessionAndAddress,
   selectCollatorsSummaryLatest,
+  selectIsCollationRelay,
 } from "../features/api/collatorsSlice";
 import {
   addressChanged,
@@ -37,13 +35,12 @@ import {
   isCollationAvailable,
   getCollationChainName,
   getCollationBlocksPerSlot,
+  getCollationChainKeys,
 } from "../constants";
 import { stashDisplay, nameDisplay } from "../util/display";
 import { chainAddress } from "../util/crypto";
 import { gradeByRatios } from "../util/grade";
 import { calculateMCR } from "../util/math";
-
-const CHAIN_KEYS = ["ah", "pp", "bu"];
 
 function NowAuthoring({ chainKey }) {
   const theme = useTheme();
@@ -55,20 +52,20 @@ function NowAuthoring({ chainKey }) {
   const slot = useSelector((state) =>
     selectSlotCurrentByChain(state, chainKey),
   );
-  useGetValidatorProfileByAddressQuery(slot?.address, {
-    skip: isUndefined(slot),
-  });
-  const profile = useSelector((state) =>
-    selectValProfileByAddress(state, slot?.address),
+  const identity = useSelector((state) =>
+    selectCollatorIdentityByAddress(state, slot?.address),
   );
   const summary = useSelector((state) =>
     selectCollatorsSummaryLatest(state, chainKey),
   );
+  // the collators of a relay session network are by relay session, and the
+  // session of the slot is of the system chain
+  const isRelay = useSelector(selectIsCollationRelay);
   const collator = useSelector((state) =>
     selectCollatorByChainSessionAndAddress(
       state,
       chainKey,
-      slot?.session,
+      isRelay ? summary?.session : slot?.session,
       slot?.address,
     ),
   );
@@ -86,22 +83,26 @@ function NowAuthoring({ chainKey }) {
 
   const isMetanode = collator?.kind === "v";
 
+  // metanodes go to the validator page, the other collators to the collator one
   const handleClick = () => {
     dispatch(addressChanged(slot.address));
     dispatch(chainKeyChanged(chainKey));
-    dispatch(pageChanged(`validator/${slot.address}`));
-    const query = summary?.para_id ? `?para=${summary.para_id}` : "";
-    navigate(`/validator/${slot.address}${query}`);
+    if (isMetanode) {
+      dispatch(pageChanged(`validator/${slot.address}`));
+      const query = summary?.para_id ? `?para=${summary.para_id}` : "";
+      navigate(`/validator/${slot.address}${query}`);
+    } else {
+      dispatch(pageChanged(`collator/${slot.address}`));
+      navigate(`/collator/${slot.address}`);
+    }
   };
 
   return (
     <ListItemButton
       dense
       disableRipple
-      onClick={isMetanode ? handleClick : undefined}
-      sx={{
-        cursor: isMetanode ? "pointer" : "default",
-      }}
+      onClick={handleClick}
+      sx={{ cursor: "pointer" }}
     >
       <ListItemIcon
         sx={{ minWidth: 0, mr: 1, display: "flex", alignItems: "center" }}
@@ -122,7 +123,7 @@ function NowAuthoring({ chainKey }) {
       <ListItemText
         sx={{ whiteSpace: "nowrap" }}
         primary={nameDisplay(
-          profile?.identity ? profile._identity : stashDisplay(address, 4),
+          identity ?? stashDisplay(address, 4),
           24,
         )}
       />
@@ -217,7 +218,7 @@ export default function CollationChainsSlotsLane() {
           </Box>
         </Grid>
       </Grid>
-      {CHAIN_KEYS.map((chainKey) => (
+      {getCollationChainKeys(selectedChain).map((chainKey) => (
         <ChainLane key={chainKey} chainKey={chainKey} />
       ))}
     </Box>
