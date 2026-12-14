@@ -30,11 +30,13 @@ export default function CollatorStateBox({ address, size }) {
     }))
     .filter(({ chainNames }) => chainNames.length > 0);
 
+  const items = byKind.length ? byKind : [{ kind: undefined, chainNames: [] }];
+
   return (
     <Grid container spacing={2} justifyContent="flex-end">
-      {(byKind.length ? byKind : [{ kind: undefined, chainNames: [] }]).map(
+      {items.map(
         ({ kind, chainNames }) => (
-          <Grid item xs={12} md={6} key={kind ?? "none"}>
+          <Grid item xs={12} md={items.length === 1 ? 12 : 6} key={kind ?? "none"}>
             <CollatorMetricBox
               size={size}
               caption="collator status"
