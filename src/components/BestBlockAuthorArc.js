@@ -10,6 +10,8 @@ import {
   useGetValidatorProfileByAddressQuery,
 } from "../features/api/valProfilesSlice";
 import { selectBestBlock } from "../features/api/blocksSlice";
+import { selectChain } from "../features/chain/chainSlice";
+import { getNetworkName } from "../constants";
 
 // the circles around the center of the identicon, the center one is left out
 const DOTS = 19;
@@ -30,6 +32,7 @@ export default function BestBlockAuthorArc({
   const blockNumber = best?.block_number;
   const { dots } = useOnetIdenticon(address);
   const theme = useTheme();
+  const selectedChain = useSelector(selectChain);
   useGetValidatorProfileByAddressQuery(address, { skip: !address });
   const author = useSelector((state) =>
     selectAuthorDisplayByAddress(state, address),
@@ -94,7 +97,7 @@ export default function BestBlockAuthorArc({
             }}
           >
             <Typography component="div" variant="caption">
-              <b>Best block</b>
+              <b>{getNetworkName(selectedChain)} Best Block</b>
             </Typography>
             <Typography component="div" variant="caption" gutterBottom>
               #{blockNumber}
