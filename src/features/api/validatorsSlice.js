@@ -49,6 +49,7 @@ export const extendedApi = apiSlice.injectEndpoints({
         from,
         to,
         ranking,
+        avg,
         size,
         subset,
         nominees_only,
@@ -68,6 +69,7 @@ export const extendedApi = apiSlice.injectEndpoints({
           from,
           to,
           ranking,
+          avg,
           size,
           subset,
           nominees_only,
@@ -210,9 +212,9 @@ export const extendedApi = apiSlice.injectEndpoints({
       },
     }),
     getValidatorGradeByAddress: builder.query({
-      query: ({ address, number_last_sessions, summary, stats }) => ({
+      query: ({ address, number_last_sessions, summary, stats, avg }) => ({
         url: `/validators/${address}/grade`,
-        params: { address, number_last_sessions, summary, stats },
+        params: { address, number_last_sessions, summary, stats, avg },
       }),
       providesTags: (result, error, arg) => [{ type: "Validators", id: arg }],
     }),

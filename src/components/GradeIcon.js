@@ -33,7 +33,7 @@ export default function GradeIcon({sessionIndex, address, size = 96, maxSessions
   const preset = collator ?? current;
 
   // `collator`: `{grade, isFetching}` of a collator that is not a validator
-  const {data, isFetching, isSuccess, isError} = useGetValidatorGradeByAddressQuery({address, number_last_sessions: maxSessions}, {skip: !!preset});
+  const {data, isFetching, isSuccess, isError} = useGetValidatorGradeByAddressQuery({address, number_last_sessions: maxSessions, avg: "weighted"}, {skip: !!preset});
 
   if (preset) {
     if (preset.isFetching) {
