@@ -9,7 +9,8 @@ let theme = createTheme({
   },
   // the only source of the screen widths, from the window width:
   // xs phones, sm phones in landscape and small tablets, md tablets,
-  // lg laptops (the minimum of ONE-T for now), xl laptops and desktops
+  // lg laptops (the minimum of ONE-T for now), xl laptops and desktops,
+  // xxl wide screens
   breakpoints: {
     values: {
       xs: 0,
@@ -17,6 +18,7 @@ let theme = createTheme({
       md: 900,
       lg: 1280,
       xl: 1440,
+      xxl: 1620,
     },
   },
   palette: {
