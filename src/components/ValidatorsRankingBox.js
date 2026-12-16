@@ -173,6 +173,7 @@ export default function ValidatorsRankingBox({
     from: sessionIndex - maxSessions,
     to: sessionIndex - 1,
     ranking: "performance",
+    avg: "weighted",
     size: RANK_SIZE,
   };
   const { data, isSuccess, isFetching } = useGetValidatorsQuery(
@@ -183,6 +184,7 @@ export default function ValidatorsRankingBox({
     from: sessionIndex - 1 - maxSessions,
     to: sessionIndex - 2,
     ranking: "performance",
+    avg: "weighted",
     size: RANK_SIZE,
   };
   const {
