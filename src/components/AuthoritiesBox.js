@@ -11,7 +11,7 @@ import Tooltip from './Tooltip';
 import {
   selectFinalizedBlock,
 } from '../features/api/blocksSlice';
-import { 
+import {
   selectLowGradesBySession,
   selectDisputesBySession
  } from '../features/api/sessionsSlice';
@@ -22,7 +22,7 @@ import {
 const customTitle = (data, theme) => {
   return (
     <Box
-        sx={{ 
+        sx={{
           p: 1,
           minWidth: '144px',
          }}
@@ -32,9 +32,9 @@ const customTitle = (data, theme) => {
         </Typography>
         {data.fGrades > 0 ?
           <Typography component="div" variant="caption" color="textSecondary" gutterBottom>
-            <span style={{color: theme.palette.text.primary }}></span>Low Grade F: <b>{data.fGrades} {data.fGrades > 1 ? `validators` : `validator`}</b> 
+            <span style={{color: theme.palette.text.primary }}></span>Low Grade F: <b>{data.fGrades} {data.fGrades > 1 ? `validators` : `validator`}</b>
           </Typography> : null}
-        {data.disputes > 0 ? 
+        {data.disputes > 0 ?
           <Typography component="div" variant="caption" color="textSecondary" gutterBottom>
             <span style={{color: theme.palette.text.primary }}></span>Disputes Initiated by <b>{data.disputes} {data.disputes > 1 ? `validators` : `validator`}</b>
           </Typography> : null}
@@ -66,7 +66,6 @@ export default function AuthoritiesBox({sessionIndex, dark}) {
   const block = useSelector(selectFinalizedBlock);
   const disputeStashes = useSelector(state => selectDisputesBySession(state, sessionIndex));
   const fGradeStashes = useSelector(state => selectLowGradesBySession(state, sessionIndex));
-  
   const stashes = uniq([...fGradeStashes, ...disputeStashes]);
 
   if (isUndefined(block) || isUndefined(block.stats)) {
@@ -79,7 +78,7 @@ export default function AuthoritiesBox({sessionIndex, dark}) {
     dispatch(pageChanged(`insights`));
     navigate(`/insights`, {state: {
       onlyLowGrades: fGradeStashes.length > 0,
-      showDisputes: disputeStashes.length > 0
+      onlyDisputes: disputeStashes.length > 0
     }})
   };
 
@@ -117,16 +116,16 @@ export default function AuthoritiesBox({sessionIndex, dark}) {
             placement="bottom-start"
             bgcolor={theme.palette.semantics.red}
             title={customTitle(tooltipData, theme)}>
-            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'right', bgcolor: "transparent", cursor: 'pointer' }} 
+            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'right', bgcolor: "transparent", cursor: 'pointer' }}
               onClick={handleOnClick}>
               <Box sx={{width: '16px'}}>
-                <Box sx={{ 
+                <Box sx={{
                   animation: "pulse 1s infinite ease-in-out alternate",
                   borderRadius: '50%',
                   boxShadow: 'rgba(223, 35, 38, 0.8) 0px 0px 16px'
                 }}>
-                  <Box sx={{ 
-                    width: '16px', height: '16px', 
+                  <Box sx={{
+                    width: '16px', height: '16px',
                     bgcolor: theme.palette.semantics.red,
                     borderRadius: '50%',
                     textAlign: 'center',

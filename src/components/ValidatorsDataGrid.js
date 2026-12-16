@@ -498,11 +498,13 @@ export default function ValidatorsDataGrid({
   const [onlyDisputes, setOnlyDisputes] = React.useState(false);
   const [onlyLowGrades, setOnlyLowGrades] = React.useState(false);
   const [onlyMetanodes, setOnlyMetanodes] = React.useState(false);
-  // low grades filter requested by the navigation (e.g. from the authorities box)
   const location = useLocation();
   React.useEffect(() => {
     if (location.state?.onlyLowGrades) {
       setOnlyLowGrades(true);
+    }
+    if (location.state?.onlyDisputes) {
+      setOnlyDisputes(true);
     }
   }, [location.state]);
   // columns hidden by the user: { [field]: false }
@@ -525,9 +527,12 @@ export default function ValidatorsDataGrid({
   const rowsFiltered3 = onlyDisputes
     ? rows.filter((v) => v.disputes > 0)
     : rowsFiltered1;
-  const rowsFiltered4 = onlyLowGrades
-    ? rows.filter((v) => v.grade === "F")
-    : rowsFiltered3;
+  const rowsFiltered4 =
+    onlyLowGrades && onlyDisputes
+      ? rows.filter((v) => v.disputes > 0 || v.grade === "F")
+      : onlyLowGrades
+        ? rows.filter((v) => v.grade === "F")
+        : rowsFiltered3;
   const metanodesCounter = rows.filter((v) => v.is_collator).length;
   const rowsFiltered5 = onlyMetanodes
     ? rows.filter((v) => v.is_collator)
@@ -612,7 +617,7 @@ export default function ValidatorsDataGrid({
                 onChange={handleOnlyPVChange}
               />
             }
-            label="Show only active para-validators"
+            label="Show active para-validators"
             sx={{
               "& .MuiFormControlLabel-label": {
                 ...theme.typography.caption,
@@ -631,7 +636,7 @@ export default function ValidatorsDataGrid({
                   onChange={handleOnlyMetanodesChange}
                 />
               }
-              label="Show only metanodes"
+              label="Show metanodes"
               sx={{
                 "& .MuiFormControlLabel-label": {
                   ...theme.typography.caption,
@@ -648,7 +653,7 @@ export default function ValidatorsDataGrid({
                 onChange={handleOnlyDisputesChange}
               />
             }
-            label="Show only disputes"
+            label="Show disputes"
             sx={{
               "& .MuiFormControlLabel-label": {
                 ...theme.typography.caption,
@@ -664,7 +669,7 @@ export default function ValidatorsDataGrid({
                 onChange={handleOnlyLowGradesChange}
               />
             }
-            label="Show only low grades"
+            label="Show low grades"
             sx={{
               "& .MuiFormControlLabel-label": {
                 ...theme.typography.caption,

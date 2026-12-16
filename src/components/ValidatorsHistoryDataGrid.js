@@ -541,7 +541,7 @@ export default function ValidatorsHistoryDataGrid({
                 onChange={handleOnlyPVChange}
               />
             }
-            label="Show only active para-validators"
+            label="Show active para-validators"
             sx={{
               "& .MuiFormControlLabel-label": {
                 ...theme.typography.caption,
@@ -557,7 +557,7 @@ export default function ValidatorsHistoryDataGrid({
                 onChange={handleOnlyDisputesChange}
               />
             }
-            label="Show only disputes"
+            label="Show disputes"
             sx={{
               "& .MuiFormControlLabel-label": {
                 ...theme.typography.caption,
@@ -573,7 +573,7 @@ export default function ValidatorsHistoryDataGrid({
                 onChange={handleOnlyLowGradesChange}
               />
             }
-            label="Show only low grades"
+            label="Show low grades"
             sx={{
               "& .MuiFormControlLabel-label": {
                 ...theme.typography.caption,
