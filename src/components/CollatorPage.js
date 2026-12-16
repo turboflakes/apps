@@ -205,7 +205,7 @@ export default function CollatorPage() {
                 <CollatorStateBox address={address} size="md" />
               </Grid>
             ) : (
-              <Grid item xs={12} md={6}>
+              <Grid item xs={12}>
                 <CollatorStatsHistoryBox maxSessions={maxHistorySessions} />
               </Grid>
             )}
@@ -219,24 +219,24 @@ export default function CollatorPage() {
                 </Grid>
               </>
             ) : null}
+            {isLiveMode && (<Grid item xs={12} md={6}>
+              <CollatorLiveSlotBoxes
+                address={address}
+                chainKeys={collatingKeys}
+                />
+            </Grid>)}
             {!isLiveMode ? (
               <>
                 <Grid item xs={12} md={3}>
                   <CollatorBlocksHistoryBox address={address} chainKeys={chainKeys}
-                    maxSessions={maxHistorySessions} size="md" />
+                    maxSessions={maxHistorySessions} />
                 </Grid>
                 <Grid item xs={12} md={3}>
                   <CollatorMcrHistoryBox address={address} chainKeys={chainKeys}
-                    maxSessions={maxHistorySessions} size="md" />
+                    maxSessions={maxHistorySessions} />
                 </Grid>
               </>
             ) : null}
-            <Grid item xs={12} md={6}>
-              <CollatorLiveSlotBoxes
-                address={address}
-                chainKeys={collatingKeys}
-              />
-            </Grid>
             {isLiveMode && collatingKeys.length > 0 ? (
               <>
                 <Grid item xs={12} md={3}>

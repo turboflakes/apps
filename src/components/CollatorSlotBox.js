@@ -135,35 +135,27 @@ export default function CollatorSlotBox({ address, chainKey, name }) {
         sx={{
           px: 1,
           width: "100%",
+          minWidth: 0,
           display: "flex",
           flexDirection: "column",
-          alignItems: "left",
+          alignItems: "stretch",
         }}
       >
-        <Box sx={{ display: "flex", alignItems: "center" }}>
-          {grade !== "-" ? (
-            <Tooltip
-              title={`Grade ${grade} · ${Math.round(mcr * 10000) / 100}% of expected blocks missed`}
-              placement="top-start"
-              arrow
-            >
-              <Box
-                sx={{
-                  mr: 1,
-                  width: "8px",
-                  height: "8px",
-                  flexShrink: 0,
-                  borderRadius: "50%",
-                  bgcolor: theme.palette.grade[grade],
-                }}
-              />
-            </Tooltip>
-          ) : null}
+        <Box
+          sx={{
+            minWidth: 0,
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+          }}
+        >
           <Typography
             variant="caption"
+            noWrap
+            title={isOwner ? `${name} current slot ${slot.ix.format()}` : name}
             onClick={isOwner ? undefined : handleOnClick}
             sx={{
-              whiteSpace: "nowrap",
+              minWidth: 0,
               width: "fit-content",
               ...(!isOwner && {
                 cursor: "pointer",
@@ -173,8 +165,26 @@ export default function CollatorSlotBox({ address, chainKey, name }) {
           >
             {isOwner ? `${name} current slot ${slot.ix.format()}` : `${name}`}
           </Typography>
+          {grade !== "-" ? (
+            <Box
+              sx={{ ml: 1, flexShrink: 0, display: "flex", alignItems: "center" }}
+            >
+              <Box
+                sx={{
+                  width: "8px",
+                  height: "8px",
+                  flexShrink: 0,
+                  borderRadius: "50%",
+                  bgcolor: theme.palette.grade[grade],
+                }}
+              />
+              <Typography variant="caption" sx={{ ml: 1 }}>
+                <b>{grade}</b>
+              </Typography>
+            </Box>
+          ) : null}
         </Box>
-        <Typography variant="h6" sx={{ whiteSpace: "nowrap" }}>
+        <Typography variant="h6" noWrap>
           {isOwner
             ? `${(slot.ab?.length ?? 0).format()} of ${blocksPerSlot} blocks`
             : !isUndefined(seconds)
