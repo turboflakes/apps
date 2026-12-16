@@ -202,7 +202,7 @@ export default function CollatorSessionHistoryTimelineChart({
       }}
     >
       <Box sx={{ mb: 2, minHeight: 42 }}>
-        <Typography variant="h6">{collatorName} History Timeline</Typography>
+        <Typography variant="h6">History Timeline of {collatorName}</Typography>
         <Typography variant="subtitle2">
           {selected
             ? `Session ${selected.session.format()} at ${chainName} selected`
