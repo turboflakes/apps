@@ -15,7 +15,11 @@ import CollationEmptyBox from "./CollationEmptyBox";
 import { useSessionElapsed } from "./SessionElapsed";
 import { elapsedDisplay } from "../util/display";
 
-export default function CollationSlotsBox({ chainKey, name, showElapsed = false }) {
+export default function CollationSlotsBox({
+  chainKey,
+  name,
+  showElapsed = false,
+}) {
   const selectedChain = useSelector(selectChain);
   const isReady = isCollationAvailable(selectedChain);
 
@@ -53,21 +57,19 @@ export default function CollationSlotsBox({ chainKey, name, showElapsed = false 
       <Box
         sx={{
           px: 1,
+          minWidth: 0,
           display: "flex",
           flexDirection: "column",
-          alignItems: "left",
+          alignItems: "stretch",
         }}
       >
-        <Typography variant="caption" sx={{ whiteSpace: "nowrap" }}>
+        <Typography variant="caption" noWrap>
           {name} collation slots
         </Typography>
         <Typography variant="h6">
           {((summary.stats?.os ?? 0) + (slot ? 1 : 0)).format()}
         </Typography>
-        <Typography
-          variant="subtitle2"
-          sx={{ whiteSpace: "nowrap", lineHeight: 0.875 }}
-        >
+        <Typography variant="subtitle2" noWrap sx={{ lineHeight: 0.875 }}>
           {`since session ${summary.session.format()}${
             showElapsed && !isUndefined(elapsed)
               ? ` (~${elapsedDisplay(elapsed)} ago)`

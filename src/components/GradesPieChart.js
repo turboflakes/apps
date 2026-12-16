@@ -66,6 +66,19 @@ export default function GradesPieChart({data, size, dark, showNetworkName, netwo
                 {/* TODO: Add logo or network name here */}
               </Box>
                : null}
+            {/* the small charts have a full white circle behind, not transparent */}
+            {!dark && (size === 'sm' || size === 'xs') ?
+              <Box sx={{
+                position: 'absolute',
+                top: '50%',
+                left: '50%',
+                width: size === 'sm' ? 64 : 52,
+                height: size === 'sm' ? 64 : 52,
+                transform: 'translate(-50%, -50%)',
+                borderRadius: '50%',
+                bgcolor: theme.palette.background.paper,
+                pointerEvents: 'none',
+              }} /> : null}
             <PieChart
               style={onClick ? { cursor: 'pointer' } : undefined}
               width={size === "lg" ? 272 : (size === "md" ? 208 : 64)} height={ size === "lg" ? 272 : (size === "md" ? 272 : (size === "sm" ? 64 : 52))}>

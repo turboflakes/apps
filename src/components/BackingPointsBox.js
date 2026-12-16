@@ -138,12 +138,13 @@ export default function BackingPointsBox() {
       <Box
         sx={{
           px: 1,
+          minWidth: 0,
           display: "flex",
           flexDirection: "column",
-          alignItems: "left",
+          alignItems: "stretch",
         }}
       >
-        <Typography variant="caption" sx={{ whiteSpace: "nowrap" }}>
+        <Typography variant="caption" noWrap>
           backing points
         </Typography>
         <Typography variant="h5">{backingPoints.format()}</Typography>
@@ -175,9 +176,10 @@ export default function BackingPointsBox() {
       <Box
         sx={{
           px: 1,
-          width: "100%",
+          flexShrink: 0,
           display: "flex",
           justifyContent: "flex-end",
+          [theme.breakpoints.down("xl")]: { display: "none" },
         }}
       >
         <BarChart

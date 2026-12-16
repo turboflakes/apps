@@ -39,18 +39,19 @@ export default function SessionPointsBox() {
       <Box
         sx={{
           px: 1,
+          minWidth: 0,
           display: "flex",
           flexDirection: "column",
-          alignItems: "left",
+          alignItems: "stretch",
         }}
       >
-        <Typography variant="caption" sx={{ whiteSpace: "nowrap" }}>
+        <Typography variant="caption" noWrap>
           session points
         </Typography>
         <Typography variant="h5">
           {!isUndefined(block.stats.pt) ? block.stats.pt.format() : "-"}
         </Typography>
-        <Typography variant="subtitle2" sx={{ whiteSpace: "nowrap" }}>
+        <Typography variant="subtitle2" noWrap>
           {`since session ${currentSession.format()} started`}
         </Typography>
       </Box>

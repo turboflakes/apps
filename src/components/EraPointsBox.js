@@ -80,12 +80,13 @@ export default function EraPointsBox() {
         bgcolor: theme.palette.background.secondary,
         boxShadow: 'rgba(149, 157, 165, 0.2) 0px 8px 24px'
       }}>
-      <Box sx={{ px: 1, display: 'flex', flexDirection: 'column', alignItems: 'left'}}>
-        <Typography variant="caption" color="textSecondary" sx={{whiteSpace: 'nowrap'}}>era points</Typography>
+      <Box sx={{ px: 1,
+          minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'stretch'}}>
+        <Typography variant="caption" color="textSecondary" noWrap>era points</Typography>
         <Typography variant="h5" color="textSecondary">
           {!isUndefined(eraPoints) ? eraPoints.format() : '-'}
         </Typography>
-        <Typography variant="subtitle2" color="textSecondary" sx={{ whiteSpace: 'nowrap' }}>
+        <Typography variant="subtitle2" color="textSecondary" noWrap>
           {`since era ${session.eix.format()} started`}
         </Typography>
       </Box>

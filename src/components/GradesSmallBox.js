@@ -76,7 +76,7 @@ export default function GradesSmallBox({
           <Typography variant="caption" color={dark ? theme.palette.text.secondary : 'default'}>{label}</Typography>
           <Typography variant={variant} color={dark ? theme.palette.text.secondary : 'default'}>{`${topGrade.name}`}</Typography>
           <Typography variant="subtitle2" color={dark ? theme.palette.text.secondary : 'default'}>
-            {`${topGrade.quantity} ${unit}`}
+            {`${topGrade.quantity} ${unit === 'para-authorities' ? 'para..' : unit}`}
           </Typography>
         </Box>
       </Box>

@@ -5,7 +5,10 @@ import Paper from "@mui/material/Paper";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import { selectCollatorsSummaryLatest } from "../features/api/collatorsSlice";
-import { useGetSlotCurrentQuery, selectSlotCurrentByChain } from "../features/api/slotsSlice";
+import {
+  useGetSlotCurrentQuery,
+  selectSlotCurrentByChain,
+} from "../features/api/slotsSlice";
 import { selectCollationStatsBySessionAndPid } from "../features/api/collationStatsSlice";
 import { selectChain } from "../features/chain/chainSlice";
 import { isCollationAvailable } from "../constants";
@@ -31,7 +34,9 @@ export default function CollationPointsBox({ chainKey, name }) {
 
   // open slot of the chain
   useGetSlotCurrentQuery({ chain_key: chainKey }, { skip: !isReady });
-  const slot = useSelector((state) => selectSlotCurrentByChain(state, chainKey));
+  const slot = useSelector((state) =>
+    selectSlotCurrentByChain(state, chainKey),
+  );
 
   if (!isReady || isUndefined(stats)) {
     return <CollationEmptyBox />;
@@ -47,28 +52,26 @@ export default function CollationPointsBox({ chainKey, name }) {
         width: "100%",
         height: 80,
         borderRadius: 3,
-        bgcolor: 'default',
+        bgcolor: "default",
         boxShadow: "rgba(149, 157, 165, 0.2) 0px 8px 24px",
       }}
     >
       <Box
         sx={{
           px: 1,
+          minWidth: 0,
           display: "flex",
           flexDirection: "column",
-          alignItems: "left",
+          alignItems: "stretch",
         }}
       >
-        <Typography variant="caption" sx={{ whiteSpace: "nowrap" }}>
+        <Typography variant="caption" noWrap>
           {name} collation points
         </Typography>
         <Typography variant="h6">
           {(stats.pt + (slot?.pt ?? 0)).format()}
         </Typography>
-        <Typography
-          variant="subtitle2"
-          sx={{ whiteSpace: "nowrap", lineHeight: 0.875 }}
-        >
+        <Typography variant="subtitle2" noWrap sx={{ lineHeight: 0.875 }}>
           {`since session ${stats.six.format()}`}
         </Typography>
       </Box>
