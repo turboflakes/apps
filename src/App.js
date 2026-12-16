@@ -111,12 +111,10 @@ const App = () => {
   useGetPointsSharesQuery();
   const selectedApp = useSelector(selectApp);
   const selectedChain = useSelector(selectChain);
-  // const best_block = useSelector(selectBestBlock);
-  // const finalized_block = useSelector(selectFinalizedBlock);
   const [api] = useWeb3Api(selectedChain);
 
   const matches = useMediaQuery(
-    selectedApp === "onet" ? "(max-width: 1440px)" : "(max-width: 1024px)",
+    selectedApp === "onet" ? "(max-width: 1279px)" : "(max-width: 1024px)",
   );
 
   if (matches) {
@@ -157,7 +155,7 @@ const App = () => {
               <Typography sx={{
                 color: (theme) => theme.palette.grey[300],
               }} variant="caption" align="center">
-                {`ONE-T works from 1440 pixels wide.${
+                {`ONE-T works from 1280 pixels wide.${
                   zoomOutKeys()
                     ? ` Zooming out with ${zoomOutKeys()} can help.`
                     : ""

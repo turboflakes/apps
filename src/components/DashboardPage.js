@@ -98,6 +98,8 @@ export default function DashboardPage() {
               <Box
                 sx={{
                   minHeight: 288,
+                  width: "100%",
+                  minWidth: 0,
                 }}
               >
                 <Box sx={{ display: "flex" }}>
@@ -107,6 +109,7 @@ export default function DashboardPage() {
                       mt: -4,
                       width: 144,
                       height: 144,
+                      flexShrink: 0,
                       position: "relative",
                       // boxShadow: 'rgba(255, 255, 255, 0.1) 0px 1px 1px 0px inset, rgba(50, 50, 93, 0.25) 0px 50px 100px -20px, rgba(0, 0, 0, 0.3) 0px 30px 60px -30px',
                       // boxShadow: 'rgba(240, 46, 170, 0.4) 5px 5px, rgba(240, 46, 170, 0.3) 10px 10px, rgba(240, 46, 170, 0.2) 15px 15px, rgba(240, 46, 170, 0.1) 20px 20px, rgba(240, 46, 170, 0.05) 25px 25px;',
@@ -129,7 +132,7 @@ export default function DashboardPage() {
                       },
                     }}
                   ></Box>
-                  <Box sx={{ width: 544, ml: 2 }}>
+                  <Box sx={{ flex: 1, minWidth: 0, maxWidth: 544, ml: 2 }}>
                     <Box
                       sx={{
                         display: "inline-flex",

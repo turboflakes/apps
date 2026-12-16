@@ -5,7 +5,6 @@ import MuiAppBar from "@mui/material/AppBar";
 import Toolbar from "@mui/material/Toolbar";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
-import SearchSmall from "./SearchSmall";
 import SessionPerformancePieChartHeader from "./SessionPerformancePieChartHeader";
 import SessionPieChartHeader from "./SessionPieChartHeader";
 import EraBoxHeader from "./EraBoxHeader";
@@ -135,12 +134,6 @@ export default function HeaderAppBar({
             </Typography> */}
           </Box>
 
-          {/* search validator */}
-          {selectedApp === "onet" ? (
-            <Box sx={{ ml: 4, flexGrow: 1, display: "flex" }}>
-              <SearchSmall width={openLeftDrawer ? 384 : 320} />
-            </Box>
-          ) : null}
           <Box sx={{ ml: 1, flexGrow: 1, display: "flex" }}></Box>
           <Box sx={{ display: "flex", alignItems: "center" }}>
             {/* TODO: review CoreUsageHeader
@@ -151,8 +144,12 @@ export default function HeaderAppBar({
             <EraBoxHeader />
             <SessionBoxHeader />
             <FinalizedBlockBoxHeader />
-            <FinalityLagBoxHeader />
-            <AvgBlockTimeBoxHeader />
+            {selectedApp !== "onet" ? (
+              <React.Fragment>
+                <FinalityLagBoxHeader />
+                <AvgBlockTimeBoxHeader />
+              </React.Fragment>
+            ) : null}
           </Box>
           {/* mode switch live/history */}
           {/* { selectedPage !== 'dashboard' ? <ModeSwitch mode={selectedMode} /> : null } */}
