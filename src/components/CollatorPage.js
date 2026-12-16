@@ -126,15 +126,30 @@ export default function CollatorPage() {
 
   // the grade of the address in each chain where it collates
   useGetCollatorGradeByAddressQuery(
-    { address, chain_key: "ah", number_last_sessions: maxHistorySessions },
+    {
+      address,
+      chain_key: "ah",
+      number_last_sessions: maxHistorySessions,
+      avg: "weighted",
+    },
     { skip: !address || isMetanode || !kinds[chainKeys.indexOf("ah")] },
   );
   useGetCollatorGradeByAddressQuery(
-    { address, chain_key: "pp", number_last_sessions: maxHistorySessions },
+    {
+      address,
+      chain_key: "pp",
+      number_last_sessions: maxHistorySessions,
+      avg: "weighted",
+    },
     { skip: !address || isMetanode || !kinds[chainKeys.indexOf("pp")] },
   );
   useGetCollatorGradeByAddressQuery(
-    { address, chain_key: "bu", number_last_sessions: maxHistorySessions },
+    {
+      address,
+      chain_key: "bu",
+      number_last_sessions: maxHistorySessions,
+      avg: "weighted",
+    },
     { skip: !address || isMetanode || !kinds[chainKeys.indexOf("bu")] },
   );
 

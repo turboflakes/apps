@@ -152,9 +152,9 @@ export const extendedApi = apiSlice.injectEndpoints({
     }),
     // grade of the collator in a system chain, calculated by the backend
     getCollatorGradeByAddress: builder.query({
-      query: ({ address, chain_key, number_last_sessions }) => ({
+      query: ({ address, chain_key, number_last_sessions, avg }) => ({
         url: `/collators/${address}/grade`,
-        params: { chain_key, number_last_sessions },
+        params: { chain_key, number_last_sessions, avg },
       }),
       providesTags: (result, error, arg) => [{ type: "Collators", id: arg }],
     }),
@@ -725,6 +725,7 @@ export const selectCollatorGradeByAddress = (
       address,
       chain_key,
       number_last_sessions: maxSessions,
+      avg: "weighted",
     })(state),
   );
   const isFetching = queries.some((q) => q.isLoading || q.isFetching);
