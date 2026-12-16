@@ -212,7 +212,7 @@ export default function CollatorsDataGrid({ chainKey, chartsHidden, onToggleChar
                 onChange={(event) => setOnlyMetanodes(event.target.checked)}
               />
             }
-            label="Show only metanodes"
+            label="Show metanodes"
             sx={{
               "& .MuiFormControlLabel-label": { ...theme.typography.caption },
             }}
@@ -226,7 +226,7 @@ export default function CollatorsDataGrid({ chainKey, chartsHidden, onToggleChar
                 onChange={(event) => setOnlyLowGrades(event.target.checked)}
               />
             }
-            label="Show only low grades"
+            label="Show low grades"
             sx={{
               "& .MuiFormControlLabel-label": { ...theme.typography.caption },
             }}

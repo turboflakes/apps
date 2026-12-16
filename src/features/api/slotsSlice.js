@@ -72,6 +72,25 @@ export const selectSlotLastByChainAndAddress = (state, chainKey, address) => {
   return [...(slots ?? [])].reverse().find((slot) => slot.address === address);
 };
 
+// Latest closed slot of a system chain owned by the address, the open one is
+// left out (undefined if none is loaded)
+export const selectSlotPreviousByChainAndAddress = (
+  state,
+  chainKey,
+  address,
+) => {
+  const openIx = selectSlotCurrentByChain(state, chainKey)?.ix;
+  const slots = {
+    ah: selectAllSlotsAH,
+    pp: selectAllSlotsPP,
+    bu: selectAllSlotsBU,
+  }[chainKey]?.(state);
+  // the slots are sorted by index
+  return [...(slots ?? [])]
+    .reverse()
+    .find((slot) => slot.address === address && slot.ix !== openIx);
+};
+
 // Open slots owned by the address in the system chains
 const selectOpenSlotsByAddress = (state, address) =>
   CHAIN_KEYS

@@ -227,7 +227,7 @@ export default function ValAddressProfile({
                   <Box
                     key={label}
                     sx={{
-                      width: index === 0 ? 64 : 48,
+                      width: 64,
                       mr: theme.spacing(2),
                       display: "flex",
                       flexDirection: "column",

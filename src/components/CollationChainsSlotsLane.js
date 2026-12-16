@@ -87,13 +87,13 @@ function NowAuthoring({ chainKey }) {
   const handleClick = () => {
     dispatch(addressChanged(slot.address));
     dispatch(chainKeyChanged(chainKey));
+    const query = summary?.para_id ? `?para=${summary.para_id}` : "";
     if (isMetanode) {
       dispatch(pageChanged(`validator/${slot.address}`));
-      const query = summary?.para_id ? `?para=${summary.para_id}` : "";
       navigate(`/validator/${slot.address}${query}`);
     } else {
       dispatch(pageChanged(`collator/${slot.address}`));
-      navigate(`/collator/${slot.address}`);
+      navigate(`/collator/${slot.address}${query}`);
     }
   };
 

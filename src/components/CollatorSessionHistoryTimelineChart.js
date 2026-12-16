@@ -29,11 +29,18 @@ import {
 } from "./CollatorChainDataGrid";
 import { selectChain } from "../features/chain/chainSlice";
 import {
+  selectSessionHistory,
+  sessionHistoryChanged,
+} from "../features/api/sessionsSlice";
+import {
   selectMaxHistorySessions,
   selectCollationSessionHistory,
   collationSessionHistoryChanged,
 } from "../features/layout/layoutSlice";
-import { getCollationChainName } from "../constants";
+import {
+  getCollationChainName,
+  isCollationSessionRelayDefault,
+} from "../constants";
 import { gradeByRatios } from "../util/grade";
 import { calculateMCR } from "../util/math";
 import { nameDisplay, stashDisplay } from "../util/display";
@@ -148,12 +155,19 @@ export default function CollatorSessionHistoryTimelineChart({
 }) {
   const theme = useTheme();
   const dispatch = useDispatch();
-  const selectedSession = useSelector((state) =>
+  const selectedChain = useSelector(selectChain);
+  const isRelay = isCollationSessionRelayDefault(selectedChain);
+  const historySession = useSelector(selectSessionHistory);
+  const chainSession = useSelector((state) =>
     selectCollationSessionHistory(state, chainKey),
   );
+  const selectedSession = isRelay ? historySession : chainSession;
   const handleClick = (session) =>
-    dispatch(collationSessionHistoryChanged({ chainKey, session }));
-  const selectedChain = useSelector(selectChain);
+    dispatch(
+      isRelay
+        ? sessionHistoryChanged(session)
+        : collationSessionHistoryChanged({ chainKey, session }),
+    );
   const chainName = getCollationChainName(selectedChain, chainKey);
   const maxSessions = useSelector(selectMaxHistorySessions);
   const sessions = useCollatorChainSessions(
@@ -202,7 +216,7 @@ export default function CollatorSessionHistoryTimelineChart({
       }}
     >
       <Box sx={{ mb: 2, minHeight: 42 }}>
-        <Typography variant="h6">{collatorName} History Timeline</Typography>
+        <Typography variant="h6">History Timeline of {collatorName}</Typography>
         <Typography variant="subtitle2">
           {selected
             ? `Session ${selected.session.format()} at ${chainName} selected`
@@ -314,37 +328,84 @@ export default function CollatorSessionHistoryTimelineChart({
         </ComposedChart>
       </ResponsiveContainer>
       {/* the grade of each session, aligned with the plot area */}
-      <Box sx={{ display: "flex", ml: "64px", mr: "64px", mt: 2, minHeight: 44 }}>
-        {data.map((d) => (
-          <Box
-            key={d.session}
-            sx={{ flex: 1, minWidth: 0, display: "flex", justifyContent: "center" }}
-          >
-            <Tooltip title={`Grade ${d.grade} at Session ${d.session.format()}`}>
-              <IconButton
-                aria-label={`${d.session}`}
-                onClick={() => handleClick(d.session)}
-                size="small"
-                sx={{
-                  width: "100%",
-                  maxWidth: 24,
-                  minWidth: 0,
-                  height: 24,
-                  p: 0,
-                }}
+      <Box
+        sx={{
+          ml: "64px",
+          mr: "64px",
+          mt: 2,
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "center",
+          alignItems: "center",
+        }}
+      >
+        <Box sx={{ width: "100%", display: "flex", mb: "8px", minHeight: 44 }}>
+          {data.map((d) => (
+            <Box
+              key={d.session}
+              sx={{
+                flex: 1,
+                minWidth: 0,
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+              }}
+            >
+              <Tooltip
+                title={`Grade ${d.grade} at Session ${d.session.format()}`}
               >
-                <CircleIcon
-                  fontSize="inherit"
+                <IconButton
+                  aria-label={`${d.session}`}
+                  onClick={() => handleClick(d.session)}
+                  size="small"
                   sx={{
-                    width: "75%",
-                    height: "75%",
-                    color: theme.palette.grade[d.grade],
+                    width: "100%",
+                    maxWidth: 24,
+                    minWidth: 0,
+                    aspectRatio: "1 / 1",
+                    p: 0,
+                    position: "relative",
+                    ...(selected?.session === d.session && {
+                      "&::after": {
+                        content: '""',
+                        position: "absolute",
+                        left: "50%",
+                        bottom: -4,
+                        width: "50%",
+                        height: 2,
+                        transform: "translateX(-50%)",
+                        borderRadius: 1,
+                        bgcolor: theme.palette.text.primary,
+                      },
+                    }),
                   }}
-                />
-              </IconButton>
-            </Tooltip>
-          </Box>
-        ))}
+                >
+                  <CircleIcon
+                    fontSize="inherit"
+                    sx={{
+                      width: "75%",
+                      height: "75%",
+                      color: theme.palette.grade[d.grade],
+                    }}
+                  />
+                </IconButton>
+              </Tooltip>
+              {selected?.session === d.session ? (
+                <Typography
+                  variant="caption"
+                  sx={{
+                    mt: "6px",
+                    fontSize: "0.8rem",
+                    lineHeight: 1,
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  {d.session.format()}
+                </Typography>
+              ) : null}
+            </Box>
+          ))}
+        </Box>
       </Box>
     </Paper>
   );

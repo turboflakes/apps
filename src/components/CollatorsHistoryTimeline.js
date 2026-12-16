@@ -279,7 +279,7 @@ export default function CollatorsHistoryTimeline({ chainKey, maxSessions }) {
       >
         <Box>
           <Typography variant="h6">
-            {chainName ? `${chainName} ` : ""}History Timeline
+            History Timeline{chainName ? ` of ${chainName}` : ""}
           </Typography>
           <Typography variant="subtitle2">{subtitle}</Typography>
         </Box>

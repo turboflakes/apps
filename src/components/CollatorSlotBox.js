@@ -9,7 +9,12 @@ import Tooltip from "@mui/material/Tooltip";
 import AlertTooltip from "./Tooltip";
 import { useTheme } from "@mui/material/styles";
 import { selectSessionCurrent } from "../features/api/sessionsSlice";
-import { useGetSlotCurrentQuery, selectSlotCurrentByChain } from "../features/api/slotsSlice";
+import {
+  useGetSlotsQuery,
+  useGetSlotCurrentQuery,
+  selectSlotCurrentByChain,
+  selectSlotPreviousByChainAndAddress,
+} from "../features/api/slotsSlice";
 import {
   useGetCollatorsQuery,
   selectCollatorsByChainAndSession,
@@ -63,6 +68,13 @@ export default function CollatorSlotBox({ address, chainKey, name }) {
   const slot = useSelector((state) =>
     selectSlotCurrentByChain(state, chainKey),
   );
+  useGetSlotsQuery(
+    { chain_key: chainKey, number_last_slots: collators.length + 1 },
+    { skip: !isReady || !collators.length },
+  );
+  const previousSlot = useSelector((state) =>
+    selectSlotPreviousByChainAndAddress(state, chainKey, address),
+  );
   const avgBlockTime = useAvgBlockTime(chainKey);
   const blocksPerSlot = getCollationBlocksPerSlot(selectedChain, chainKey);
 
@@ -84,11 +96,14 @@ export default function CollatorSlotBox({ address, chainKey, name }) {
 
   const mcr = calculateMCR(collator.eb, collator.pb);
   const grade = gradeByRatios(undefined, undefined, mcr);
-  // the collator needs attention when its grade in the chain is F
-  const isLowGrade = grade === "F";
-  const missedBlocks = collator.eb - collator.pb;
-
+  const previousAuthored = previousSlot?.ab?.length ?? 0;
   const isOwner = !isUndefined(slot) && slot.cix === collator.cix;
+  const showAlert =
+    !isOwner &&
+    !isUndefined(previousSlot) &&
+    !(previousSlot.is_short && previousAuthored > 0) &&
+    previousAuthored < blocksPerSlot;
+  const missedBlocks = blocksPerSlot - previousAuthored;
 
   const total = Math.max(...collators.map((c) => c.cix)) + 1;
   const slotsAhead = !isUndefined(slot)
@@ -120,21 +135,42 @@ export default function CollatorSlotBox({ address, chainKey, name }) {
         sx={{
           px: 1,
           width: "100%",
+          minWidth: 0,
           display: "flex",
           flexDirection: "column",
-          alignItems: "left",
+          alignItems: "stretch",
         }}
       >
-        <Box sx={{ display: "flex", alignItems: "center" }}>
+        <Box
+          sx={{
+            minWidth: 0,
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+          }}
+        >
+          <Typography
+            variant="caption"
+            noWrap
+            title={isOwner ? `${name} current slot ${slot.ix.format()}` : name}
+            onClick={isOwner ? undefined : handleOnClick}
+            sx={{
+              minWidth: 0,
+              width: "fit-content",
+              ...(!isOwner && {
+                cursor: "pointer",
+                "&:hover": { textDecoration: "underline" },
+              }),
+            }}
+          >
+            {isOwner ? `${name} current slot ${slot.ix.format()}` : `${name}`}
+          </Typography>
           {grade !== "-" ? (
-            <Tooltip
-              title={`Grade ${grade} · ${Math.round(mcr * 10000) / 100}% of expected blocks missed`}
-              placement="top-start"
-              arrow
+            <Box
+              sx={{ ml: 1, flexShrink: 0, display: "flex", alignItems: "center" }}
             >
               <Box
                 sx={{
-                  mr: 1,
                   width: "8px",
                   height: "8px",
                   flexShrink: 0,
@@ -142,22 +178,13 @@ export default function CollatorSlotBox({ address, chainKey, name }) {
                   bgcolor: theme.palette.grade[grade],
                 }}
               />
-            </Tooltip>
+              <Typography variant="caption" sx={{ ml: 1 }}>
+                <b>{grade}</b>
+              </Typography>
+            </Box>
           ) : null}
-          <Typography
-            variant="caption"
-            onClick={handleOnClick}
-            sx={{
-              whiteSpace: "nowrap",
-              width: "fit-content",
-              cursor: "pointer",
-              "&:hover": { textDecoration: "underline" },
-            }}
-          >
-            {isOwner ? `${name} current slot` : `${name}`}
-          </Typography>
         </Box>
-        <Typography variant="h6" sx={{ whiteSpace: "nowrap" }}>
+        <Typography variant="h6" noWrap>
           {isOwner
             ? `${(slot.ab?.length ?? 0).format()} of ${blocksPerSlot} blocks`
             : !isUndefined(seconds)
@@ -192,7 +219,7 @@ export default function CollatorSlotBox({ address, chainKey, name }) {
           </Box>
         </Tooltip>
       </Box>
-      {isLowGrade ? (
+      {showAlert ? (
         <Box
           sx={{
             px: 1,
@@ -210,15 +237,23 @@ export default function CollatorSlotBox({ address, chainKey, name }) {
             title={
               <Box sx={{ p: 1, minWidth: "144px" }}>
                 <Typography variant="h6" color="textSecondary" gutterBottom>
-                  <b>This collator needs attention!</b>
+                  <b>The collator might need attention!</b>
                 </Typography>
                 <Typography
                   component="div"
                   variant="caption"
                   color="textSecondary"
                 >
-                  Low Grade F:{" "}
-                  <b>{Math.round(mcr * 10000) / 100}% of blocks missed</b>
+                  previous slot {previousSlot.ix.format()}
+                </Typography>
+                <Typography
+                  component="div"
+                  variant="caption"
+                  color="textSecondary"
+                >
+                  <b>
+                    {missedBlocks.format()} of {blocksPerSlot} blocks missed
+                  </b>
                 </Typography>
               </Box>
             }

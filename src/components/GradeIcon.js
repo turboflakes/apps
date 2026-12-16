@@ -27,7 +27,7 @@ const GRADES = {
   "-" : emptyGrade
 }
 
-export default function GradeIcon({sessionIndex, address, size = 96, maxSessions, collator, current}) {
+export default function GradeIcon({address, size = 96, maxSessions, collator, current}) {
 
   // `current`: `{grade, title}` of the validator in a session, already calculated
   const preset = collator ?? current;
@@ -44,7 +44,7 @@ export default function GradeIcon({sessionIndex, address, size = 96, maxSessions
       );
     }
     return (
-      <Tooltip title={preset.title ?? `Collator grade for the last ${maxSessions} sessions.`} arrow>
+      <Tooltip title={preset.title ?? `Collator grade for the last ${maxSessions} sessions. Recent sessions count more than older ones.`} arrow>
         <img src={GRADES[preset.grade] ?? GRADES['-']} style={{ width: "auto", height: size }} alt={`Grade: ${preset.grade}`}/>
       </Tooltip>
     );

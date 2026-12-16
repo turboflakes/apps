@@ -36,7 +36,7 @@ import {
 } from "../features/api/validatorsSlice";
 import { useGetCollatorsQuery } from "../features/api/collatorsSlice";
 import { selectPointsShares } from "../features/api/pointsSharesSlice";
-import { selectChain } from "../features/chain/chainSlice";
+import { selectChain, selectChainInfo } from "../features/chain/chainSlice";
 import {
   getCollationChainKeys,
   isCollationSessionRelayDefault,
@@ -52,7 +52,8 @@ import {
   buildSessionIdsArrayHelper,
 } from "../features/api/sessionsSlice";
 import { selectValProfileByAddress } from "../features/api/valProfilesSlice";
-import { nameDisplay } from "../util/display";
+import { stashDisplay } from "../util/display";
+import { chainAddress } from "../util/crypto";
 import { gradeByRatios, gradeByValidator } from "../util/grade";
 import {
   calculateMVR,
@@ -472,12 +473,13 @@ export default function ValidatorSessionHistoryTimelineChart({
     selectBARBySessions(state, historySessionIds),
   );
 
+  const chainInfo = useSelector(selectChainInfo);
   const valProfile = useSelector((state) =>
     selectValProfileByAddress(state, address),
   );
-  const validatorName = nameDisplay(
-    !isUndefined(valProfile) ? valProfile._identity : "-",
-  );
+  const validatorName = valProfile?.identity
+    ? valProfile._identity
+    : stashDisplay(chainAddress(address, chainInfo?.ss58Format));
   const paraSessions = useSelector((state) =>
     selectParaAuthoritySessionsByAddressAndSessions(
       state,
@@ -621,7 +623,7 @@ export default function ValidatorSessionHistoryTimelineChart({
         }}
       >
         <Box sx={{ minHeight: 42 }}>
-          <Typography variant="h6">{validatorName} History Timeline</Typography>
+          <Typography variant="h6">History Timeline of {validatorName}</Typography>
           <Typography variant="subtitle2">
             Session {historySessionSelected.six.format()} at Era{" "}
             {historySessionSelected.eix.format()} selected
