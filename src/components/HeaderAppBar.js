@@ -5,6 +5,8 @@ import MuiAppBar from "@mui/material/AppBar";
 import Toolbar from "@mui/material/Toolbar";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
+import IconButton from "@mui/material/IconButton";
+import MenuIcon from "@mui/icons-material/Menu";
 import SessionPerformancePieChartHeader from "./SessionPerformancePieChartHeader";
 import SessionPieChartHeader from "./SessionPieChartHeader";
 import EraBoxHeader from "./EraBoxHeader";
@@ -20,7 +22,7 @@ const AppBar = styled(MuiAppBar, {
   shouldForwardProp: (prop) => prop !== "open",
 })(({ theme, open, leftopened, leftclosed }) => ({
   zIndex: theme.zIndex.drawer + 1,
-  left: theme.spacing(7),
+  left: leftclosed,
   width: `calc(100% - ${leftclosed}px)`,
   transition: theme.transitions.create(["width", "left"], {
     easing: theme.transitions.easing.sharp,
@@ -40,6 +42,8 @@ export default function HeaderAppBar({
   openLeftDrawer,
   leftDrawerWidth,
   leftDrawerWidthClosed,
+  showMenuButton = false,
+  onMenuClick,
 }) {
   const theme = useTheme();
   const selectedApp = useSelector(selectApp);
@@ -75,6 +79,17 @@ export default function HeaderAppBar({
             height: "100%",
           }}
         >
+          {/* opens the left drawer when it is hidden */}
+          {showMenuButton ? (
+            <IconButton
+              edge="start"
+              aria-label="open menu"
+              onClick={onMenuClick}
+              sx={{ mr: 1 }}
+            >
+              <MenuIcon />
+            </IconButton>
+          ) : null}
           {/* network logo */}
           <Box
             sx={{
