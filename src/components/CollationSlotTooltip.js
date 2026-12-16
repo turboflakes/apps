@@ -5,7 +5,10 @@ import { useTheme } from "@mui/material/styles";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import Tooltip from "@mui/material/Tooltip";
-import { selectCollatorByChainAndAddress } from "../features/api/collatorsSlice";
+import {
+  selectCollatorByChainAndAddress,
+  selectCollatorsSummaryLatest,
+} from "../features/api/collatorsSlice";
 import { selectChainInfo, addressChanged } from "../features/chain/chainSlice";
 import { pageChanged, chainKeyChanged } from "../features/layout/layoutSlice";
 import { selectCollatorIdentityByAddress } from "../features/api/collatorProfilesSlice";
@@ -23,6 +26,9 @@ export function OwnerName({ address, chainKey, len = 16 }) {
     (state) =>
       selectCollatorByChainAndAddress(state, chainKey, address)?.kind === "v",
   );
+  const paraId = useSelector(
+    (state) => selectCollatorsSummaryLatest(state, chainKey)?.para_id,
+  );
   const name = nameDisplayMiddle(
     identity ?? chainAddress(address, chainInfo?.ss58Format) ?? "-",
     len,
@@ -33,11 +39,11 @@ export function OwnerName({ address, chainKey, len = 16 }) {
     dispatch(addressChanged(address));
     if (isMetanode) {
       dispatch(pageChanged(`validator/${address}`));
-      navigate(`/validator/${address}`);
+      navigate(`/validator/${address}${paraId ? `?para=${paraId}` : ""}`);
     } else {
       dispatch(chainKeyChanged(chainKey));
       dispatch(pageChanged(`collator/${address}`));
-      navigate(`/collator/${address}`);
+      navigate(`/collator/${address}${paraId ? `?para=${paraId}` : ""}`);
     }
   };
 

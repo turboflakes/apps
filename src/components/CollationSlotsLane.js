@@ -1,5 +1,6 @@
 import * as React from "react";
-import { useSelector, shallowEqual } from "react-redux";
+import { useNavigate } from "react-router-dom";
+import { useSelector, useDispatch, useStore, shallowEqual } from "react-redux";
 import { useTheme } from "@mui/material/styles";
 import isUndefined from "lodash/isUndefined";
 import Box from "@mui/material/Box";
@@ -8,7 +9,12 @@ import { selectAllSlotsAH } from "../features/api/slotsAHSlice";
 import { useGetSlotsQuery, useGetSlotCurrentQuery, selectSlotCurrentByChain } from "../features/api/slotsSlice";
 import { selectAllSlotsPP } from "../features/api/slotsPPSlice";
 import { selectAllSlotsBU } from "../features/api/slotsBUSlice";
-import { selectChain } from "../features/chain/chainSlice";
+import {
+  selectCollatorByChainAndAddress,
+  selectCollatorsSummaryLatest,
+} from "../features/api/collatorsSlice";
+import { addressChanged, selectChain } from "../features/chain/chainSlice";
+import { pageChanged, chainKeyChanged } from "../features/layout/layoutSlice";
 import { isCollationAvailable, getCollationBlocksPerSlot } from "../constants";
 import CollationSlotTooltip, { OwnerName } from "./CollationSlotTooltip";
 
@@ -20,6 +26,9 @@ const selectSlots = {
 
 export default function CollationSlotsLane({ chainKey, numberSlots = 16, hideTitle = false, hideLabel = false, showTooltip = false, showLabelOnHover = false, fullColor }) {
   const theme = useTheme();
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const store = useStore();
   const [hoverSlotIx, setHoverSlotIx] = React.useState();
   const selectedChain = useSelector(selectChain);
   const skip = !isCollationAvailable(selectedChain);
@@ -65,6 +74,27 @@ export default function CollationSlotsLane({ chainKey, numberSlots = 16, hideTit
         ? colors.partial
         : colors.none;
 
+  const handleSlotClick = (slot) => {
+    const state = store.getState();
+    const isMetanode =
+      selectCollatorByChainAndAddress(state, chainKey, slot.address)?.kind ===
+      "v";
+    const paraId = selectCollatorsSummaryLatest(state, chainKey)?.para_id;
+    dispatch(addressChanged(slot.address));
+    if (isMetanode) {
+      dispatch(pageChanged(`validator/${slot.address}`));
+      navigate(
+        `/validator/${slot.address}${paraId ? `?para=${paraId}` : ""}`,
+      );
+    } else {
+      dispatch(chainKeyChanged(chainKey));
+      dispatch(pageChanged(`collator/${slot.address}`));
+      navigate(
+        `/collator/${slot.address}${paraId ? `?para=${paraId}` : ""}`,
+      );
+    }
+  };
+
   const cells = [];
   for (let ix = start; ix <= last; ix++) {
     const slot = bySlot.get(ix);
@@ -72,7 +102,9 @@ export default function CollationSlotsLane({ chainKey, numberSlots = 16, hideTit
       <Box
         key={ix}
         onMouseEnter={() => setHoverSlotIx(ix)}
+        onClick={slot?.address ? () => handleSlotClick(slot) : undefined}
         sx={{
+          cursor: slot?.address ? "pointer" : undefined,
           height: 16,
           minWidth: 0,
           borderRadius: "1px",
