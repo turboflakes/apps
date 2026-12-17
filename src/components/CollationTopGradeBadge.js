@@ -22,8 +22,14 @@ import { calculateMCR } from "../util/math";
 const SIZE = 58;
 const GRADES = ["A+", "A", "B+", "B", "C+", "C", "D+", "D", "F"];
 
-export default function CollationTopGradeBadge({ chainKey, showGrade = false }) {
+export default function CollationTopGradeBadge({
+  chainKey,
+  showGrade = false,
+  scale = 1,
+}) {
   const theme = useTheme();
+  const size = SIZE * scale;
+  const fontSize = `calc(${theme.typography.caption.fontSize} * ${scale})`;
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const selectedChain = useSelector(selectChain);
@@ -62,7 +68,7 @@ export default function CollationTopGradeBadge({ chainKey, showGrade = false }) 
       onClick={handleOnClick}
       aria-label={`${name} collators`}
       sx={{
-        width: SIZE,
+        width: size,
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
@@ -73,16 +79,16 @@ export default function CollationTopGradeBadge({ chainKey, showGrade = false }) 
         <Skeleton
           variant="circular"
           animation={false}
-          width={SIZE + 4}
-          height={SIZE + 4}
+          width={size + 4}
+          height={size + 4}
           sx={{ bgcolor: theme.palette.grey[100] }}
         />
       ) : (
         <Box
           sx={{
             position: "relative",
-            width: SIZE,
-            height: SIZE,
+            width: size,
+            height: size,
             borderRadius: "50%",
             border: `2px solid ${theme.palette.background.paper}`,
             background: `radial-gradient(circle closest-side, ${theme.palette.background.paper} 20%, ${theme.palette.grey[200]} 72%)`,
@@ -91,7 +97,7 @@ export default function CollationTopGradeBadge({ chainKey, showGrade = false }) 
             boxSizing: "content-box",
           }}
         >
-          <PieChart width={SIZE} height={SIZE} style={{ cursor: "pointer" }}>
+          <PieChart width={size} height={size} style={{ cursor: "pointer" }}>
             <Pie
               isAnimationActive={false}
               style={{ cursor: "pointer" }}
@@ -103,8 +109,8 @@ export default function CollationTopGradeBadge({ chainKey, showGrade = false }) 
               })).filter((d) => d.quantity > 0)}
               cx="50%"
               cy="50%"
-              outerRadius={SIZE / 2}
-              innerRadius={SIZE / 2 - 14}
+              outerRadius={size / 2}
+              innerRadius={size / 2 - 14 * scale}
               startAngle={90}
               endAngle={-270}
               stroke="none"
@@ -130,6 +136,7 @@ export default function CollationTopGradeBadge({ chainKey, showGrade = false }) 
                 transform: "translate(-50%, -50%)",
                 color: theme.palette.primary.main,
                 pointerEvents: "none",
+                "&&": { fontSize },
               }}
             >
               {top[0]}
@@ -137,7 +144,10 @@ export default function CollationTopGradeBadge({ chainKey, showGrade = false }) 
           ) : null}
         </Box>
       )}
-      <Typography variant="caption" sx={{ mt: 0.5, whiteSpace: "nowrap" }}>
+      <Typography
+        variant="caption"
+        sx={{ mt: 0.5, whiteSpace: "nowrap", "&&": { fontSize } }}
+      >
         {name}
       </Typography>
     </Box>

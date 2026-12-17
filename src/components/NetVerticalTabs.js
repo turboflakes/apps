@@ -34,6 +34,7 @@ const BUTTON_SIZE = 40;
 export default function NetVerticalTabs({sessionIndex, maxSessions, onChange}) {
   const theme = useTheme();
   const isCompact = useMediaQuery(theme.breakpoints.down('xxl'));
+  const isInside = useMediaQuery(theme.breakpoints.down('lg'));
   const [value, setValue] = React.useState(0);
   const gap = parseInt(theme.spacing(2), 10);
   const tabsWidth = (isCompact ? BUTTON_SIZE : TAB_WIDTH) + gap;
@@ -47,7 +48,7 @@ export default function NetVerticalTabs({sessionIndex, maxSessions, onChange}) {
 
   return (
     <Box
-      sx={{ display: 'flex', height: 459, ml: `-${tabsWidth}px` }}
+      sx={{ display: 'flex', height: 459, ml: isInside ? 0 : `-${tabsWidth}px` }}
     >
       <Tabs
         orientation="vertical"

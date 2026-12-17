@@ -14,7 +14,7 @@ import { JoinDialog } from './JoinDialog'
 import { useGetPoolQuery, useGetPoolNomineesQuery, useGetPoolNominationQuery } from '../api/poolSlice'
 
 export const PoolBox = ({poolId, api, extra}) => {
-  
+
   const { data: pool, isFetching: poolIsFetching, isSuccess: poolIsSuccess } = useGetPoolQuery(poolId)
   const { data: nominees, isSuccess: isSuccessNominees } = useGetPoolNomineesQuery(poolId)
   const { data: lastNomination, isSuccess: isSuccessLastNomination } = useGetPoolNominationQuery(poolId)

@@ -2,6 +2,7 @@ import * as React from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import { useTheme } from "@mui/material/styles";
+import useMediaQuery from "@mui/material/useMediaQuery";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import LinkIcon from "@mui/icons-material/Link";
@@ -147,6 +148,9 @@ function NowAuthoring({ chainKey }) {
 }
 
 function ChainLane({ chainKey }) {
+  const theme = useTheme();
+  const isBelowLg = useMediaQuery(theme.breakpoints.down("lg"));
+  const numberSlots = isBelowLg ? 64 : 92;
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -169,7 +173,7 @@ function ChainLane({ chainKey }) {
 
   return (
     <Grid container spacing={2} alignItems="center">
-      <Grid item xs={8}>
+      <Grid item xs={12} lg={9}>
         <Box sx={{ display: "flex", alignItems: "center" }}>
           <Button
             variant="text"
@@ -188,14 +192,13 @@ function ChainLane({ chainKey }) {
           </Button>
           <CollationSlotsLane
             chainKey={chainKey}
-            numberSlots={64}
+            numberSlots={numberSlots}
             hideTitle={false}
-            hideLabel={false}
-            showLabelOnHover={true}
+            showLabelOnHover={isBelowLg ? false : true}
           />
         </Box>
       </Grid>
-      <Grid item xs={4}>
+      <Grid item lg={3} sx={{ display: { xs: "none", lg: "block" } }}>
         <NowAuthoring chainKey={chainKey} />
       </Grid>
     </Grid>
@@ -203,6 +206,8 @@ function ChainLane({ chainKey }) {
 }
 
 export default function CollationChainsSlotsLane() {
+  const theme = useTheme();
+  const isBelowLg = useMediaQuery(theme.breakpoints.down("lg"));
   const selectedChain = useSelector(selectChain);
 
   if (!isCollationAvailable(selectedChain)) {
@@ -211,13 +216,13 @@ export default function CollationChainsSlotsLane() {
 
   return (
     <Box>
-      <Grid container spacing={2} justifyContent="flex-end">
+      {!isBelowLg && (<Grid container spacing={2} justifyContent="flex-end">
         <Grid item xs={4}>
           <Box sx={{ mx: 2, display: "flex", justifyContent: "flex-end" }}>
             <Typography variant="caption">current slot owner</Typography>
           </Box>
         </Grid>
-      </Grid>
+      </Grid>)}
       {getCollationChainKeys(selectedChain).map((chainKey) => (
         <ChainLane key={chainKey} chainKey={chainKey} />
       ))}

@@ -189,14 +189,14 @@ export default function NetOwnStakeValidatorsBox({
         <Box
           sx={{
             display: "flex",
-            flexDirection: "column",
+            flexDirection: "column", minWidth: 0,
             justifyContent: "flex-end",
             whiteSpace: "nowrap",
             overflow: "hidden",
             textOverflow: "ellipsis",
           }}
         >
-          <Typography variant="caption" gutterBottom>
+          <Typography variant="caption" gutterBottom noWrap>
             Total <b>Validators Own Stake</b> by the end of the previous epoch
           </Typography>
           <Typography

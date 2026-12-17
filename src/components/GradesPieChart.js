@@ -34,8 +34,9 @@ export const renderGradeTooltip = (props, unit = "validators", title) => {
   return null;
 };
 
-export default function GradesPieChart({data, size, dark, showNetworkName, networkName, onClick, children}) {
+export default function GradesPieChart({data, size, dark, showNetworkName, networkName, onClick, scale = 1, children}) {
   const theme = useTheme();
+  const k = (px) => px * scale;
   return (
     <Box
         sx={{
@@ -43,7 +44,7 @@ export default function GradesPieChart({data, size, dark, showNetworkName, netwo
           flexDirection: 'column',
           justifyContent: 'flex-end',
           alignItems: 'flex-end',
-          width: size === "lg" ? 288 : (size === "md" ? 208 : 64),
+          width: k(size === "lg" ? 288 : (size === "md" ? 208 : 64)),
         }}
         >
           <Box
@@ -57,8 +58,8 @@ export default function GradesPieChart({data, size, dark, showNetworkName, netwo
               <Box sx={{
                 position: 'absolute',
                 display: 'flex', justifyContent: 'center', alignItems: 'center',
-                width: 254,
-                height: 254,
+                width: k(254),
+                height: k(254),
                 borderRadius: "50%",
                 background: `radial-gradient(circle closest-side, ${theme.palette.background.paper} 20%, ${theme.palette.grey[200]} 72%)`,
                 boxShadow: 'rgba(255, 255, 255, 0.1) 0px 1px 1px 0px inset, rgba(50, 50, 93, 0.25) 0px 50px 100px -20px, rgba(0, 0, 0, 0.3) 0px 30px 60px -30px',
@@ -81,15 +82,15 @@ export default function GradesPieChart({data, size, dark, showNetworkName, netwo
               }} /> : null}
             <PieChart
               style={onClick ? { cursor: 'pointer' } : undefined}
-              width={size === "lg" ? 272 : (size === "md" ? 208 : 64)} height={ size === "lg" ? 272 : (size === "md" ? 272 : (size === "sm" ? 64 : 52))}>
+              width={k(size === "lg" ? 272 : (size === "md" ? 208 : 64))} height={k(size === "lg" ? 272 : (size === "md" ? 272 : (size === "sm" ? 64 : 52)))}>
             <Pie
                 isAnimationActive={false}
                 dataKey="value"
                 data={data}
                 cx="50%"
                 cy="50%"
-                outerRadius={size === "lg" ? 128 : (size === "md" ? 96 : (size === "sm" ? 32 : 26))}
-                innerRadius={size === "lg" ? 92 : (size === "md" ? 64 : (size === "sm" ? 20 : 18))}
+                outerRadius={k(size === "lg" ? 128 : (size === "md" ? 96 : (size === "sm" ? 32 : 26)))}
+                innerRadius={k(size === "lg" ? 92 : (size === "md" ? 64 : (size === "sm" ? 20 : 18)))}
                 startAngle={90}
                 endAngle={-360}
                 labelLine={false}
@@ -106,8 +107,8 @@ export default function GradesPieChart({data, size, dark, showNetworkName, netwo
                   data={[{ value: 1 }]}
                   cx="50%"
                   cy="50%"
-                  outerRadius={128}
-                  innerRadius={126}
+                  outerRadius={k(128)}
+                  innerRadius={k(126)}
                   fill={theme.palette.background.paper}
                   stroke="none"
                   style={{ pointerEvents: 'none' }}

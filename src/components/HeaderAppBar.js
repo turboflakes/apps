@@ -1,6 +1,7 @@
 import React from "react";
 import { useSelector } from "react-redux";
 import { useTheme, styled } from "@mui/material/styles";
+import useMediaQuery from "@mui/material/useMediaQuery";
 import MuiAppBar from "@mui/material/AppBar";
 import Toolbar from "@mui/material/Toolbar";
 import Box from "@mui/material/Box";
@@ -15,7 +16,6 @@ import FinalityLagBoxHeader from "./FinalityLagBoxHeader";
 import FinalizedBlockBoxHeader from "./FinalizedBlockBoxHeader";
 import AvgBlockTimeBoxHeader from "./AvgBlockTimeBoxHeader";
 import { getNetworkIcon, getNetworkName } from "../constants";
-import { selectApp } from "../features/app/appSlice";
 import { selectChain } from "../features/chain/chainSlice";
 
 const AppBar = styled(MuiAppBar, {
@@ -46,7 +46,8 @@ export default function HeaderAppBar({
   onMenuClick,
 }) {
   const theme = useTheme();
-  const selectedApp = useSelector(selectApp);
+  const isBelowXl = useMediaQuery(theme.breakpoints.down("xl"));
+  const isBelowLg = useMediaQuery(theme.breakpoints.down("lg"));
   const selectedChain = useSelector(selectChain);
 
   return (
@@ -151,35 +152,15 @@ export default function HeaderAppBar({
 
           <Box sx={{ ml: 1, flexGrow: 1, display: "flex" }}></Box>
           <Box sx={{ display: "flex", alignItems: "center" }}>
-            {/* TODO: review CoreUsageHeader
-                {!openLeftDrawer ? <CoreUsageHeader /> : null}
-              */}
-            <SessionPerformancePieChartHeader />
+            {!isBelowXl ? <SessionPerformancePieChartHeader /> : null}
             <SessionPieChartHeader />
             <EraBoxHeader />
             <SessionBoxHeader />
             <FinalizedBlockBoxHeader />
-            {selectedApp !== "onet" ? (
-              <React.Fragment>
-                <FinalityLagBoxHeader />
-                <AvgBlockTimeBoxHeader />
-              </React.Fragment>
-            ) : null}
+            {!isBelowLg ? <FinalityLagBoxHeader /> : null}
+            {!isBelowLg ? <AvgBlockTimeBoxHeader /> : null}
           </Box>
-          {/* mode switch live/history */}
-          {/* { selectedPage !== 'dashboard' ? <ModeSwitch mode={selectedMode} /> : null } */}
         </Box>
-        {/* { selectedPage !== 'dashboard' && isHistoryMode ?
-            <Box sx={{
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'center',
-                alignItems: 'center',
-                width: '100%',
-              }}>
-              {selectedPage !== 'validators/insights' ?
-                <SessionSlider maxSessions={maxHistorySessions} /> : <SessionSliderRange />}
-            </Box> : null} */}
       </Toolbar>
     </AppBar>
   );

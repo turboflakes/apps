@@ -134,7 +134,8 @@ function ItemButtom({ address, sessionIndex, rank, diff }) {
           />
         </ListItemIcon>
         <ListItemText
-          sx={{ whiteSpace: "nowrap" }}
+          sx={{ minWidth: 0, mr: 1 }}
+          primaryTypographyProps={{ noWrap: true }}
           primary={nameDisplay(
             !!valProfile ? valProfile._identity : stashDisplay(address, 4),
             24,
@@ -143,6 +144,7 @@ function ItemButtom({ address, sessionIndex, rank, diff }) {
         <ListItemText
           align="right"
           sx={{
+            flexShrink: 0,
             color:
               Math.sign(diff) > 0
                 ? theme.palette.semantics.green
@@ -239,8 +241,8 @@ export default function ValidatorsRankingBox({
       }}
     >
       <Box sx={{ display: "flex", justifyContent: "space-between" }}>
-        <Box sx={{ display: "flex", flexDirection: "column" }}>
-          <Typography variant="h6">Top 100 Validators Performances</Typography>
+        <Box sx={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
+          <Typography variant="h6" noWrap>Top 100 Validators Performances</Typography>
           <Typography variant="caption" gutterBottom>
             Performance ranking of the last {maxSessions} sessions
           </Typography>
