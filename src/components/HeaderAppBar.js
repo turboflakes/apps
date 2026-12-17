@@ -8,6 +8,7 @@ import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import IconButton from "@mui/material/IconButton";
 import MenuIcon from "@mui/icons-material/Menu";
+import SearchSmall from "./SearchSmall";
 import SessionPerformancePieChartHeader from "./SessionPerformancePieChartHeader";
 import SessionPieChartHeader from "./SessionPieChartHeader";
 import EraBoxHeader from "./EraBoxHeader";
@@ -17,6 +18,7 @@ import FinalizedBlockBoxHeader from "./FinalizedBlockBoxHeader";
 import AvgBlockTimeBoxHeader from "./AvgBlockTimeBoxHeader";
 import { getNetworkIcon, getNetworkName } from "../constants";
 import { selectChain } from "../features/chain/chainSlice";
+import { selectApp } from "../features/app/appSlice";
 
 const AppBar = styled(MuiAppBar, {
   shouldForwardProp: (prop) => prop !== "open",
@@ -47,8 +49,10 @@ export default function HeaderAppBar({
 }) {
   const theme = useTheme();
   const isBelowXl = useMediaQuery(theme.breakpoints.down("xl"));
+  const isBelowXxl = useMediaQuery(theme.breakpoints.down("xxl"));
   const isBelowLg = useMediaQuery(theme.breakpoints.down("lg"));
   const selectedChain = useSelector(selectChain);
+  const selectedApp = useSelector(selectApp);
 
   return (
     <AppBar
@@ -150,6 +154,12 @@ export default function HeaderAppBar({
             </Typography> */}
           </Box>
 
+          {/* search validator */}
+          {selectedApp === "onet" && !isBelowXxl ? (
+            <Box sx={{ ml: 4, flexGrow: 1, display: "flex" }}>
+              <SearchSmall width={openLeftDrawer ? 384 : 320} />
+            </Box>
+          ) : null}
           <Box sx={{ ml: 1, flexGrow: 1, display: "flex" }}></Box>
           <Box sx={{ display: "flex", alignItems: "center" }}>
             {!isBelowXl ? <SessionPerformancePieChartHeader /> : null}
