@@ -9,6 +9,7 @@ import {
   useParams,
 } from "react-router-dom";
 import { ApiPromise, WsProvider } from "@polkadot/api";
+import { useTheme } from "@mui/material/styles";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
@@ -111,12 +112,14 @@ const App = () => {
   useGetPointsSharesQuery();
   const selectedApp = useSelector(selectApp);
   const selectedChain = useSelector(selectChain);
-  // const best_block = useSelector(selectBestBlock);
-  // const finalized_block = useSelector(selectFinalizedBlock);
   const [api] = useWeb3Api(selectedChain);
 
+  const theme = useTheme();
+  // ONE-T works from the `lg` breakpoint of the theme
   const matches = useMediaQuery(
-    selectedApp === "onet" ? "(max-width: 1440px)" : "(max-width: 1024px)",
+    selectedApp === "onet"
+      ? theme.breakpoints.down("lg")
+      : "(max-width: 1024px)",
   );
 
   if (matches) {
@@ -157,7 +160,7 @@ const App = () => {
               <Typography sx={{
                 color: (theme) => theme.palette.grey[300],
               }} variant="caption" align="center">
-                {`ONE-T works from 1440 pixels wide.${
+                {`ONE-T works from ${theme.breakpoints.values.lg} pixels wide.${
                   zoomOutKeys()
                     ? ` Zooming out with ${zoomOutKeys()} can help.`
                     : ""

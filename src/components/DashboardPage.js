@@ -86,10 +86,11 @@ export default function DashboardPage() {
   return (
     <Box sx={{ mb: 10, display: "flex", justifyContent: "center" }}>
       <Container>
-        <Grid container spacing={2}>
-          <Grid sx={{ mt: 18 }} item xs={7}>
+        <Grid container spacing={2} justifyContent="center">
+          <Grid sx={{ mt: 18 }} item xs={12} md={8} lg={7}>
             <Box
               sx={{
+                ml: { xs: 0, sm: 4, lg: 0 },
                 display: "flex",
                 justifyContent: "center",
                 alignItems: "flex-end",
@@ -98,15 +99,23 @@ export default function DashboardPage() {
               <Box
                 sx={{
                   minHeight: 288,
+                  width: "100%",
+                  minWidth: 0,
                 }}
               >
-                <Box sx={{ display: "flex" }}>
+                <Box
+                  sx={{
+                    display: "flex",
+                    alignItems: "flex-end",
+                    justifyContent: { xs: "center", md: "flex-start" },
+                  }}
+                >
                   <Box
                     sx={{
-                      // ml: -20,
                       mt: -4,
                       width: 144,
                       height: 144,
+                      flexShrink: 0,
                       position: "relative",
                       // boxShadow: 'rgba(255, 255, 255, 0.1) 0px 1px 1px 0px inset, rgba(50, 50, 93, 0.25) 0px 50px 100px -20px, rgba(0, 0, 0, 0.3) 0px 30px 60px -30px',
                       // boxShadow: 'rgba(240, 46, 170, 0.4) 5px 5px, rgba(240, 46, 170, 0.3) 10px 10px, rgba(240, 46, 170, 0.2) 15px 15px, rgba(240, 46, 170, 0.1) 20px 20px, rgba(240, 46, 170, 0.05) 25px 25px;',
@@ -121,15 +130,21 @@ export default function DashboardPage() {
                         top: 0,
                         width: "100%",
                         height: "100%",
-                        // opacity: 0.8,
                         backgroundImage: `url(${onetSVG})`,
                         backgroundRepeat: "no-repeat",
                         backgroundPosition: "50% 50%",
-                        backgroundSize: "144px 144px",
+                        backgroundSize: "100% 100%",
                       },
                     }}
                   ></Box>
-                  <Box sx={{ width: 544, ml: 2 }}>
+                  <Box
+                    sx={{
+                      flex: { xs: "0 1 auto", md: 1 },
+                      minWidth: 0,
+                      maxWidth: 544,
+                      ml: 2,
+                    }}
+                  >
                     <Box
                       sx={{
                         display: "inline-flex",
@@ -159,7 +174,7 @@ export default function DashboardPage() {
                         variant="h2"
                         component="h1"
                         sx={{
-                          fontSize: "4.5rem",
+                          "&&": { fontSize: "4.5rem" },
                           fontWeight: 900,
                           lineHeight: 1,
                           whiteSpace: "nowrap",
@@ -167,7 +182,11 @@ export default function DashboardPage() {
                       >
                         ONE-T
                       </Typography>
-                      <Typography component="div" variant="subtitle">
+                      <Typography
+                        component="div"
+                        variant="subtitle"
+                        sx={{ "&&": { fontSize: "1.1rem" } }}
+                      >
                         by{" "}
                         <Link
                           href="https://turboflakes.io"
@@ -183,9 +202,14 @@ export default function DashboardPage() {
                   </Box>
                 </Box>
                 <Typography
-                  sx={{ my: 4, fontSize: "1.25rem", lineHeight: 1.6 }}
+                  sx={{
+                    my: 4,
+                    px: {xs: 8, md: 0},
+                    lineHeight: 1.6,
+                    "&&": { fontSize: "1.25rem" },
+                    textAlign: {xs: "justify", md: "left"},
+                  }}
                   variant="subtitle1"
-                  align="left"
                 >
                   {`Explore the `}
                   <Link
@@ -216,12 +240,13 @@ export default function DashboardPage() {
               </Box>
             </Box>
           </Grid>
-
-          <Grid sx={{ mt: 8 }} item xs={5}>
-            <DashboardGradesChart
-              sessionIndex={currentSession}
-              onClick={handleGradesClick}
-            />
+          <Grid sx={{ mt: { xs: 8, md: 12 }, mb: { xs: 10, md: 0 } }} item xs={4} md={4} lg={5}>
+            <Box sx={{ display: "flex", justifyContent: "flex-end", mr: { xs: 4, lg: 0 } }}>
+              <DashboardGradesChart
+                sessionIndex={currentSession}
+                onClick={handleGradesClick}
+              />
+            </Box>
           </Grid>
 
           <Grid item xs={12} sx={{ my: 2 }}>
@@ -257,7 +282,7 @@ export default function DashboardPage() {
                   </Box>
                 </Box>
               </Grid>
-              <Grid item xs={8}>
+              <Grid item xs={12} md={8}>
                 <Grid container spacing={2}>
                   <Grid item xs={6}>
                     <NetTotalStakedBox
@@ -280,7 +305,7 @@ export default function DashboardPage() {
                 </Grid>
               </Grid>
 
-              <Grid item xs={4}>
+              <Grid item xs={12} md={4}>
                 <ValidatorsRankingBox
                   sessionIndex={currentSession}
                   maxSessions={maxHistorySessions}
@@ -298,14 +323,14 @@ export default function DashboardPage() {
                     Nomination Pools
                   </Typography>
                 </Grid>
-                <Grid item xs={4}>
+                <Grid item xs={12} md={4}>
                   <PoolsValidatorsRankingBox
                     sessionIndex={currentSession}
                     maxSessions={maxHistorySessions}
                     skip={isNaN(currentSession)}
                   />
                 </Grid>
-                <Grid item xs={8}>
+                <Grid item xs={12} md={8}>
                   <NetPoolHistoryBox
                     sessionIndex={currentSession}
                     skip={isNaN(currentSession)}

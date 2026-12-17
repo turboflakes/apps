@@ -95,13 +95,14 @@ export default function AuthoritiesBox({sessionIndex, dark}) {
         boxShadow: 'rgba(149, 157, 165, 0.2) 0px 8px 24px',
         bgcolor: dark ? theme.palette.background.secondary : 'default'
       }}>
-      <Box sx={{ px: 1, display: 'flex', flexDirection: 'column', alignItems: 'left'}}>
-        <Typography variant="caption" sx={{whiteSpace: 'nowrap'}}
+      <Box sx={{ px: 1,
+          minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'stretch'}}>
+        <Typography variant="caption" noWrap
           color={dark ? theme.palette.text.secondary : 'default'}>active validators</Typography>
         <Typography variant="h5" color={dark ? theme.palette.text.secondary : 'default'}>
           {!isUndefined(block.stats.na) ? block.stats.na : '-'}
         </Typography>
-        <Typography variant="subtitle2" sx={{ whiteSpace: 'nowrap' }}
+        <Typography variant="subtitle2" noWrap
           color={dark ? theme.palette.text.secondary : 'default'}>
           {!isUndefined(block.stats.npa) ? `${block.stats.npa} para-authorities` : '-'}
         </Typography>

@@ -175,11 +175,11 @@ export default function NetTotalValidatorsBox({ sessionIndex, maxSessions }) {
         <Box
           sx={{
             display: "flex",
-            flexDirection: "column",
+            flexDirection: "column", minWidth: 0,
             justifyContent: "flex-end",
           }}
         >
-          <Typography variant="caption" gutterBottom>
+          <Typography variant="caption" gutterBottom noWrap>
             <b>Total Validators</b> by the end of the previous epoch
           </Typography>
           <Typography variant="h4">

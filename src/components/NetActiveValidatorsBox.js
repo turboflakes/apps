@@ -182,11 +182,11 @@ export default function NetActiveValidatorsBox({ sessionIndex, maxSessions }) {
         <Box
           sx={{
             display: "flex",
-            flexDirection: "column",
+            flexDirection: "column", minWidth: 0,
             justifyContent: "flex-end",
           }}
         >
-          <Typography variant="caption" gutterBottom>
+          <Typography variant="caption" gutterBottom noWrap>
             Total <b>Active Validators</b> by the end of the previous epoch
           </Typography>
           <Typography variant="h4">{mainValue}</Typography>

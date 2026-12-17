@@ -143,6 +143,7 @@ export default function CollationSlotsLane({ chainKey, numberSlots = 16, hideTit
         mx: 2,
         flexGrow: 1,
         minWidth: 0,
+        my: { xs: 1, lg: 0 },
         display: "flex",
         alignItems: "flex-start",
       }}

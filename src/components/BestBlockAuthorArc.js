@@ -22,10 +22,13 @@ const DOT_RADIUS = 5;
 // o'clock), on the left side. The rest of the circle has the author and the
 // number of its block. The arc is centred on the position of its parent
 export default function BestBlockAuthorArc({
-  radius = 78,
+  radius: baseRadius = 78,
   startAngle = 45,
   step = 9,
+  scale = 1,
 }) {
+  const radius = baseRadius * scale;
+  const dotRadius = DOT_RADIUS * scale;
   // the author and number of the best block
   const best = useSelector(selectBestBlock);
   const address = best?.author;
@@ -42,12 +45,12 @@ export default function BestBlockAuthorArc({
     return null;
   }
 
-  const size = (radius + DOT_RADIUS) * 2;
+  const size = (radius + dotRadius) * 2;
   const center = size / 2;
 
   // the text goes clockwise from the last circle to the first one, so it reads
   // upright on the right side. Its baseline is inside, to be centred on the arc
-  const textRadius = radius - 4;
+  const textRadius = radius - 4 * scale;
   const gap = 10;
   const from = startAngle + (DOTS - 1) * step + gap;
   const to = startAngle - gap + 360;
@@ -79,7 +82,7 @@ export default function BestBlockAuthorArc({
             key={i}
             cx={center + radius * Math.cos(angle)}
             cy={center + radius * Math.sin(angle)}
-            r={DOT_RADIUS}
+            r={dotRadius}
             fill={fill}
           />
         );
@@ -113,7 +116,7 @@ export default function BestBlockAuthorArc({
           style={{
             pointerEvents: "auto",
             fontFamily: theme.typography.caption.fontFamily,
-            fontSize: "0.75rem",
+            fontSize: `${0.75 * scale}rem`,
           }}
         >
           <textPath
