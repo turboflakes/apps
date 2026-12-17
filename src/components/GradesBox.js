@@ -22,6 +22,63 @@ import { getNetworkName } from "../constants";
 
 const grades = ["A+", "A", "B+", "B", "C+", "C", "D+", "D", "F"];
 
+const LEGEND_WIDTH = 144;
+
+function GradesLegend({ data }) {
+  const theme = useTheme();
+  return (
+    <Box
+      sx={{
+        ml: 4,
+        display: "flex",
+        flexDirection: "column",
+        width: LEGEND_WIDTH,
+      }}
+    >
+      <Box sx={{ ml: 1, display: "flex" }}>
+        <Tooltip
+          disableFocusListener
+          placement="bottom-end"
+          componentsProps={{ tooltip: { sx: { maxWidth: 480 } } }}
+          title={<GradesInfoBox />}
+        >
+          <InfoOutlinedIcon
+            fontSize="small"
+            sx={{ color: theme.palette.action.active }}
+          />
+        </Tooltip>
+      </Box>
+      <List dense>
+        {data.map((g, i) => (
+          <ListItem
+            key={i}
+            sx={{
+              pr: 0,
+              "& .MuiListItemSecondaryAction-root": { right: 0 },
+            }}
+            secondaryAction={
+              <Typography variant="caption">{`${Math.round(g.value * 100) / 100}%`}</Typography>
+            }
+          >
+            <ListItemIcon sx={{ minWidth: "24px" }}>
+              <Box
+                sx={{
+                  width: "8px",
+                  height: "8px",
+                  borderRadius: "50%",
+                  bgcolor: theme.palette.grade[g.name],
+                  display: "inline-block",
+                }}
+              ></Box>
+            </ListItemIcon>
+            <ListItemText sx={{ m: 0 }} primary={`${g.name}`} />
+          </ListItem>
+        ))}
+      </List>
+    </Box>
+  );
+}
+
 export default function GradesBox({
   sessionIndex,
   size,
@@ -31,9 +88,8 @@ export default function GradesBox({
 }) {
   const theme = useTheme();
   const selectedChain = useSelector(selectChain);
-  // below the `lg` breakpoint there is no room for the legend: the donut
-  // flips to the list of the grades
   const isCompact = useMediaQuery(theme.breakpoints.down("lg"));
+  const isBelowMd = useMediaQuery(theme.breakpoints.down("md"));
   useGetValidatorsQuery(
     {
       session: sessionIndex,
@@ -86,7 +142,7 @@ export default function GradesBox({
                 height={k(size === "lg" ? 256 : 192)}
               />
             </Box>
-            <Box sx={{ ml: 4, width: 144 }} />
+            <Box sx={{ ml: 4, width: LEGEND_WIDTH }} />
           </Box>
         )}
       </Box>
@@ -103,6 +159,8 @@ export default function GradesBox({
     };
   });
 
+  const showLegend = !isCompact || isBelowMd;
+
   return (
     <Box
       sx={{
@@ -110,27 +168,25 @@ export default function GradesBox({
         pr: 0,
         display: "flex",
         flexDirection: "column",
+        justifyContent: "center",
         width: "100%",
         height: k(320),
       }}
     >
-      {isCompact ? (
-        <Box sx={{ display: "flex", justifyContent: "flex-end" }}>
-          <Box sx={{ position: "relative", width: boxWidth }}>
-            <GradesPieChart
-              data={gradesData}
-              size={size}
-              onClick={onClick}
-              showNetworkName
-              networkName={getNetworkName(selectedChain)}
-              scale={scale}
-            >
-              {children}
-            </GradesPieChart>
-          </Box>
-        </Box>
-      ) : (
-        <Box sx={{ display: "flex", justifyContent: "flex-end" }}>
+      <Box
+        sx={{
+          display: "flex",
+          justifyContent: { xs: "center", md: "flex-end" },
+        }}
+      >
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            position: "relative",
+            width: showLegend ? "auto" : boxWidth,
+          }}
+        >
           <GradesPieChart
             data={gradesData}
             size={size}
@@ -141,52 +197,9 @@ export default function GradesBox({
           >
             {children}
           </GradesPieChart>
-          <Box
-            sx={{ ml: 4, display: "flex", flexDirection: "column", width: 144 }}
-          >
-            <Box sx={{ ml: 1, display: "flex" }}>
-              <Tooltip
-                disableFocusListener
-                placement="bottom-end"
-                componentsProps={{ tooltip: { sx: { maxWidth: 480 } } }}
-                title={<GradesInfoBox />}
-              >
-                <InfoOutlinedIcon
-                  fontSize="small"
-                  sx={{ color: theme.palette.action.active }}
-                />
-              </Tooltip>
-            </Box>
-            <List dense>
-              {gradesData.map((g, i) => (
-                <ListItem
-                  key={i}
-                  sx={{
-                    pr: 0,
-                    "& .MuiListItemSecondaryAction-root": { right: 0 },
-                  }}
-                  secondaryAction={
-                    <Typography variant="caption">{`${Math.round(g.value * 100) / 100}%`}</Typography>
-                  }
-                >
-                  <ListItemIcon sx={{ minWidth: "24px" }}>
-                    <Box
-                      sx={{
-                        width: "8px",
-                        height: "8px",
-                        borderRadius: "50%",
-                        bgcolor: theme.palette.grade[g.name],
-                        display: "inline-block",
-                      }}
-                    ></Box>
-                  </ListItemIcon>
-                  <ListItemText sx={{ m: 0 }} primary={`${g.name}`} />
-                </ListItem>
-              ))}
-            </List>
-          </Box>
+          {showLegend && <GradesLegend data={gradesData} />}
         </Box>
-      )}
+      </Box>
     </Box>
   );
 }

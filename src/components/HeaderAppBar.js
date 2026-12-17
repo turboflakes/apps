@@ -51,6 +51,7 @@ export default function HeaderAppBar({
   const isBelowXl = useMediaQuery(theme.breakpoints.down("xl"));
   const isBelowXxl = useMediaQuery(theme.breakpoints.down("xxl"));
   const isBelowLg = useMediaQuery(theme.breakpoints.down("lg"));
+  const isBelowMd = useMediaQuery(theme.breakpoints.down("md"));
   const selectedChain = useSelector(selectChain);
   const selectedApp = useSelector(selectApp);
 
@@ -114,9 +115,7 @@ export default function HeaderAppBar({
                 ml: 1,
                 color: theme.palette.text.primary,
                 minWidth: 96,
-                // fontSize: "0.875rem",
-                // lineHeight: 0,
-                // fontWeight: 600,
+                display: { xs: "none", sm: "block" },
               }}
             >
               {getNetworkName(selectedChain).toUpperCase()}
@@ -163,7 +162,7 @@ export default function HeaderAppBar({
           <Box sx={{ ml: 1, flexGrow: 1, display: "flex" }}></Box>
           <Box sx={{ display: "flex", alignItems: "center" }}>
             {!isBelowXl ? <SessionPerformancePieChartHeader /> : null}
-            <SessionPieChartHeader />
+            {!isBelowMd ? <SessionPieChartHeader /> : null}
             <EraBoxHeader />
             <SessionBoxHeader />
             <FinalizedBlockBoxHeader />

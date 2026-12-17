@@ -87,10 +87,10 @@ export default function DashboardPage() {
     <Box sx={{ mb: 10, display: "flex", justifyContent: "center" }}>
       <Container>
         <Grid container spacing={2} justifyContent="center">
-          <Grid sx={{ mt: 18 }} item xs={5} md={8} lg={7}>
+          <Grid sx={{ mt: 18 }} item xs={12} md={8} lg={7}>
             <Box
               sx={{
-                ml: { xs: 4, lg: 0 },
+                ml: { xs: 0, sm: 4, lg: 0 },
                 display: "flex",
                 justifyContent: "center",
                 alignItems: "flex-end",
@@ -103,7 +103,13 @@ export default function DashboardPage() {
                   minWidth: 0,
                 }}
               >
-                <Box sx={{ display: "flex", alignItems: "flex-end" }}>
+                <Box
+                  sx={{
+                    display: "flex",
+                    alignItems: "flex-end",
+                    justifyContent: { xs: "center", md: "flex-start" },
+                  }}
+                >
                   <Box
                     sx={{
                       mt: -4,
@@ -131,7 +137,14 @@ export default function DashboardPage() {
                       },
                     }}
                   ></Box>
-                  <Box sx={{ flex: 1, minWidth: 0, maxWidth: 544, ml: 2 }}>
+                  <Box
+                    sx={{
+                      flex: { xs: "0 1 auto", md: 1 },
+                      minWidth: 0,
+                      maxWidth: 544,
+                      ml: 2,
+                    }}
+                  >
                     <Box
                       sx={{
                         display: "inline-flex",
@@ -191,11 +204,12 @@ export default function DashboardPage() {
                 <Typography
                   sx={{
                     my: 4,
+                    px: {xs: 8, md: 0},
                     lineHeight: 1.6,
                     "&&": { fontSize: "1.25rem" },
+                    textAlign: {xs: "justify", md: "left"},
                   }}
                   variant="subtitle1"
-                  align={"left"}
                 >
                   {`Explore the `}
                   <Link
@@ -226,8 +240,7 @@ export default function DashboardPage() {
               </Box>
             </Box>
           </Grid>
-
-          <Grid sx={{ mt: { xs: 8, md: 12 } }} item xs={4} md={4} lg={5}>
+          <Grid sx={{ mt: { xs: 8, md: 12 }, mb: { xs: 10, md: 0 } }} item xs={4} md={4} lg={5}>
             <Box sx={{ display: "flex", justifyContent: "flex-end", mr: { xs: 4, lg: 0 } }}>
               <DashboardGradesChart
                 sessionIndex={currentSession}
@@ -269,7 +282,7 @@ export default function DashboardPage() {
                   </Box>
                 </Box>
               </Grid>
-              <Grid item xs={8}>
+              <Grid item xs={12} md={8}>
                 <Grid container spacing={2}>
                   <Grid item xs={6}>
                     <NetTotalStakedBox
@@ -292,7 +305,7 @@ export default function DashboardPage() {
                 </Grid>
               </Grid>
 
-              <Grid item xs={4}>
+              <Grid item xs={12} md={4}>
                 <ValidatorsRankingBox
                   sessionIndex={currentSession}
                   maxSessions={maxHistorySessions}
@@ -310,14 +323,14 @@ export default function DashboardPage() {
                     Nomination Pools
                   </Typography>
                 </Grid>
-                <Grid item xs={4}>
+                <Grid item xs={12} md={4}>
                   <PoolsValidatorsRankingBox
                     sessionIndex={currentSession}
                     maxSessions={maxHistorySessions}
                     skip={isNaN(currentSession)}
                   />
                 </Grid>
-                <Grid item xs={8}>
+                <Grid item xs={12} md={8}>
                   <NetPoolHistoryBox
                     sessionIndex={currentSession}
                     skip={isNaN(currentSession)}
