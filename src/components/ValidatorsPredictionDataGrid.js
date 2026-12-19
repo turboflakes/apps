@@ -5,6 +5,9 @@ import isNull from "lodash/isNull";
 import isNil from "lodash/isNil";
 import { useTheme } from "@mui/material/styles";
 import Box from "@mui/material/Box";
+import IconButton from "@mui/material/IconButton";
+import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
+import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import Link from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
 import { DataGrid } from "@mui/x-data-grid";
@@ -260,7 +263,13 @@ const defineColumns = (theme, chain, chainInfo, onOpenNominators) => {
   ];
 };
 
-export default function ValidatorsPredictionDataGrid({ target, skip }) {
+export default function ValidatorsPredictionDataGrid({
+  target,
+  skip,
+  chartsHidden,
+  onToggleCharts,
+  hideToggleCharts,
+}) {
   const theme = useTheme();
   const selectedChain = useSelector(selectChain);
   const identityFilter = useSelector(selectIdentityFilter);
@@ -330,15 +339,10 @@ export default function ValidatorsPredictionDataGrid({ target, skip }) {
   return (
     <Box
       sx={{
-        // p: 2,
-        // m: 2,
         display: "flex",
         flexDirection: "column",
         width: "100%",
         height: "100%",
-        // height: '2768px',
-        // borderRadius: 3,
-        // boxShadow: 'rgba(149, 157, 165, 0.2) 0px 8px 24px'
       }}
     >
       <Box
@@ -356,8 +360,29 @@ export default function ValidatorsPredictionDataGrid({ target, skip }) {
           </Typography>
         ) : null}
 
-        <Box sx={{ position: "absolute", top: 0, right: 0 }}>
+        <Box
+          sx={{
+            position: "absolute",
+            top: 0,
+            right: 0,
+            display: "flex",
+            alignItems: "center",
+          }}
+        >
           {/* <InsightsInfoLegend />*/}
+          {onToggleCharts && !hideToggleCharts && (
+            <IconButton
+              aria-label={chartsHidden ? "show charts" : "hide charts"}
+              title={chartsHidden ? "Show charts" : "Hide charts"}
+              onClick={onToggleCharts}
+            >
+              {chartsHidden ? (
+                <ChevronLeftIcon fontSize="small" />
+              ) : (
+                <ChevronRightIcon fontSize="small" />
+              )}
+            </IconButton>
+          )}
         </Box>
       </Box>
       <DataGrid

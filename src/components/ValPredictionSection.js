@@ -1,6 +1,8 @@
 import * as React from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { useParams } from "react-router-dom";
+import { useTheme } from "@mui/material/styles";
+import useMediaQuery from "@mui/material/useMediaQuery";
 import isUndefined from "lodash/isUndefined";
 import Grid from "@mui/material/Grid";
 import Box from "@mui/material/Box";
@@ -32,10 +34,13 @@ import {
   selectFinalizedBlock,
 } from "../features/api/blocksSlice";
 import { selectIsSocketConnected } from "../features/api/socketSlice";
-// import { useGetValidatorsQuery } from "../features/api/validatorsSlice";
 
 export default function ValPredictioneSection() {
-  // const theme = useTheme();
+  const theme = useTheme();
+  const isBelowMd = useMediaQuery(theme.breakpoints.down("md"));
+  const isBelowXl = useMediaQuery(theme.breakpoints.down("xl"));
+  const [chartsHidden, setChartsHidden] = React.useState(false);
+  const showCharts = isBelowMd ? true : !chartsHidden;
   const { stash } = useParams();
   const dispatch = useDispatch();
   const isSocketConnected = useSelector(selectIsSocketConnected);
@@ -99,30 +104,36 @@ export default function ValPredictioneSection() {
         <PredictionTargetFilter />
       </Box>
       <Grid container spacing={2} sx={{ mb: 2 }}>
-        <Grid item xs={1}>
+        <Grid item xs={6} sm={2} lg={1}>
           <PredictionRoundBox target={predictionTarget} />
         </Grid>
-        <Grid item xs={2}>
+        <Grid item xs={6} sm={3} lg={2}>
           <PredictionBlockBox target={predictionTarget} />
         </Grid>
-        <Grid item xs={2}>
+        <Grid item xs={6} sm={3} lg={2}>
           <PredictionMinimalStakeBox target={predictionTarget} />
         </Grid>
-        <Grid item xs={2}>
+        <Grid item xs={6} sm={4} lg={2}>
           <PredictionSumStakeBox target={predictionTarget} />
         </Grid>
-        <Grid item xs={2}>
+        <Grid item xs={6} lg={2}>
           <PredictionNominatorsPieBox target={predictionTarget} />
         </Grid>
-        <Grid item xs>
+        <Grid item xs={6} lg={3}>
           <PredictionNominatorsStakePieBox target={predictionTarget} />
         </Grid>
       </Grid>
       <Grid container spacing={2}>
-        <Grid item xs={10}>
-          <ValidatorsPredictionBox target={predictionTarget} />
+        <Grid item xs={showCharts ? (isBelowXl ? (isBelowMd ? 12 : 9) : 10) : 12}>
+          <ValidatorsPredictionBox
+            target={predictionTarget}
+            chartsHidden={chartsHidden}
+            onToggleCharts={() => setChartsHidden(!chartsHidden)}
+            hideToggleCharts={isBelowMd}
+          />
         </Grid>
-        <Grid item xs={2}>
+        {showCharts ? (
+        <Grid item xs={isBelowXl ? (isBelowMd ? 12 : 3) : 2}>
           <Grid container spacing={2}>
             <Grid item xs={12}>
               <GradesWithFilterBoxPred target={predictionTarget} />
@@ -135,6 +146,7 @@ export default function ValPredictioneSection() {
             </Grid>
           </Grid>
         </Grid>
+        ) : null}
       </Grid>
     </Box>
   );

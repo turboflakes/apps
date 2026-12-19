@@ -4,14 +4,11 @@ import isNull from 'lodash/isNull';
 import Grid from '@mui/material/Grid';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
-import ToggleButton from '@mui/material/ToggleButton';
-import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
+import SortToggle from './SortToggle';
 import SortIcon from '@mui/icons-material/Sort';
 import TextField from '@mui/material/TextField';
 import IconButton from '@mui/material/IconButton';
 import InputAdornment from '@mui/material/InputAdornment';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faArrowDownWideShort, faArrowUpWideShort } from '@fortawesome/free-solid-svg-icons'
 import PoolCard from './PoolCard';
 import PoolsStateToggle from './PoolsStateToggle';
 import PaginationBox from './PaginationBox';
@@ -58,42 +55,16 @@ export default function PoolsGrid({sessionIndex}) {
         <Box sx={{ p: 2 }}>
           <Typography variant="h4">Nomination Pools</Typography>
         </Box>
-        <ToggleButtonGroup
-            value={sortBy}
-            size="small"
-            exclusive
-            onChange={handleSort}
-            sx={{ display: 'flex', alignItems: 'center'	}}
-          >
-          <ToggleButton value="points" aria-label="Sort by Points" 
-            disableRipple
-            disableFocusRipple
-            sx={{ px: 2, mr: 1, border: 0, '&.Mui-selected' : {borderRadius: 16}, '&.MuiToggleButtonGroup-grouped:not(:last-of-type)': {borderRadius: 16}}}>
-            <Box sx={{mr: 1}}>Sort by Points</Box>
-            {orderBy ? <FontAwesomeIcon icon={faArrowDownWideShort} /> : <FontAwesomeIcon icon={faArrowUpWideShort} />}
-          </ToggleButton>
-          <ToggleButton value="members" aria-label="Sort by Members" 
-            disableRipple
-            disableFocusRipple
-            sx={{ px: 2, mr: 1, border: 0, '&.Mui-selected' : {borderRadius: 16}, '&.MuiToggleButtonGroup-grouped:not(:first-of-type)': {borderRadius: 16}}}>
-            <Box sx={{mr: 1}}>Sort by Members</Box>
-            {orderBy ? <FontAwesomeIcon icon={faArrowDownWideShort} /> : <FontAwesomeIcon icon={faArrowUpWideShort} />}
-          </ToggleButton>
-          {/* <ToggleButton value="apr" aria-label="Sort by APR" 
-            disableRipple
-            disableFocusRipple
-            sx={{ px: 2, mr: 1, border: 0, '&.Mui-selected' : {borderRadius: 16}, '&.MuiToggleButtonGroup-grouped:not(:first-of-type)': {borderRadius: 16}}}>
-            <Box sx={{mr: 1}}>Sort by APR</Box>
-            {orderBy ? <FontAwesomeIcon icon={faArrowDownWideShort} /> : <FontAwesomeIcon icon={faArrowUpWideShort} />}
-          </ToggleButton> */}
-          <ToggleButton value="pool_id" aria-label="Sort by POOL ID" 
-            disableRipple
-            disableFocusRipple
-            sx={{ px: 2, border: 0, '&.Mui-selected' : {borderRadius: 16}, '&.MuiToggleButtonGroup-grouped:not(:first-of-type)': {borderRadius: 16}}}>
-            <Box sx={{mr: 1}}>Sort by POOL ID</Box>
-            {orderBy ? <FontAwesomeIcon icon={faArrowDownWideShort} /> : <FontAwesomeIcon icon={faArrowUpWideShort} />}
-          </ToggleButton>
-        </ToggleButtonGroup>
+        <SortToggle
+          options={[
+            { value: "points", label: "Points" },
+            { value: "members", label: "Members" },
+            { value: "pool_id", label: "POOL ID" },
+          ]}
+          value={sortBy}
+          orderBy={orderBy}
+          onChange={handleSort}
+        />
       </Box>
       <Box sx={{ mx: 2, mb: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center'}}>
         <Box sx={{ display: 'flex', alignItems: 'center'}}>

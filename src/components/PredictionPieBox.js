@@ -1,5 +1,6 @@
 import * as React from "react";
 import { useTheme } from "@mui/material/styles";
+import useMediaQuery from "@mui/material/useMediaQuery";
 import Paper from "@mui/material/Paper";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
@@ -44,6 +45,9 @@ export default function PredictionPieBox({
   isLoading,
 }) {
   const theme = useTheme();
+  const isCompact = useMediaQuery(theme.breakpoints.down("xxl"));
+  const height = isCompact ? 80 : 96;
+  const pieSize = isCompact ? 48 : 64;
 
   if (isLoading) {
     return (
@@ -51,7 +55,7 @@ export default function PredictionPieBox({
         variant="rounded"
         sx={{
           width: "100%",
-          height: 96,
+          height,
           borderRadius: 3,
           boxShadow: "rgba(149, 157, 165, 0.2) 0px 8px 24px",
           bgcolor: "white",
@@ -71,30 +75,37 @@ export default function PredictionPieBox({
         justifyContent: "space-between",
         alignItems: "center",
         width: "100%",
-        height: 96,
+        height,
         borderRadius: 3,
         boxShadow: "rgba(149, 157, 165, 0.2) 0px 8px 24px",
       }}
     >
-      <Box sx={{ px: 1, display: "flex", flexDirection: "column" }}>
-        <Typography variant="caption" sx={{ whiteSpace: "nowrap" }}>
+      <Box sx={{ px: 1, minWidth: 0, display: "flex", flexDirection: "column" }}>
+        <Typography variant="caption" noWrap>
           {label}
         </Typography>
-        <Typography variant="h5">{value}</Typography>
-        <Typography variant="subtitle2" sx={{ whiteSpace: "nowrap" }}>
+        <Typography variant={isCompact ? "h6" : "h5"} noWrap>
+          {value}
+        </Typography>
+        <Typography
+          variant="subtitle2"
+          noWrap
+          title={subtitle}
+          sx={isCompact ? { lineHeight: 0.875 } : undefined}
+        >
           {subtitle}
         </Typography>
       </Box>
-      <Box sx={{ px: 1, display: "flex", justifyContent: "flex-end" }}>
-        <PieChart width={64} height={64}>
+      <Box sx={{ px: 1, flexShrink: 0, display: "flex", justifyContent: "flex-end" }}>
+        <PieChart width={pieSize} height={pieSize}>
           <Pie
             isAnimationActive={false}
             dataKey="value"
             data={pieData}
             cx="50%"
             cy="50%"
-            outerRadius={32}
-            innerRadius={20}
+            outerRadius={pieSize / 2}
+            innerRadius={pieSize * 0.3125}
             startAngle={90}
             endAngle={-360}
             labelLine={false}

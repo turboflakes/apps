@@ -2,7 +2,7 @@ import * as React from "react";
 import Paper from "@mui/material/Paper";
 import ValidatorsDataGrid from "./ValidatorsDataGrid";
 
-export default function ValidatorsInsights({ sessionIndex, skip, chartsHidden, onToggleCharts }) {
+export default function ValidatorsInsights({ sessionIndex, skip, chartsHidden, onToggleCharts, hideToggleCharts }) {
   return (
     <Paper
       sx={{
@@ -21,6 +21,7 @@ export default function ValidatorsInsights({ sessionIndex, skip, chartsHidden, o
         skip={skip}
         chartsHidden={chartsHidden}
         onToggleCharts={onToggleCharts}
+        hideToggleCharts={hideToggleCharts}
       />
     </Paper>
   );

@@ -3,6 +3,7 @@ import { useSelector, useDispatch } from "react-redux";
 import isUndefined from "lodash/isUndefined";
 import isNull from "lodash/isNull";
 import { useTheme } from "@mui/material/styles";
+import useMediaQuery from "@mui/material/useMediaQuery";
 import Box from "@mui/material/Box";
 import FormGroup from "@mui/material/FormGroup";
 import FormControlLabel from "@mui/material/FormControlLabel";
@@ -33,7 +34,12 @@ import {
   insightsColumnVisibilityModelChanged,
 } from "../features/layout/layoutSlice";
 import { selectChain, selectChainInfo } from "../features/chain/chainSlice";
-import { stakeDisplay, scoreDisplay, versionDisplay } from "../util/display";
+import {
+  stakeDisplay,
+  scoreDisplay,
+  versionDisplay,
+  initialsDisplay,
+} from "../util/display";
 import { chainAddress } from "../util/crypto";
 import {
   isCollationAvailable,
@@ -426,6 +432,9 @@ export default function ValidatorsHistoryDataGrid({
   onToggleCharts,
 }) {
   const theme = useTheme();
+  const isBelowLg = useMediaQuery(theme.breakpoints.down("lg"));
+  const switchLabel = (text) =>
+    isBelowLg ? initialsDisplay(text) : `Show ${text}`;
   const selectedChain = useSelector(selectChain);
   const identityFilter = useSelector(selectIdentityFilter);
   const subsetFilter = useSelector(selectSubsetFilter);
@@ -541,7 +550,8 @@ export default function ValidatorsHistoryDataGrid({
                 onChange={handleOnlyPVChange}
               />
             }
-            label="Show active para-validators"
+            label={switchLabel("active para-validators")}
+            title="Show active para-validators"
             sx={{
               "& .MuiFormControlLabel-label": {
                 ...theme.typography.caption,
@@ -557,7 +567,8 @@ export default function ValidatorsHistoryDataGrid({
                 onChange={handleOnlyDisputesChange}
               />
             }
-            label="Show disputes"
+            label={switchLabel("disputes")}
+            title="Show disputes"
             sx={{
               "& .MuiFormControlLabel-label": {
                 ...theme.typography.caption,
@@ -573,7 +584,8 @@ export default function ValidatorsHistoryDataGrid({
                 onChange={handleOnlyLowGradesChange}
               />
             }
-            label="Show low grades"
+            label={switchLabel("low grades")}
+            title="Show low grades"
             sx={{
               "& .MuiFormControlLabel-label": {
                 ...theme.typography.caption,

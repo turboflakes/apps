@@ -1,5 +1,7 @@
 import * as React from 'react';
 import { useSelector, useDispatch, shallowEqual } from 'react-redux';
+import { useTheme } from '@mui/material';
+import { useMediaQuery } from '@mui/material';
 import Grid from '@mui/material/Grid';
 import Box from '@mui/material/Box';
 import Divider from '@mui/material/Divider';
@@ -22,7 +24,6 @@ import { selectIsCollationRelay } from '../features/api/collatorsSlice';
 import CollationGradesBox from './CollationGradesBox';
 import CollationSlotBox from './CollationSlotBox';
 import CollationHeader from './CollationHeader';
-
 import {
   selectSessionHistory,
   selectSessionCurrent,
@@ -39,7 +40,8 @@ import {
   selectIsSocketConnected,
 } from '../features/api/socketSlice'
 
-export default function OverviewPage({tab}) {
+export default function OverviewPage({ tab }) {
+  const theme = useTheme();
   const dispatch = useDispatch();
   const isSocketConnected = useSelector(selectIsSocketConnected);
   const isLiveMode = useSelector(selectIsLiveMode);
@@ -64,6 +66,10 @@ export default function OverviewPage({tab}) {
   const hiddenIfNotExpanded = (chainKey) => collationHidden[chainKey] ? { display: 'none' } : undefined;
   const historySession = useSelector(selectSessionHistory);
   const currentSession = useSelector(selectSessionCurrent);
+  const isBelowMd = useMediaQuery(theme.breakpoints.down("md"));
+  const isBelowLg = useMediaQuery(theme.breakpoints.down("lg"));
+  const isBelowXl = useMediaQuery(theme.breakpoints.down("xl"));
+  const isBelowXxl = useMediaQuery(theme.breakpoints.down("xxl"));
 
   // hides or shows the details of the chains
   const hideButton = (
@@ -87,22 +93,24 @@ export default function OverviewPage({tab}) {
   return (
 		<Box sx={{ m: 2, mt: 2, pt: 1, minHeight: '100vh'}}>
        <Grid container spacing={2}>
-         <Grid item xs={12} md={2}>
+         <Grid item xs={6} md={3} lg={2}>
             <AuthoritiesBox sessionIndex={currentSession} />
           </Grid>
-          <Grid item xs={12} md={2}>
+          <Grid item xs={6} md={3} lg={2}>
             <GradesSmallBox sessionIndex={currentSession} />
           </Grid>
-           <Grid item xs={12} md={2}>
+           <Grid item xs={6} md={3} lg={2}>
             <AuthoredBlocksBox />
           </Grid>
-          <Grid item xs={12} md={2}>
-            <BackingPointsBox />
-          </Grid>
-          <Grid item xs={12} md={2}>
-            <SessionPointsBox />
-          </Grid>
-          <Grid item xs={12} md={2}>
+          {!isBelowLg ?
+            <Grid item xs={12} md={2}>
+              <BackingPointsBox />
+          </Grid> : null}
+          {!isBelowLg ?
+            <Grid item xs={12} md={2}>
+              <SessionPointsBox />
+            </Grid> : null}
+          <Grid item xs={6} md={3} lg={2}>
             <EraPointsBox />
           </Grid>
 
@@ -182,7 +190,17 @@ export default function OverviewPage({tab}) {
                   ? [authorities, grades, blocks, slots]
                   : [authorities, blocks, slots, grades];
 
-              const laneSize = isCollatorsTab ? (isRelay ? 9 : 4) : 8;
+              const hideSlots = isCollatorsTab ? isBelowMd : isBelowXl;
+              const mainBoxes = boxes.filter(
+                ([key]) => key !== "grades" && !(hideSlots && key === "slots"),
+              );
+              const laneBase = isCollatorsTab ? (isRelay ? 9 : 4) : 8;
+              const gradesBase = grades[1];
+              const shift = Math.min(
+                isBelowXxl ? (isBelowXl ? 2 : 1) : 0,
+                Math.floor((laneBase - gradesBase) / 2),
+              );
+              const laneSize = laneBase - shift;
               return (
                 <Grid item xs={12} md={columns} key={chainKey} sx={hiddenIfNotSelected(chainKey)}>
                   <Grid container spacing={1}>
@@ -194,12 +212,33 @@ export default function OverviewPage({tab}) {
                         {buttonChain === chainKey && hideButton}
                       </Box>
                     </Grid>
-                    {boxes.map(([key, md, box]) => (
-                      <Grid item xs={12} md={md} key={key} sx={detailsSx}>
+                    {mainBoxes.map(([key, md, box]) => (
+                      <Grid
+                        item
+                        xs={6}
+                        md={
+                          isBelowLg
+                            ? 12 / mainBoxes.length
+                            : hideSlots
+                              ? mainBoxes.length === 2
+                                ? 6
+                                : 4
+                              : md
+                        }
+                        key={key}
+                        sx={detailsSx}
+                      >
                         {box}
                       </Grid>
                     ))}
-                    <Grid item xs={12} md={laneSize} sx={detailsSx}>
+                    {boxes
+                      .filter(([key]) => key === "grades")
+                      .map(([key, md, box]) => (
+                        <Grid item xs={6} md={isCollatorsTab ? 4 : 6} lg={md + shift} key={key} sx={detailsSx}>
+                          {box}
+                        </Grid>
+                      ))}
+                    <Grid item xs={6} md={isCollatorsTab ? 8 : 6} lg={isCollatorsTab ? true : laneSize} sx={detailsSx}>
                       <CollationSlotBox chainKey={chainKey} />
                     </Grid>
                   </Grid>

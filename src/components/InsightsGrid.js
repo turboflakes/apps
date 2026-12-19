@@ -1,6 +1,8 @@
 import * as React from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { useParams } from "react-router-dom";
+import { useTheme } from "@mui/material/styles";
+import { useMediaQuery } from "@mui/material";
 import Grid from "@mui/material/Grid";
 import Box from "@mui/material/Box";
 import ChainToggle from "./ChainToggle";
@@ -32,7 +34,9 @@ import { selectIsSocketConnected } from "../features/api/socketSlice";
 import { isCollationAvailable } from "../constants";
 
 export default function InsightsGrid() {
-  // const theme = useTheme();
+  const theme = useTheme();
+  const isBelowMd = useMediaQuery(theme.breakpoints.down("md"));
+  const isBelowXl = useMediaQuery(theme.breakpoints.down("xl"));
   const { stash } = useParams();
   const dispatch = useDispatch();
   const isSocketConnected = useSelector(selectIsSocketConnected);
@@ -58,7 +62,7 @@ export default function InsightsGrid() {
     isVersionBoxVisible ||
     isOwnStakeBoxVisible ||
     isCommissionBoxVisible;
-  const showCharts = hasCharts && !chartsHidden;
+  const showCharts = isBelowMd ? true : hasCharts && !chartsHidden;
   const sessionIndex = isLiveMode
     ? currentSession
     : !!historySession
@@ -124,7 +128,7 @@ export default function InsightsGrid() {
       </Box>
       <Grid container spacing={2}>
         {isLiveMode ? (
-          <Grid item xs={showCharts ? 10 : 12}>
+          <Grid item xs={showCharts ? (isBelowXl ? (isBelowMd ? 12: 9) : 10) : 12}>
             <ValidatorsInsights
               sessionIndex={sessionIndex}
               skip={isNaN(sessionIndex)}
@@ -132,22 +136,24 @@ export default function InsightsGrid() {
               onToggleCharts={
                 hasCharts ? () => setChartsHidden(!chartsHidden) : undefined
               }
+              hideToggleCharts={isBelowMd}
             />
           </Grid>
         ) : null}
         {isHistoryMode ? (
-          <Grid item xs={showCharts ? 10 : 12}>
+          <Grid item xs={showCharts ? (isBelowXl ? (isBelowMd ? 12: 9) : 10) : 12}>
             <ValidatorsHistoryInsights
               skip={isNaN(sessionIndex)}
               chartsHidden={chartsHidden}
               onToggleCharts={
                 hasCharts ? () => setChartsHidden(!chartsHidden) : undefined
               }
+              hideToggleCharts={isBelowMd}
             />
           </Grid>
         ) : null}
         {showCharts ? (
-          <Grid item xs={2}>
+          <Grid item xs={(isBelowXl ? (isBelowMd ? 12: 3) : 2)}>
             <Grid container spacing={2}>
               {isGradesBoxVisible ? (
                 <Grid item xs={12}>

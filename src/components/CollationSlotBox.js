@@ -102,9 +102,10 @@ export default function CollationSlotBox({ chainKey, name }) {
         sx={{
           px: 1,
           width: "100%",
+          minWidth: 0,
           display: "flex",
           flexDirection: "column",
-          alignItems: "left",
+          alignItems: "stretch",
         }}
       >
         <Typography variant="caption" sx={{ whiteSpace: "nowrap" }}>
@@ -112,6 +113,7 @@ export default function CollationSlotBox({ chainKey, name }) {
         </Typography>
         <Typography
           variant="h6"
+          noWrap
           onClick={
             ownerPage ? () => handleAddressClick(slot.address, ownerPage) : undefined
           }
@@ -128,7 +130,7 @@ export default function CollationSlotBox({ chainKey, name }) {
             title={`${(slot.ab?.length ?? 0).format()} of ${blocksPerSlot} blocks produced · ${slot.pt.format()} points`}
             arrow
           >
-            <Box sx={{ display: "flex", gap: "4px", alignItems: "center" }}>
+            <Box sx={{ display: "flex", gap: "4px", alignItems: "center", flexShrink: 0 }}>
               {Array.from({ length: blocksPerSlot }, (_, i) => (
                 <Box
                   key={i}
@@ -144,9 +146,9 @@ export default function CollationSlotBox({ chainKey, name }) {
           </Tooltip>
 
         {!isUndefined(nextOwner) && (
-            <Typography variant="caption"
-              sx={{ whiteSpace: "nowrap" }}>
-              {"next "}
+            <Typography variant="caption" noWrap
+              sx={{ minWidth: 0, ml: 1, display: { xs: "none", xxl: "block" } }}>
+              {"→ "}
               <Box
                 component="span"
                 onClick={

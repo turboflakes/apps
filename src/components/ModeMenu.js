@@ -70,11 +70,11 @@ export default function ModeMenu({mode}) {
   const [anchorEl, setAnchorEl] = React.useState(null);
   const maxHistoryEras = useSelector(selectMaxHistoryEras);
   const open = Boolean(anchorEl);
-  
+
   const handleClick = (event) => {
     setAnchorEl(event.currentTarget);
   };
-  
+
   const handleClose = (event) => {
     setAnchorEl(null);
     if (!isUndefined(event.target.value)) {
@@ -110,9 +110,9 @@ export default function ModeMenu({mode}) {
         onClick={handleClick}
         endIcon={<ArrowDropDownIcon sx={{ ml: 1}}/>}
       >
-        <span style={{ marginRight: '8px', width: '8px', height: '8px', borderRadius: '50%', 
+        <span style={{ marginRight: '8px', width: '8px', height: '8px', borderRadius: '50%',
             animation: "pulse 1s infinite ease-in-out alternate",
-            backgroundColor: mode === 'Live' ? theme.palette.semantics.green : theme.palette.grey[400], 
+            backgroundColor: mode === 'Live' ? theme.palette.semantics.green : theme.palette.grey[400],
             display: "inline-block" }}></span>
         {mode === 'Live' ? 'Live' : `${OPTIONS.filter(o => o.value === maxHistoryEras)[0].description}`}
       </Button>
@@ -121,28 +121,28 @@ export default function ModeMenu({mode}) {
         MenuListProps={{
           'aria-labelledby': 'history-button',
         }}
-        
+
         anchorEl={anchorEl}
         open={open}
         onClose={handleClose}
       >
-        <MenuItem value={0} onClick={handleClose} 
+        <MenuItem value={0} onClick={handleClose}
           sx={{width: 144}}
           disabled={mode === 'Live'}
           disableRipple dense>
-          <span style={{ marginRight: '8px', width: '8px', height: '8px', borderRadius: '50%', 
+          <span style={{ marginRight: '8px', width: '8px', height: '8px', borderRadius: '50%',
               animation: "pulse 1s infinite ease-in-out alternate",
-              backgroundColor: theme.palette.semantics.green, 
+              backgroundColor: theme.palette.semantics.green,
               display: "inline-block" }}></span>
           Live
         </MenuItem>
         {OPTIONS.map((o, i) => (
-          <MenuItem key={i} value={o.value} onClick={handleClose} 
+          <MenuItem key={i} value={o.value} onClick={handleClose}
             sx={{width: 144}}
             disableRipple dense>
-            <span style={{ marginRight: '8px', width: '8px', height: '8px', borderRadius: '50%', 
+            <span style={{ marginRight: '8px', width: '8px', height: '8px', borderRadius: '50%',
                 animation: "pulse 1s infinite ease-in-out alternate",
-                backgroundColor: theme.palette.grey[400], 
+                backgroundColor: theme.palette.grey[400],
                 display: "inline-block" }}></span>
             {o.description}
           </MenuItem>))}
