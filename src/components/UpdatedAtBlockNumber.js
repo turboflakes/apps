@@ -1,6 +1,7 @@
 import * as React from "react";
 import { useSelector } from "react-redux";
 import { useTheme } from "@mui/material/styles";
+import useMediaQuery from "@mui/material/useMediaQuery";
 import isUndefined from "lodash/isUndefined";
 import findLast from "lodash/findLast";
 import Typography from "@mui/material/Typography";
@@ -15,6 +16,7 @@ export const latestNetstatsBlock = (sessions) =>
 
 export default function UpdatedAtBlockNumber({ blockNumber, chainKey = "rc" }) {
   const theme = useTheme();
+  const isBelowSm = useMediaQuery(theme.breakpoints.down("sm"));
   const avgBlockTime = useAvgBlockTime(chainKey);
   const best = useSelector(
     chainKey === "ah" ? selectBestBlockAH : selectBestBlock,
@@ -34,7 +36,7 @@ export default function UpdatedAtBlockNumber({ blockNumber, chainKey = "rc" }) {
       sx={{ mb: 1, mr: 3, color: theme.palette.grey[400] }}
     >
       {!isUndefined(blockNumber)
-        ? `last updated at block #${blockNumber}${ago}`
+        ? `updated${isBelowSm ? "" : " at block"}${ago}`
         : ""}
     </Typography>
   );

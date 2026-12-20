@@ -38,7 +38,7 @@ import {
   getCollationBlocksPerSlot,
   getCollationChainKeys,
 } from "../constants";
-import { stashDisplay, nameDisplay } from "../util/display";
+import { stashDisplay, nameDisplay, initialsDisplay } from "../util/display";
 import { chainAddress } from "../util/crypto";
 import { gradeByRatios } from "../util/grade";
 import { calculateMCR } from "../util/math";
@@ -149,8 +149,9 @@ function NowAuthoring({ chainKey }) {
 
 function ChainLane({ chainKey }) {
   const theme = useTheme();
+  const isBelowSm = useMediaQuery(theme.breakpoints.down("sm"));
   const isBelowLg = useMediaQuery(theme.breakpoints.down("lg"));
-  const numberSlots = isBelowLg ? 64 : 92;
+  const numberSlots = isBelowLg ? (isBelowSm ? 32 : 64) : 92;
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -158,6 +159,8 @@ function ChainLane({ chainKey }) {
   const summary = useSelector((state) =>
     selectCollatorsSummaryLatest(state, chainKey),
   );
+
+  const chainName = getCollationChainName(selectedChain, chainKey);
 
   const handleClick = () => {
     dispatch(chainKeyChanged(chainKey));
@@ -180,15 +183,28 @@ function ChainLane({ chainKey }) {
             color="inherit"
             onClick={handleClick}
             disableRipple
-            sx={{
-              width: 144,
-              flexShrink: 0,
-              justifyContent: "flex-start",
-              whiteSpace: "nowrap",
-            }}
-            startIcon={<LinkIcon />}
+            title={chainName}
+            sx={
+              isBelowSm
+                ? {
+                    width: 40,
+                    minWidth: 40,
+                    height: 40,
+                    p: 0,
+                    mr: 1,
+                    flexShrink: 0,
+                    borderRadius: "50%",
+                  }
+                : {
+                    width: 144,
+                    flexShrink: 0,
+                    justifyContent: "flex-start",
+                    whiteSpace: "nowrap",
+                  }
+            }
+            startIcon={isBelowSm ? null : <LinkIcon />}
           >
-            {getCollationChainName(selectedChain, chainKey)}
+            {isBelowSm ? initialsDisplay(chainName) : chainName}
           </Button>
           <CollationSlotsLane
             chainKey={chainKey}

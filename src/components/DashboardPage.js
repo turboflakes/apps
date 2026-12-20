@@ -108,6 +108,7 @@ export default function DashboardPage() {
                     display: "flex",
                     alignItems: "flex-end",
                     justifyContent: { xs: "center", md: "flex-start" },
+                    mb: { xs: 4, sm: 0 },
                   }}
                 >
                   <Box
@@ -153,7 +154,6 @@ export default function DashboardPage() {
                       }}
                     >
                       <Box sx={{ width: 0, minWidth: "100%" }}>
-                        {/* `textLength` stretches or shrinks the text to the width */}
                         <svg width="100%" height={16}>
                           <text
                             x="0"
@@ -174,7 +174,7 @@ export default function DashboardPage() {
                         variant="h2"
                         component="h1"
                         sx={{
-                          "&&": { fontSize: "4.5rem" },
+                          "&&": { fontSize: { xs: "3.5rem", sm: "4.5rem" } },
                           fontWeight: 900,
                           lineHeight: 1,
                           whiteSpace: "nowrap",
@@ -203,8 +203,8 @@ export default function DashboardPage() {
                 </Box>
                 <Typography
                   sx={{
-                    my: 4,
-                    px: {xs: 8, md: 0},
+                    my: {xs: 0, sm: 4},
+                    px: {xs: 0, sm: 8, md: 0},
                     lineHeight: 1.6,
                     "&&": { fontSize: "1.25rem" },
                     textAlign: {xs: "justify", md: "left"},
@@ -284,13 +284,13 @@ export default function DashboardPage() {
               </Grid>
               <Grid item xs={12} md={8}>
                 <Grid container spacing={2}>
-                  <Grid item xs={6}>
+                  <Grid item xs={12} sm={6}>
                     <NetTotalStakedBox
                       sessionIndex={currentSession}
                       maxSessions={maxHistorySessions}
                     />
                   </Grid>
-                  <Grid item xs={6}>
+                  <Grid item xs={12} sm={6}>
                     <NetLastRewardBox
                       sessionIndex={currentSession}
                       maxSessions={maxHistorySessions}

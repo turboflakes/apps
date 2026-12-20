@@ -89,6 +89,7 @@ export default function GradesBox({
   const theme = useTheme();
   const selectedChain = useSelector(selectChain);
   const isCompact = useMediaQuery(theme.breakpoints.down("lg"));
+  const isBelowSm = useMediaQuery(theme.breakpoints.down("sm"));
   const isBelowMd = useMediaQuery(theme.breakpoints.down("md"));
   useGetValidatorsQuery(
     {
@@ -159,7 +160,7 @@ export default function GradesBox({
     };
   });
 
-  const showLegend = !isCompact || isBelowMd;
+  const showLegend = (!isCompact || isBelowMd) && !isBelowSm;
 
   return (
     <Box

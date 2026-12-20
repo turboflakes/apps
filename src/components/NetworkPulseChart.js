@@ -1,6 +1,7 @@
 import * as React from "react";
 import { useSelector } from "react-redux";
 import { useTheme } from "@mui/material/styles";
+import useMediaQuery from "@mui/material/useMediaQuery";
 import isUndefined from "lodash/isUndefined";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
@@ -106,6 +107,7 @@ const renderTooltip = (props, theme) => {
 
 export default function NetworkPulseChart({ sessionIndex, skip }) {
   const theme = useTheme();
+  const isBelowSm = useMediaQuery(theme.breakpoints.down("sm"));
   const [dataKey, setDataKey] = React.useState("votes");
   const { isFetching: isFetchingCurrent } = useGetBlocksQuery(
     { session: sessionIndex, stats: true },
@@ -190,12 +192,12 @@ export default function NetworkPulseChart({ sessionIndex, skip }) {
         }}
       >
         <Box sx={{ display: "flex" }}>
-          <LegendButton
+          {!isBelowSm && (<LegendButton
             color={series.color}
             label={series.label}
             toggleLabel={`show ${isVotes ? "bitfields availability" : "backing votes"}`}
             onToggle={() => setDataKey(isVotes ? "bitfields" : "votes")}
-          />
+          />)}
         </Box>
         <Typography variant="caption" sx={{ alignSelf: "flex-end" }}>
           network pulse over the last{" "}

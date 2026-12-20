@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { useSelector } from 'react-redux'
 import { useTheme } from '@mui/material/styles';
+import { useMediaQuery } from '@mui/material';
 import isUndefined from 'lodash/isUndefined'
 import Paper from '@mui/material/Paper';
 import Box from '@mui/material/Box';
@@ -56,6 +57,7 @@ import OnetWatermarkBox from './OnetWatermarkBox';
 
 export default function NetTotalStakedBox({sessionIndex, maxSessions}) {
   const theme = useTheme();
+  const isBelowSm = useMediaQuery(theme.breakpoints.down("sm"));
   const chainInfo = useSelector(selectChainInfo)
   const {data, isSuccess, isFetching } = useGetSessionsQuery({from: sessionIndex - maxSessions, to: sessionIndex - 1, netstats: true}, {refetchOnMountOrArgChange: true, skip: isNaN(sessionIndex)});
 
@@ -112,7 +114,7 @@ export default function NetTotalStakedBox({sessionIndex, maxSessions}) {
       <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
         <Box sx={{ display: 'flex', flexDirection: 'column', justifyContent: 'flex-end'}}>
           <Typography variant="caption" gutterBottom>Total Staked</Typography>
-          <Typography variant="h4">
+          <Typography variant={isBelowSm ? "h5" : "h4"}>
             {stakeDisplay(total_staked, chainInfo, 4, true, true, true)}
           </Typography>
           <Typography variant="subtitle2">
