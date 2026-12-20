@@ -13,7 +13,6 @@ import PoolsPointsBox from './PoolsPointsBox';
 import PoolsPendingRewardsBox from './PoolsPendingRewardsBox';
 import PoolsStakedBox from './PoolsStakedBox';
 import PoolsNomineesBox from './PoolsNomineesBox';
-
 import {
   selectSessionHistory,
   selectSessionCurrent,
@@ -28,9 +27,9 @@ import {
 import {
   selectIsLiveMode,
 } from '../features/layout/layoutSlice'
-import {
-  selectIsSocketConnected,
-} from '../features/api/socketSlice'
+// import {
+//   selectIsSocketConnected,
+// } from '../features/api/socketSlice'
 import {
   selectChain,
 } from '../features/chain/chainSlice';
@@ -58,22 +57,22 @@ export default function PoolsOverviewPage({tab}) {
   return (
 		<Box sx={{ m: 2, mt: 2, pt: 1, minHeight: '100vh'}}>
       <Grid container spacing={2}>
-        <Grid item xs={12} md={2}>
+        <Grid item xs={12} sm={6} md={4} lg={3} xxl={2}>
           <PoolsActiveBox sessionIndex={currentSession} />
         </Grid>
-        <Grid item xs={12} md={2}>
+        <Grid item xs={12} sm={6} md={4} lg={3} xxl={2}>
           <PoolsNomineesBox sessionIndex={currentSession} />
         </Grid>
-        <Grid item xs={12} md={2}>
+        <Grid item xs={12} sm={6} md={4} lg={3} xxl={2}>
           <PoolsMembersBox sessionIndex={currentSession} />
         </Grid>
-        <Grid item xs={12} md={2}>
+        <Grid item xs={12} sm={6} md={4} lg={3} xxl={2}>
           <PoolsPointsBox sessionIndex={currentSession} />
         </Grid>
-        <Grid item xs={12} md={2}>
+        <Grid item xs={12} sm={6} md={4} lg={3} xxl={2}>
           <PoolsStakedBox sessionIndex={currentSession} />
         </Grid>
-        <Grid item xs={12} md={2}>
+        <Grid item xs={12} sm={6} md={4} lg={3} xxl={2}>
           <PoolsPendingRewardsBox sessionIndex={currentSession} />
         </Grid>
         <Grid item xs={12}>
@@ -87,7 +86,6 @@ export default function PoolsOverviewPage({tab}) {
             backgroundImage: 'linear-gradient(to right, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0))'
             }} />
         </Grid>
-
         <Grid item xs={12}>
           <PoolsGrid sessionIndex={sessionIndex} />
         </Grid>

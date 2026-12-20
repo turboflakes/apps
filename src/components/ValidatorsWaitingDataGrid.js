@@ -3,7 +3,11 @@ import { useSelector } from "react-redux";
 import isUndefined from "lodash/isUndefined";
 import isNull from "lodash/isNull";
 import { useTheme } from "@mui/material/styles";
+import useMediaQuery from "@mui/material/useMediaQuery";
 import Box from "@mui/material/Box";
+import IconButton from "@mui/material/IconButton";
+import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
+import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import { DataGrid } from "@mui/x-data-grid";
 import Identicon from "@polkadot/react-identicon";
 import GridIdentityLink from "./GridIdentityLink";
@@ -142,8 +146,15 @@ const defineColumns = (theme, chain, chainInfo) => {
   ];
 };
 
-export default function ValidatorsWaitingDataGrid({ sessionIndex, skip }) {
+export default function ValidatorsWaitingDataGrid({
+  sessionIndex,
+  skip,
+  chartsHidden,
+  onToggleCharts,
+  hideToggleCharts,
+}) {
   const theme = useTheme();
+  const isBelowSm = useMediaQuery(theme.breakpoints.down("sm"));
   const selectedChain = useSelector(selectChain);
   const identityFilter = useSelector(selectIdentityFilter);
   const subsetFilter = useSelector(selectSubsetFilter);
@@ -171,20 +182,15 @@ export default function ValidatorsWaitingDataGrid({ sessionIndex, skip }) {
       ? columns
       : columns.filter((c) => c.field !== "commission");
 
-  const pageSize = 16;
+  const pageSize = isBelowSm ? 8 : 16;
 
   return (
     <Box
       sx={{
-        // p: 2,
-        // m: 2,
         display: "flex",
         flexDirection: "column",
         width: "100%",
         height: "100%",
-        // height: '2768px',
-        // borderRadius: 3,
-        // boxShadow: 'rgba(149, 157, 165, 0.2) 0px 8px 24px'
       }}
     >
       <Box
@@ -196,9 +202,29 @@ export default function ValidatorsWaitingDataGrid({ sessionIndex, skip }) {
         }}
       >
         <IdentityFilter />
-
-        <Box sx={{ position: "absolute", top: 0, right: 0 }}>
+        <Box
+          sx={{
+            position: "absolute",
+            top: 0,
+            right: 0,
+            display: "flex",
+            alignItems: "center",
+          }}
+        >
           {/* <InsightsInfoLegend />*/}
+          {onToggleCharts && !hideToggleCharts && (
+            <IconButton
+              aria-label={chartsHidden ? "show charts" : "hide charts"}
+              title={chartsHidden ? "Show charts" : "Hide charts"}
+              onClick={onToggleCharts}
+            >
+              {chartsHidden ? (
+                <ChevronLeftIcon fontSize="small" />
+              ) : (
+                <ChevronRightIcon fontSize="small" />
+              )}
+            </IconButton>
+          )}
         </Box>
       </Box>
       <DataGrid

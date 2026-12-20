@@ -1,6 +1,8 @@
 import * as React from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { useParams } from "react-router-dom";
+import { useTheme } from "@mui/material/styles";
+import useMediaQuery from "@mui/material/useMediaQuery";
 import Grid from "@mui/material/Grid";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
@@ -21,7 +23,11 @@ import { selectIsSocketConnected } from "../features/api/socketSlice";
 import { useGetValidatorsQuery } from "../features/api/validatorsSlice";
 
 export default function ValWaitingSection() {
-  // const theme = useTheme();
+  const theme = useTheme();
+  const isBelowMd = useMediaQuery(theme.breakpoints.down("md"));
+  const isBelowXl = useMediaQuery(theme.breakpoints.down("xl"));
+  const [chartsHidden, setChartsHidden] = React.useState(false);
+  const showCharts = isBelowMd ? true : !chartsHidden;
   const { stash } = useParams();
   const dispatch = useDispatch();
   const isSocketConnected = useSelector(selectIsSocketConnected);
@@ -87,13 +93,17 @@ export default function ValWaitingSection() {
         {/* <SubsetFilter />*/}
       </Box>
       <Grid container spacing={2}>
-        <Grid item xs={10}>
+        <Grid item xs={showCharts ? (isBelowXl ? (isBelowMd ? 12 : 9) : 10) : 12}>
           <ValidatorsWaitingBox
             sessionIndex={sessionIndex}
             skip={isNaN(sessionIndex)}
+            chartsHidden={chartsHidden}
+            onToggleCharts={() => setChartsHidden(!chartsHidden)}
+            hideToggleCharts={isBelowMd}
           />
         </Grid>
-        <Grid item xs={2}>
+        {showCharts ? (
+        <Grid item xs={isBelowXl ? (isBelowMd ? 12 : 3) : 2}>
           <Grid container spacing={2}>
             {selectedChain !== "polkadot" ? (
               <Grid item xs={12}>
@@ -109,6 +119,7 @@ export default function ValWaitingSection() {
             <Grid item xs={12}></Grid>
           </Grid>
         </Grid>
+        ) : null}
       </Grid>
     </Box>
   );

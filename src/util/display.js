@@ -183,3 +183,10 @@ export const elapsedDisplay = (secs) => {
   const m = Math.floor((secs % 3600) / 60);
   return h > 0 ? `${h}h ${m}min` : `${m}min`;
 };
+
+export const initialsDisplay = (label = "") => {
+  const words = label.trim().split(/\s+/);
+  return (
+    words.length > 1 ? words[0][0] + words[1][0] : label.trim().slice(0, 2)
+  ).toUpperCase();
+};

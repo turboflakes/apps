@@ -1,6 +1,8 @@
 import * as React from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
+import { useTheme } from "@mui/material/styles";
+import { useMediaQuery } from "@mui/material";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import {
@@ -26,12 +28,17 @@ import AvgBlockTimeBoxHeader from "./AvgBlockTimeBoxHeader";
 import CollationSlotsLane from "./CollationSlotsLane";
 
 export default function CollationHeader({ chainKey, name, isCollatorsTab }) {
+  const theme = useTheme();
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const selectedChain = useSelector(selectChain);
   const isReady = isCollationAvailable(selectedChain);
   const isRelay = useSelector(selectIsCollationRelay);
+  const isBelowXxl = useMediaQuery(theme.breakpoints.down("xxl"));
+  const isBelowXl = useMediaQuery(theme.breakpoints.down("xl"));
+  const isBelowLg = useMediaQuery(theme.breakpoints.down("lg"));
+  const isBelowMd = useMediaQuery(theme.breakpoints.down("md"));
 
   const summary = useSelector((state) =>
     selectCollatorsSummaryLatest(state, chainKey),
@@ -75,11 +82,14 @@ export default function CollationHeader({ chainKey, name, isCollatorsTab }) {
   );
   const maximumSlots = getCollationMaximumSlotsNumber(selectedChain);
   const numberSlots = isCollatorsTab
-    ? maximumSlots
+    ? (isBelowXl ? (isBelowLg ? (isBelowMd ? 32: 64) : 96) : maximumSlots)
     : Math.min(
         maximumSlots,
-        Math.floor(144 / getCollationChainKeys(selectedChain).length),
-      );
+        Math.floor(
+          (isBelowXxl ? 96 : 144) / getCollationChainKeys(selectedChain).length,
+        ),
+    );
+
   const lane = (
     <CollationSlotsLane
       chainKey={chainKey}
@@ -89,10 +99,16 @@ export default function CollationHeader({ chainKey, name, isCollatorsTab }) {
   );
   const boxes = (
     <Box sx={{ display: "flex", alignItems: "center" }}>
-      {isCollatorsTab ? <SessionBoxHeader chain_key={isRelay ? "rc" : chainKey} /> : null}
-      <FinalizedBlockBoxHeader chain_key={chainKey} />
-      <FinalityLagBoxHeader chain_key={chainKey} />
-      {isCollatorsTab ? <AvgBlockTimeBoxHeader chain_key={chainKey} /> : null}
+      {isCollatorsTab && !isBelowXxl ? (
+        <SessionBoxHeader chain_key={isRelay ? "rc" : chainKey} />
+      ) : null}
+      {!isBelowLg || (isCollatorsTab && !isBelowMd) ? (
+        <FinalizedBlockBoxHeader chain_key={chainKey} />
+      ) : null}
+      {!isBelowXxl ? <FinalityLagBoxHeader chain_key={chainKey} /> : null}
+      {isCollatorsTab && !isBelowXxl ? (
+        <AvgBlockTimeBoxHeader chain_key={chainKey} />
+      ) : null}
     </Box>
   );
 

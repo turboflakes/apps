@@ -2,11 +2,15 @@ import * as React from "react";
 import { useSearchParams, useNavigate, useLocation } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import isUndefined from "lodash/isUndefined";
+import { useTheme } from "@mui/material/styles";
+import useMediaQuery from "@mui/material/useMediaQuery";
+import Box from "@mui/material/Box";
 import ToggleButton from "@mui/material/ToggleButton";
 import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
 import LinkIcon from "@mui/icons-material/Link";
 import { selectCollatorsSummaryLatest } from "../features/api/collatorsSlice";
 import { selectChain } from "../features/chain/chainSlice";
+import { initialsDisplay } from "../util/display";
 import {
   getCollationChainKeys,
   getCollationChainName,
@@ -21,6 +25,8 @@ import {
 // Selects the system chain of the collators. The para id of the chain is kept
 // in the url (`para`) and selects the chain when the page is loaded.
 export default function ChainToggle({ hideRelay = false }) {
+  const theme = useTheme();
+  const isBelowMd = useMediaQuery(theme.breakpoints.down("md"));
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -84,24 +90,49 @@ export default function ChainToggle({ hideRelay = false }) {
     }
   };
 
+  // the icon and the name, or the initials; the name ends with an ellipsis
+  const buttonLabel = (text) =>
+    isBelowMd ? (
+      initialsDisplay(text)
+    ) : (
+      <>
+        <LinkIcon fontSize="small" sx={{ mr: 1, flexShrink: 0 }} />
+        <Box
+          component="span"
+          sx={{
+            minWidth: 0,
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            whiteSpace: "nowrap",
+          }}
+        >
+          {text}
+        </Box>
+      </>
+    );
+
   return (
     <ToggleButtonGroup
       value={isInsightsPage ? "rc" : chainKey}
       size="small"
       exclusive
       onChange={handleChainChange}
-      sx={{ display: "flex", alignItems: "center" }}
+      sx={{
+        display: "flex",
+        alignItems: "center",
+        minWidth: 0,
+      }}
     >
       {!hideRelay && (
         <ToggleButton
           value="rc"
           aria-label="Relay"
+          title="Relay"
           disableRipple
           disableFocusRipple
-          sx={{ mr: 1 }}
+          sx={{ mr: 1, minWidth: 0 }}
         >
-          <LinkIcon fontSize="small" sx={{ mr: 1 }} />
-          Relay
+          {buttonLabel("Relay")}
         </ToggleButton>
       )}
       {/* only the system chains with collation in the network */}
@@ -113,12 +144,12 @@ export default function ChainToggle({ hideRelay = false }) {
               key={key}
               value={key}
               aria-label={name}
+              title={name}
               disableRipple
               disableFocusRipple
-              sx={{ mr: 1 }}
+              sx={{ mr: 1, minWidth: 0 }}
             >
-              <LinkIcon fontSize="small" sx={{ mr: 1 }} />
-              {name}
+              {buttonLabel(name)}
             </ToggleButton>
           );
         })}

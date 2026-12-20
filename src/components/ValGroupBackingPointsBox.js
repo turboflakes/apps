@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { useSelector } from 'react-redux';
 import { useTheme } from '@mui/material/styles';
+import useMediaQuery from '@mui/material/useMediaQuery';
 import isUndefined from 'lodash/isUndefined';
 import Paper from '@mui/material/Paper';
 import Box from '@mui/material/Box';
@@ -51,6 +52,8 @@ const renderTooltip = (props, theme) => {
 
 export default function ValGroupBackingPointsBox({groupId, sessionIndex}) {
   const theme = useTheme();
+  // the chart is hidden below lg
+  const isBelowLg = useMediaQuery(theme.breakpoints.down('lg'));
   const {isFetching} = useGetValidatorsQuery({session: sessionIndex, role: "para_authority", summary: true});
   const backingPoints = useSelector(state => selectValGroupBackingPointsBySessionAndGroupId(state, sessionIndex,  groupId));
   const all = useSelector(state => selectBackingPointsBySession(state, sessionIndex));
@@ -84,8 +87,8 @@ export default function ValGroupBackingPointsBox({groupId, sessionIndex}) {
         borderRadius: 3,
         boxShadow: 'rgba(149, 157, 165, 0.2) 0px 8px 24px'
       }}>
-      <Box sx={{ pl: 1, pr: 1, display: 'flex', flexDirection: 'column', alignItems: 'left'}}>
-        <Typography variant="caption" sx={{whiteSpace: 'nowrap'}}>backing points (x̅)</Typography>
+      <Box sx={{ pl: 1, pr: 1, minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'left'}}>
+        <Typography variant="caption" noWrap title="backing points (x̅)">backing points (x̅)</Typography>
         <Typography variant="h4">
           {!isUndefined(backingPoints) ? backingPoints.format() : '-'}
         </Typography>
@@ -97,7 +100,7 @@ export default function ValGroupBackingPointsBox({groupId, sessionIndex}) {
           </Typography>
         </Tooltip>
       </Box>
-      <ResponsiveContainer width='40%' height='100%'>
+      {!isBelowLg ? <ResponsiveContainer width='40%' height='100%'>
         <BarChart data={data}
           margin={{
             top: 10,
@@ -113,7 +116,7 @@ export default function ValGroupBackingPointsBox({groupId, sessionIndex}) {
                 wrapperStyle={{ zIndex: 100 }}
                 content={props => renderTooltip(props, theme)} />
         </BarChart>
-      </ResponsiveContainer>
+      </ResponsiveContainer> : null}
     </Paper>
   );
 }

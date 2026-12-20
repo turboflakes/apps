@@ -1,9 +1,10 @@
 import * as React from "react";
-import { useNavigate, useSearchParams, Outlet } from "react-router-dom";
+import { useNavigate, useLocation, useSearchParams, Outlet } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import { styled, useTheme } from "@mui/material/styles";
 import Box from "@mui/material/Box";
 import MuiDrawer from "@mui/material/Drawer";
+import useMediaQuery from "@mui/material/useMediaQuery";
 import Toolbar from "@mui/material/Toolbar";
 import Typography from "@mui/material/Typography";
 import Divider from "@mui/material/Divider";
@@ -848,6 +849,17 @@ export default function LayoutPage({ api }) {
   const [openLeftDrawer, setOpenLeftDrawer] = React.useState(false);
   const [openRightDrawer, setOpenRightDrawer] = React.useState(false);
   const selectedApp = useSelector(selectApp);
+  // ONE-T below the `xl` breakpoint: the left drawer is hidden and opens over
+  // the content from a button in the app bar
+  const isBelowXl = useMediaQuery(theme.breakpoints.down("xl"));
+  const isOverlay = selectedApp === "onet" && isBelowXl;
+  const [openOverlay, setOpenOverlay] = React.useState(false);
+  const location = useLocation();
+  React.useEffect(() => {
+    setOpenOverlay(false);
+  }, [location.pathname, isOverlay]);
+  // the drawer content is always the open one in the overlay
+  const drawerOpen = isOverlay ? true : openLeftDrawer;
   const selectedPage = useSelector(selectPage);
   const [loading, setLoading] = React.useState(true);
   let [searchParams, setSearchParams] = useSearchParams();
@@ -961,148 +973,176 @@ export default function LayoutPage({ api }) {
     return null;
   }
 
+  const handleLogoClick = () =>
+    isOverlay ? setOpenOverlay(false) : toggleDrawer();
+
+  const drawerContent = (
+    <React.Fragment>
+    <Box
+      sx={{
+        my: 2,
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        position: "relative",
+      }}
+    >
+      {/* app logo/name */}
+      {drawerOpen ? (
+        <Box
+          sx={{
+            width: "100%",
+            height: leftDrawerHeaderHeight,
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: "center",
+            alignItems: "center",
+            cursor: "pointer",
+          }}
+          onClick={handleLogoClick}
+        >
+          {selectedApp === "onet" ? (
+            <img
+              src={onetSVG}
+              style={{
+                width: 96,
+                height: 96,
+                transform: "translateX(3px)",
+              }}
+              alt={"one-t"}
+            />
+          ) : null}
+          {selectedApp === "nomi" ? (
+            <img
+              src={nomiSVG}
+              style={{
+                width: 96,
+                height: 96,
+              }}
+              alt={"nomi"}
+            />
+          ) : null}
+          <Typography
+            sx={{ mt: 0.5, fontWeight: 900 }}
+            variant="h4"
+            color="textPrimary"
+
+          >
+            {selectedApp === "onet" ? `ONE-T` : ""}
+            {selectedApp === "nomi" ? `NOMI` : ""}
+          </Typography>
+          <SocialIcons />
+          <VersionsBox />
+        </Box>
+      ) : (
+        <Box
+          sx={{
+            width: "100%",
+            height: leftDrawerHeaderHeight,
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: "center",
+            alignItems: "center",
+            cursor: "pointer",
+          }}
+          onClick={handleLogoClick}
+        >
+          {selectedApp === "onet" ? (
+            <React.Fragment>
+              <Typography variant="h5" sx={{ fontWeight: 900 }}>O</Typography>
+              <Typography variant="h5" sx={{ fontWeight: 900 }}>N</Typography>
+              <Typography variant="h5" sx={{ fontWeight: 900 }}>E</Typography>
+              <Typography variant="h5" sx={{ fontWeight: 900 }}>·</Typography>
+              <Typography variant="h5" sx={{ fontWeight: 900 }} gutterBottom>
+                T
+              </Typography>
+            </React.Fragment>
+          ) : null}
+          {selectedApp === "nomi" ? (
+            <React.Fragment>
+              <Typography variant="h5">N</Typography>
+              <Typography variant="h5">O</Typography>
+              <Typography variant="h5">M</Typography>
+              <Typography variant="h5">I</Typography>
+            </React.Fragment>
+          ) : null}
+        </Box>
+      )}
+    </Box>
+
+    {/* menu */}
+    <List
+      component="nav"
+      sx={{
+        m: 0,
+        p: 0,
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "space-between",
+        height: "100%",
+        "> .MuiListItemButton-root.Mui-selected": {
+          bgcolor: "rgba(0, 0, 0, 0.12)",
+        },
+        "> .MuiListItemButton-root.Mui-selected:hover": {
+          bgcolor: "rgba(0, 0, 0, 0.18)",
+        },
+      }}
+    >
+      <OnetOptions
+        openLeftDrawer={drawerOpen}
+        onOptionChanged={handlePageSelection}
+        onChainChanged={handleChainSelection}
+        onAppChanged={handleAppSelection}
+        onToolClicked={handleToolClicked}
+        onValidatorClicked={handleValidatorClicked}
+      />
+
+      <NomiOptions
+        openLeftDrawer={drawerOpen}
+        onChainChanged={handleChainSelection}
+        onAppChanged={handleAppSelection}
+        onToolClicked={handleToolClicked}
+        onValidatorClicked={handleValidatorClicked}
+      />
+
+      <FooterLeftDrawer openLeftDrawer={drawerOpen} />
+    </List>
+    </React.Fragment>
+  );
+
   return (
     <Box sx={{ display: "flex" }}>
       <HeaderAppBar
-        openLeftDrawer={openLeftDrawer}
-        leftDrawerWidth={leftDrawerWidth}
-        leftDrawerWidthClosed={leftDrawerWidthClosed}
+        openLeftDrawer={isOverlay ? false : openLeftDrawer}
+        leftDrawerWidth={isOverlay ? 0 : leftDrawerWidth}
+        leftDrawerWidthClosed={isOverlay ? 0 : leftDrawerWidthClosed}
+        showMenuButton={isOverlay}
+        onMenuClick={() => setOpenOverlay(true)}
       />
-      <LeftDrawer
-        variant="permanent"
-        open={openLeftDrawer}
-      >
-        <Box
+      {isOverlay ? (
+        <MuiDrawer
+          variant="temporary"
+          open={openOverlay}
+          onClose={() => setOpenOverlay(false)}
           sx={{
-            my: 2,
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            justifyContent: "center",
-            position: "relative",
-          }}
-        >
-          {/* app logo/name */}
-          {openLeftDrawer ? (
-            <Box
-              sx={{
-                width: "100%",
-                height: leftDrawerHeaderHeight,
-                display: "flex",
-                flexDirection: "column",
-                justifyContent: "center",
-                alignItems: "center",
-                cursor: "pointer",
-              }}
-              onClick={toggleDrawer}
-            >
-              {selectedApp === "onet" ? (
-                <img
-                  src={onetSVG}
-                  style={{
-                    width: 96,
-                    height: 96,
-                    transform: "translateX(3px)",
-                  }}
-                  alt={"one-t"}
-                />
-              ) : null}
-              {selectedApp === "nomi" ? (
-                <img
-                  src={nomiSVG}
-                  style={{
-                    width: 96,
-                    height: 96,
-                  }}
-                  alt={"nomi"}
-                />
-              ) : null}
-              <Typography
-                sx={{ mt: 0.5, fontWeight: 900 }}
-                variant="h4"
-                color="textPrimary"
-
-              >
-                {selectedApp === "onet" ? `ONE-T` : ""}
-                {selectedApp === "nomi" ? `NOMI` : ""}
-              </Typography>
-              <SocialIcons />
-              <VersionsBox />
-            </Box>
-          ) : (
-            <Box
-              sx={{
-                width: "100%",
-                height: leftDrawerHeaderHeight,
-                display: "flex",
-                flexDirection: "column",
-                justifyContent: "center",
-                alignItems: "center",
-                cursor: "pointer",
-              }}
-              onClick={toggleDrawer}
-            >
-              {selectedApp === "onet" ? (
-                <React.Fragment>
-                  <Typography variant="h5" sx={{ fontWeight: 900 }}>O</Typography>
-                  <Typography variant="h5" sx={{ fontWeight: 900 }}>N</Typography>
-                  <Typography variant="h5" sx={{ fontWeight: 900 }}>E</Typography>
-                  <Typography variant="h5" sx={{ fontWeight: 900 }}>·</Typography>
-                  <Typography variant="h5" sx={{ fontWeight: 900 }} gutterBottom>
-                    T
-                  </Typography>
-                </React.Fragment>
-              ) : null}
-              {selectedApp === "nomi" ? (
-                <React.Fragment>
-                  <Typography variant="h5">N</Typography>
-                  <Typography variant="h5">O</Typography>
-                  <Typography variant="h5">M</Typography>
-                  <Typography variant="h5">I</Typography>
-                </React.Fragment>
-              ) : null}
-            </Box>
-          )}
-        </Box>
-
-        {/* menu */}
-        <List
-          component="nav"
-          sx={{
-            m: 0,
-            p: 0,
-            display: "flex",
-            flexDirection: "column",
-            justifyContent: "space-between",
-            height: "100%",
-            "> .MuiListItemButton-root.Mui-selected": {
-              bgcolor: "rgba(0, 0, 0, 0.12)",
-            },
-            "> .MuiListItemButton-root.Mui-selected:hover": {
-              bgcolor: "rgba(0, 0, 0, 0.18)",
+            zIndex: theme.zIndex.drawer + 2,
+            "& .MuiListItemButton-root": { borderRadius: 0 },
+            "& .MuiDrawer-paper": {
+              width: leftDrawerWidth,
+              whiteSpace: "nowrap",
+              boxSizing: "border-box",
+              borderTop: `4px solid ${theme.palette.primary.main}`,
             },
           }}
         >
-          <OnetOptions
-            openLeftDrawer={openLeftDrawer}
-            onOptionChanged={handlePageSelection}
-            onChainChanged={handleChainSelection}
-            onAppChanged={handleAppSelection}
-            onToolClicked={handleToolClicked}
-            onValidatorClicked={handleValidatorClicked}
-          />
-
-          <NomiOptions
-            openLeftDrawer={openLeftDrawer}
-            onChainChanged={handleChainSelection}
-            onAppChanged={handleAppSelection}
-            onToolClicked={handleToolClicked}
-            onValidatorClicked={handleValidatorClicked}
-          />
-
-          <FooterLeftDrawer openLeftDrawer={openLeftDrawer} />
-        </List>
-      </LeftDrawer>
+          {drawerContent}
+        </MuiDrawer>
+      ) : (
+        <LeftDrawer variant="permanent" open={openLeftDrawer}>
+          {drawerContent}
+        </LeftDrawer>
+      )}
       {selectedApp === "nomi" ? (
         <RightDrawer
           open={openRightDrawer}
@@ -1131,9 +1171,9 @@ export default function LayoutPage({ api }) {
         <Outlet
           context={{
             api,
-            leftDrawerWidth,
-            leftDrawerWidthClosed,
-            openLeftDrawer,
+            leftDrawerWidth: isOverlay ? 0 : leftDrawerWidth,
+            leftDrawerWidthClosed: isOverlay ? 0 : leftDrawerWidthClosed,
+            openLeftDrawer: isOverlay ? false : openLeftDrawer,
             rightDrawerWidth,
             openRightDrawer,
             onRightDrawerToggle,

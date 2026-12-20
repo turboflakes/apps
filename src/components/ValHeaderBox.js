@@ -47,10 +47,10 @@ export default function ValHeaderBox({address, sessionIndex, isLoading}) {
         width: '100%',
       }}>
       <Grid container spacing={2}>
-        <Grid item xs={12} md={5}>
+        <Grid item xs={12} md={4}>
           <ValAddressProfile address={address} maxSessions={maxHistorySessions} showGrade showSubset />
         </Grid>
-        <Grid item xs={12} md={7}>
+        <Grid item xs={12} md={8}>
           <Box sx={{
             display: 'flex',
             flexDirection: 'column',
@@ -66,57 +66,57 @@ export default function ValHeaderBox({address, sessionIndex, isLoading}) {
                 <OnetWatermarkBox />
               </Box>
             ) : (
-              <Grid container spacing={2}>
+              <Grid container spacing={2} justifyContent="flex-end">
                 {/* first row */}
                 {isLiveMode && !(disputesTotal > 0) ? (
-                  <Grid item xs={12} md={3} sx={{ display: { xs: 'none', md: 'block' } }} />
+                  <Grid item xs={6} sm={4} md={3} sx={{ display: { xs: 'none', md: 'block' } }} />
                 ) : null}
-                <Grid item xs={12} md={3}>
+                <Grid item xs={6} sm={4} md={3}>
                   {isLiveMode ?
                     <ValStateBox address={address} sessionIndex={sessionIndex} /> :
                     <ValStatsHistoryBox maxSessions={maxHistorySessions} maxEras={maxHistoryEras} /> }
                 </Grid>
-                <Grid item xs={12} md={isLiveMode ? 3 : 3}>
+                <Grid item xs={6} sm={4} md={isLiveMode ? 3 : 3}>
                     {isLiveMode ?
                       <ValAuthoredBlocksBox address={address} /> :
                       <ValAuthoredBlocksHistoryBox address={address} maxSessions={maxHistorySessions} /> }
                 </Grid>
                 {disputesTotal > 0 ? (
-                  <Grid item xs={12} md={3}>
+                  <Grid item xs={6} sm={4} md={3}>
                     {isLiveMode ?
                       <ValDisputesBox address={address} /> :
                       <ValDisputesHistoryBox address={address} maxSessions={maxHistorySessions} />}
                   </Grid>
                 ) : (
                   !isLiveMode ? (
-                    <Grid item xs={12} md={3}>
+                    <Grid item xs={6} sm={4} md={3}>
                       <ValInclusionBox address={address} maxSessions={maxHistorySessions} />
                     </Grid>
                   ) : null
                 )}
-                <Grid item xs={12} md={3}>
+                <Grid item xs={12} sm={4} md={3}>
                     {isLiveMode ?
                     <ValEraPointsBox address={address} /> :
                     <ValParaInclusionBox address={address} maxSessions={maxHistorySessions} /> }
                 </Grid>
                 {/* second row */}
-                <Grid item xs={12} md={3}>
+                <Grid item xs={6} sm={4} md={3} sx={{ display: { xs: 'none', xxl: 'block' } }}>
                   {isLiveMode ?
                         <ValBarBox address={address} /> :
                         <ValBarHistoryBox address={address} maxSessions={maxHistorySessions} />
                         }
                 </Grid>
-                <Grid item xs={12} md={3}>
+                <Grid item xs={6} sm={4} md={3}>
                   {isLiveMode ?
                       <ValMvrBox address={address} /> :
                       <ValMvrHistoryBox address={address} maxSessions={maxHistorySessions} /> }
                 </Grid>
-                <Grid item xs={12} md={3}>
+                <Grid item xs={6} sm={4} md={3}>
                   {isLiveMode ?
                       <ValBackingPointsBox address={address} /> :
                       <ValBackingPointsHistoryBox address={address} maxSessions={maxHistorySessions} /> }
                 </Grid>
-                <Grid item xs={12} md={3}>
+                <Grid item xs={6} sm={4} md={3}>
                   {isLiveMode ?
                       <ValSessionPointsBox address={address} /> :
                       <ValEraPointsHistoryBox address={address} maxSessions={maxHistorySessions} /> }

@@ -2,6 +2,8 @@ import * as React from 'react';
 import { useSelector, shallowEqual } from 'react-redux';
 import groupBy from 'lodash/groupBy';
 import isUndefined from 'lodash/isUndefined'
+import useMediaQuery from '@mui/material/useMediaQuery';
+import { useTheme } from '@mui/material/styles';
 import Paper from '@mui/material/Paper';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
@@ -26,6 +28,7 @@ import {
   selectValGroupBackingPointsBySessionAndGroupId,
   selectValGroupGradesBySessionAndGroupId,
 } from '../features/api/valGroupsSlice';
+import { useScreenScale } from '../util/scale';
 import { isChainSupported, getChainName } from '../constants'
 
 function createPieDataA(a, u) {
@@ -57,7 +60,9 @@ export default function ValGroupCard({ isLoading, ...props }) {
 }
 
 function ValGroupCardContent({sessionIndex, groupId}) {
-  // const theme = useTheme();
+  const theme = useTheme();
+  const isBelowSm = useMediaQuery(theme.breakpoints.down('sm'));
+  const screenScale = useScreenScale();
   const selectedChain = useSelector(selectChain);
   const paraId = useSelector(state => selectValGroupParaIdBySessionAndGroupId(state, sessionIndex, groupId));
   const mvr = useSelector(state => selectValGroupMvrBySessionAndGroupId(state, sessionIndex, groupId));
@@ -119,7 +124,7 @@ function ValGroupCardContent({sessionIndex, groupId}) {
             <Typography variant="caption" align='center'>Validity Statements</Typography>
             <Typography variant="h5" align='center'>{validityVotes.format()}</Typography>
           </Box>
-          <L4PieChart dataL1={dataL1} dataL2={dataL2} dataL3={dataL3} dataL4={dataL4} size="md" />
+          <L4PieChart dataL1={dataL1} dataL2={dataL2} dataL3={dataL3} dataL4={dataL4} size="md" scale={isBelowSm ? screenScale : 1} />
         </Box>
       </Box>
       <SectionDivider />

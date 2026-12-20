@@ -38,8 +38,8 @@ export default function ValGroupCoreAssignmentBox({groupId, sessionIndex}) {
         borderRadius: 3,
         boxShadow: 'rgba(149, 157, 165, 0.2) 0px 8px 24px'
       }}>
-      <Box sx={{ pl: 1, pr: 1, display: 'flex', flexDirection: 'column', alignItems: 'left'}}>
-        <Typography variant="caption" sx={{whiteSpace: 'nowrap'}}>core assignments</Typography>
+      <Box sx={{ pl: 1, pr: 1, minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'left'}}>
+        <Typography variant="caption" noWrap title="core assignments">core assignments</Typography>
         <Typography variant="h4">
           {coreAssignments}
         </Typography>

@@ -69,11 +69,11 @@ function ItemButtom({address, sessionIndex}) {
           size={24}
           theme={'polkadot'} />
       </ListItemIcon>
-      <ListItemText sx={{whiteSpace: "nowrap"}}
-      // primaryTypographyProps={{ style: {fontWeight: 600}}}
+      <ListItemText sx={{minWidth: 0, mr: 1}}
+      primaryTypographyProps={{ noWrap: true }}
         primary={nameDisplay(!!valProfile ? valProfile._identity : stashDisplay(address, 4), 24)}
       />
-      <ListItemText align="right"
+      <ListItemText align="right" sx={{ flexShrink: 0 }}
         primary={`${counter}x`}
       />
     </ListItemButton>

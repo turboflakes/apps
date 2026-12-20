@@ -1,17 +1,16 @@
 import * as React from 'react';
 import { useSelector } from 'react-redux';
+import { useTheme } from '@mui/material/styles';
+import { useMediaQuery } from '@mui/material';
 import isNull from 'lodash/isNull';
 import Grid from '@mui/material/Grid';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
-import ToggleButton from '@mui/material/ToggleButton';
-import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
+import SortToggle from './SortToggle';
 import TextField from '@mui/material/TextField';
 import IconButton from '@mui/material/IconButton';
 import InputAdornment from '@mui/material/InputAdornment';
 import SortIcon from '@mui/icons-material/Sort';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faArrowDownWideShort, faArrowUpWideShort } from '@fortawesome/free-solid-svg-icons'
 import ParachainCard from './ParachainCard';
 import PaginationBox from './PaginationBox';
 import {
@@ -28,9 +27,11 @@ const PAGE_SIZE = 16;
 // number of cards shown while loading
 const LOADING_CARDS = 8;
 
-export default function ParachainsGrid({sessionIndex: requestedSession}) {
-	// const theme = useTheme();
-  const [sortBy, setSortBy] = React.useState('para_id');
+export default function ParachainsGrid({ sessionIndex: requestedSession }) {
+  const theme = useTheme();
+  const isBelowSm = useMediaQuery(theme.breakpoints.down("sm"));
+  const isBelowMd = useMediaQuery(theme.breakpoints.down("md"));
+	const [sortBy, setSortBy] = React.useState('para_id');
   const [orderBy, setOrderBy] = React.useState(false); // true -> asc; false -> desc
   const [page, setPage] = React.useState(0);
   const [identityFilter, setIdentityFilter] = React.useState('');
@@ -65,54 +66,35 @@ export default function ParachainsGrid({sessionIndex: requestedSession}) {
     setPage(page)
   }
 
+  const subtitle = isLiveMode
+    ? 'Attestations of Validity by Parachain'
+    : `Attestations of Validity by Parachain at session ${sessionIndex?.format()}`;
+
   return (
     <Box sx={{ m: 0 }}>
       <Box sx={{ display: 'flex', justifyContent: 'space-between'}}>
-        <Box sx={{ p: 2 }}>
+        <Box sx={{ p: 2, minWidth: 0 }}>
           <Typography variant="h4">Parachains</Typography>
-          {isLiveMode ?
-            <Typography variant="subtitle">
-              Attestations of Validity by Parachain
-            </Typography> :
-            <Typography variant="subtitle">
-              Attestations of Validity by Parachain at session {sessionIndex?.format()}
-            </Typography>}
+          <Typography variant="subtitle" noWrap title={subtitle} sx={{ display: 'block' }}>
+            {subtitle}
+          </Typography>
         </Box>
-        <ToggleButtonGroup
-            value={sortBy}
-            size="small"
-            exclusive
-            onChange={handleSort}
-            sx={{ display: 'flex', alignItems: 'center'	}}
-          >
-          <ToggleButton value="backing_points" aria-label="Sort by Backing Points"
-            disableRipple
-            disableFocusRipple
-            sx={{ px: 2, mr: 1, border: 0, '&.Mui-selected' : {borderRadius: 16}, '&.MuiToggleButtonGroup-grouped:not(:last-of-type)': {borderRadius: 16}}}>
-            <Box sx={{mr: 1}}>Sort by Backing Points</Box>
-            {orderBy ? <FontAwesomeIcon icon={faArrowDownWideShort} /> : <FontAwesomeIcon icon={faArrowUpWideShort} />}
-          </ToggleButton>
-          <ToggleButton value="mvr" aria-label="Sort by Missed Vote Ratio"
-            disableRipple
-            disableFocusRipple
-            sx={{ px: 2, mr: 1, border: 0, '&.Mui-selected' : {borderRadius: 16}, '&.MuiToggleButtonGroup-grouped:not(:first-of-type)': {borderRadius: 16}}}>
-            <Box sx={{mr: 1}}>Sort by Missed Vote Ratio</Box>
-            {orderBy ? <FontAwesomeIcon icon={faArrowDownWideShort} /> : <FontAwesomeIcon icon={faArrowUpWideShort} />}
-          </ToggleButton>
-          <ToggleButton value="para_id" aria-label="Sort by Para ID"
-            disableRipple
-            disableFocusRipple
-            sx={{ px: 2, border: 0, '&.Mui-selected' : {borderRadius: 16}, '&.MuiToggleButtonGroup-grouped:not(:first-of-type)': {borderRadius: 16}}}>
-            <Box sx={{mr: 1}}>Sort by Para ID</Box>
-            {orderBy ? <FontAwesomeIcon icon={faArrowDownWideShort} /> : <FontAwesomeIcon icon={faArrowUpWideShort} />}
-          </ToggleButton>
-        </ToggleButtonGroup>
+        <SortToggle
+          options={[
+            { value: "backing_points", label: "Backing Points" },
+            { value: "mvr", label: "Missed Vote Ratio" },
+            { value: "para_id", label: "Para ID" },
+          ]}
+          value={sortBy}
+          orderBy={orderBy}
+          onChange={handleSort}
+        />
       </Box>
       <Box sx={{ mx: 2, mb: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center'}}>
         <TextField
           sx={{
             borderRadius: 30,
-            width: 512
+            width: isBelowMd ? (isBelowSm ? 340 : 432) : 512
           }}
           variant="outlined"
           placeholder="Filter by Parachain ID/Name or Validator Identity/Address"
@@ -139,16 +121,16 @@ export default function ParachainsGrid({sessionIndex: requestedSession}) {
             }
           }}
         />
-        <PaginationBox page={page} totalSize={paraIds.length} pageSize={PAGE_SIZE} onChange={handlePageChange} />
+        <PaginationBox page={page} totalSize={paraIds.length} pageSize={PAGE_SIZE} hideLabel={isBelowSm} onChange={handlePageChange} />
       </Box>
       <Grid container spacing={2}>
         {/* placeholders while loading */}
         {!hasLoaded.current ? Array.from({ length: LOADING_CARDS }, (_, i) => (
-          <Grid item xs={12} md={3} key={i}>
+          <Grid item xs={12} md={6} lg={4} xl={3} key={i}>
             <ParachainCard isLoading />
           </Grid>
         )) : paraIds.slice(page * PAGE_SIZE, (page * PAGE_SIZE) + PAGE_SIZE).map(paraId => (
-          <Grid item xs={12} md={3} key={paraId}>
+          <Grid item xs={12} md={6} lg={4} xl={3} key={paraId}>
             <ParachainCard sessionIndex={sessionIndex} paraId={paraId} />
           </Grid>
         ))}

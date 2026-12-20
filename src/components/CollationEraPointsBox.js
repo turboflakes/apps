@@ -135,20 +135,29 @@ export default function CollationEraPointsBox({ chainKey, name }) {
         sx={{
           px: 1,
           width: "100%",
+          minWidth: 0,
           display: "flex",
           flexDirection: "column",
-          alignItems: "left",
+          alignItems: "stretch",
         }}
       >
-        <Typography variant="caption" color="textSecondary" sx={{ whiteSpace: "nowrap" }}>
+        <Typography
+          variant="caption"
+          color="textSecondary"
+          noWrap
+          title={`${name} era collation points`}
+        >
           {name} era collation points
         </Typography>
         <Typography variant="h6" color="textSecondary">
           {(previousPoints + stats.pt + (slot?.pt ?? 0)).format()}
         </Typography>
         <Typography
-          variant="subtitle2" color="textSecondary"
-          sx={{ whiteSpace: "nowrap", lineHeight: 0.875 }}
+          variant="subtitle2"
+          color="textSecondary"
+          noWrap
+          title={`from ${(previousBlocks + stats.pb + (slot?.ab?.length ?? 0)).format()} blocks since era ${era?.format() ?? "-"} started`}
+          sx={{ lineHeight: 0.875 }}
         >
           {`from ${(previousBlocks + stats.pb + (slot?.ab?.length ?? 0)).format()} blocks since era ${era?.format() ?? "-"} started`}
         </Typography>

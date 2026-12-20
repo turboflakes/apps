@@ -104,25 +104,24 @@ export default function ValCollationEraPointsBox({ address }) {
         sx={{
           px: 1,
           width: "100%",
+          minWidth: 0,
           display: "flex",
           flexDirection: "column",
-          alignItems: "left",
+          alignItems: "stretch",
         }}
       >
-        <Typography
-          variant="caption"
-          color="textSecondary"
-          sx={{ whiteSpace: "nowrap" }}
-        >
+        <Typography variant="caption" color="textSecondary" noWrap>
           era collation points
         </Typography>
-        <Typography variant="h6" color="textSecondary">
+        <Typography variant="h6" color="textSecondary" noWrap>
           {isLoading ? "-" : (collation.pt + openPt).format()}
         </Typography>
         <Typography
           variant="subtitle2"
           color="textSecondary"
-          sx={{ whiteSpace: "nowrap", lineHeight: 0.875 }}
+          noWrap
+          title={`since era ${session.eix.format()} started`}
+          sx={{ lineHeight: 0.875 }}
         >
           {`since era ${session.eix.format()} started`}
         </Typography>

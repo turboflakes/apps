@@ -1,5 +1,7 @@
 import * as React from 'react';
 import { useSelector, useDispatch } from 'react-redux'
+import { useTheme } from '@mui/material/styles'
+import { useMediaQuery } from '@mui/material'
 import TextField from '@mui/material/TextField';
 import IconButton from '@mui/material/IconButton';
 import SortIcon from '@mui/icons-material/Sort';
@@ -12,9 +14,11 @@ import {
 } from '../features/layout/layoutSlice'
 
 export default function SubsetFilter() {
-  // const theme = useTheme();
+  const theme = useTheme();
   const dispatch = useDispatch();
   const identityFilter = useSelector(selectIdentityFilter);
+  const isBelowXl = useMediaQuery(theme.breakpoints.down("xl"));
+
 
   const handleIdentityFilter = (event) => {
     dispatch(identityFilterChanged(event.target.value))
@@ -27,9 +31,8 @@ export default function SubsetFilter() {
   return (
     <TextField
       sx={{
-        // backgroundColor: theme.palette.grey[100],
         borderRadius: 30,
-        width: 528
+        width: isBelowXl ? 432 : 528
       }}
       variant="outlined"
       placeholder="Filter by Identity or Address"

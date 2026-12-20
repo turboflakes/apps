@@ -62,7 +62,7 @@ export default function SessionBoxHeader({ dark, chain_key = "rc" }) {
   return (
     <Box
       sx={{
-        mx: 2,
+        mx: { xs: 0, sm: 2 },
         display: "flex",
         alignItems: "flex-start",
       }}

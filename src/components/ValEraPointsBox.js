@@ -90,9 +90,10 @@ export default function ValEraPointsBox({ address }) {
       <Box
         sx={{
           px: 1,
+          minWidth: 0,
           display: "flex",
           flexDirection: "column",
-          alignItems: "left",
+          alignItems: "stretch",
         }}
       >
         <Typography
@@ -108,7 +109,8 @@ export default function ValEraPointsBox({ address }) {
         <Typography
           variant="subtitle2"
           color="textSecondary"
-          sx={{ whiteSpace: "nowrap" }}
+          noWrap
+          title={`since era ${session.eix.format()} started`}
         >
           {`since era ${session.eix.format()} started`}
         </Typography>

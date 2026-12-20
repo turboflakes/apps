@@ -2,51 +2,44 @@ import * as React from "react";
 import { useSelector } from "react-redux";
 import { useTheme } from "@mui/material/styles";
 import isUndefined from "lodash/isUndefined";
-import groupBy from "lodash/groupBy";
-import orderBy from "lodash/orderBy";
+// import groupBy from "lodash/groupBy";
+// import orderBy from "lodash/orderBy";
 import Paper from "@mui/material/Paper";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import Skeleton from "@mui/material/Skeleton";
 import Divider from "@mui/material/Divider";
 import IconButton from "@mui/material/IconButton";
-import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faChartLine,
   faWaterLadder,
-  faChartPie,
-  faListUl,
 } from "@fortawesome/free-solid-svg-icons";
 import Tooltip from "./Tooltip";
-import SubsetPieChart from "./SubsetPieChart";
 import PoolNomineesList from "./PoolNomineesList";
 import PoolActiveNomineesList from "./PoolActiveNomineesList";
 import PoolHistorySection from "./PoolHistorySection";
-import { selectChain, selectChainInfo } from "../features/chain/chainSlice";
-import { SUBSET } from "../features/api/validatorsSlice";
+import { selectChainInfo } from "../features/chain/chainSlice";
+// import { SUBSET } from "../features/api/validatorsSlice";
 import { selectPoolById } from "../features/api/poolsMetadataSlice";
-import { selectNomineesBySessionAndPoolId } from "../features/api/poolsSlice";
-import { stakeDisplay, symbolDisplay } from "../util/display";
-import { getNetworkName } from "../constants";
+// import { selectNomineesBySessionAndPoolId } from "../features/api/poolsSlice";
+import { stakeDisplay } from "../util/display";
 
 export default function PoolCard({ sessionIndex, poolId }) {
   const theme = useTheme();
-  const [showPie, setShowPie] = React.useState(true);
+  // const [showPie, setShowPie] = React.useState(true);
   const [showInsights, setShowInsights] = React.useState(false);
-  const selectedChain = useSelector(selectChain);
   const selectedChainInfo = useSelector(selectChainInfo);
   const pool = useSelector((state) => selectPoolById(state, poolId));
   const members = !isUndefined(pool.stats) ? pool.stats.member_counter : 0;
   const points = !isUndefined(pool.stats) ? pool.stats.points : 0;
   const rewards = !isUndefined(pool.stats) ? pool.stats.reward : 0;
-  const apr = !isUndefined(pool.nomstats) ? pool.nomstats.apr : 0;
+  // const apr = !isUndefined(pool.nomstats) ? pool.nomstats.apr : 0;
   const nActive = !isUndefined(pool.nomstats) ? pool.nomstats.active : 0;
   const nAll = !isUndefined(pool.nomstats) ? pool.nomstats.nominees : 0;
-  // const active = useSelector(state => selectActiveNomineesBySessionAndPoolId(state, sessionIndex, poolId));
-  const nominees = useSelector((state) =>
-    selectNomineesBySessionAndPoolId(state, sessionIndex, poolId),
-  );
+  // const nominees = useSelector((state) =>
+  //   selectNomineesBySessionAndPoolId(state, sessionIndex, poolId),
+  // );
 
   if (isUndefined(selectedChainInfo)) {
     return (
@@ -63,20 +56,21 @@ export default function PoolCard({ sessionIndex, poolId }) {
     );
   }
 
-  const groupedBySubset = groupBy(nominees, (v) =>
-    !isUndefined(v.profile) ? v.profile.subset : "NONVAL",
-  );
-  const subsetPieData = orderBy(
-    Object.keys(groupedBySubset).map((subset) => ({
-      subset: SUBSET[subset],
-      value: groupedBySubset[subset].length,
-    })),
-    "subset",
-  );
-
-  const handlePie = () => {
-    setShowPie(!showPie);
-  };
+//   const groupedBySubset = groupBy(nominees, (v) =>
+//     !isUndefined(v.profile) ? v.profile.subset : "NONVAL",
+//   );
+//
+//   const subsetPieData = orderBy(
+//     Object.keys(groupedBySubset).map((subset) => ({
+//       subset: SUBSET[subset],
+//       value: groupedBySubset[subset].length,
+//     })),
+//     "subset",
+//   );
+//
+//   const handlePie = () => {
+//     setShowPie(!showPie);
+//   };
 
   const handleInsights = () => {
     setShowInsights(!showInsights);
@@ -85,11 +79,8 @@ export default function PoolCard({ sessionIndex, poolId }) {
   return (
     <Paper
       sx={{
-        // p: 2,
         display: "flex",
         flexDirection: "column",
-        // justifyContent: 'center',
-        // alignItems: 'center',
         width: "100%",
         height: 408,
         borderRadius: 3,
@@ -104,7 +95,7 @@ export default function PoolCard({ sessionIndex, poolId }) {
           justifyContent: "space-between",
         }}
       >
-        <Box sx={{ mb: 1 }}>
+        <Box sx={{ mb: 1, minWidth: 0 }}>
           <Tooltip title={pool.metadata}>
             <Typography
               variant="h6"
@@ -121,7 +112,7 @@ export default function PoolCard({ sessionIndex, poolId }) {
           </Tooltip>
           <Typography variant="subtitle2">members: {members}</Typography>
         </Box>
-        <Box>
+        <Box sx={{ flexShrink: 0 }}>
           <IconButton
             sx={{}}
             aria-label="grade-details"

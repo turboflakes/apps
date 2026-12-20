@@ -3,6 +3,7 @@ import { useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
 import isUndefined from "lodash/isUndefined";
 import { useTheme } from "@mui/material/styles";
+import useMediaQuery from "@mui/material/useMediaQuery";
 import Box from "@mui/material/Box";
 import FormGroup from "@mui/material/FormGroup";
 import FormControlLabel from "@mui/material/FormControlLabel";
@@ -25,7 +26,7 @@ import {
 } from "../features/layout/layoutSlice";
 import { selectChainInfo, selectChain } from "../features/chain/chainSlice";
 import { chainAddress } from "../util/crypto";
-import { stashDisplay } from "../util/display";
+import { stashDisplay, initialsDisplay } from "../util/display";
 import { getNetworkSS58Format } from "../constants";
 
 const KINDS = { i: "Invulnerable", p: "Permissionless", v: "Metanode" };
@@ -147,9 +148,13 @@ const defineColumns = (theme, chainInfo, selectedChain) => [
   },
 ];
 
-// `chartsHidden` and `onToggleCharts` hide or show the distribution charts
-export default function CollatorsDataGrid({ chainKey, chartsHidden, onToggleCharts }) {
+export default function CollatorsDataGrid({ chainKey, chartsHidden, onToggleCharts, hideToggleCharts }) {
   const theme = useTheme();
+  // below lg the labels of the switches are the initials
+  const isBelowLg = useMediaQuery(theme.breakpoints.down("lg"));
+  const isBelowSm = useMediaQuery(theme.breakpoints.down("sm"));
+  const switchLabel = (text) =>
+    isBelowLg ? initialsDisplay(text) : `Show ${text}`;
   const selectedChain = useSelector(selectChain);
   const chainInfo = useSelector(selectChainInfo);
   const isHistoryMode = useSelector(selectIsHistoryMode);
@@ -194,7 +199,7 @@ export default function CollatorsDataGrid({ chainKey, chartsHidden, onToggleChar
     .filter((c) => !onlyLowGrades || c.grade === "F");
 
   const columns = defineColumns(theme, chainInfo, selectedChain);
-  const pageSize = 16;
+  const pageSize = isBelowSm ? 8 : 16;
 
   return (
     <Box sx={{ display: "flex", flexDirection: "column", width: "100%", height: "100%" }}>
@@ -212,7 +217,8 @@ export default function CollatorsDataGrid({ chainKey, chartsHidden, onToggleChar
                 onChange={(event) => setOnlyMetanodes(event.target.checked)}
               />
             }
-            label="Show metanodes"
+            label={switchLabel("metanodes")}
+            title="Show metanodes"
             sx={{
               "& .MuiFormControlLabel-label": { ...theme.typography.caption },
             }}
@@ -226,13 +232,14 @@ export default function CollatorsDataGrid({ chainKey, chartsHidden, onToggleChar
                 onChange={(event) => setOnlyLowGrades(event.target.checked)}
               />
             }
-            label="Show low grades"
+            label={switchLabel("low grades")}
+            title="Show low grades"
             sx={{
               "& .MuiFormControlLabel-label": { ...theme.typography.caption },
             }}
           />
         </FormGroup>
-        {onToggleCharts && (
+        {onToggleCharts && !hideToggleCharts && (
           <IconButton
             sx={{ ml: "auto" }}
             aria-label={chartsHidden ? "show charts" : "hide charts"}

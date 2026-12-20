@@ -4,6 +4,7 @@ import { useSelector, useDispatch } from "react-redux";
 import isUndefined from "lodash/isUndefined";
 import isNull from "lodash/isNull";
 import { useTheme } from "@mui/material/styles";
+import useMediaQuery from "@mui/material/useMediaQuery";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import FormGroup from "@mui/material/FormGroup";
@@ -19,7 +20,6 @@ import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import { DataGrid } from "@mui/x-data-grid";
 import Identicon from "@polkadot/react-identicon";
 import DetailsIcon from "./DetailsIcon";
-// import Tooltip from "./Tooltip";
 import GridIdentityLink from "./GridIdentityLink";
 import IdentityFilter from "./IdentityFilter";
 import InsightsInfoLegend from "./InsightsInfoLegend";
@@ -30,7 +30,6 @@ import {
   selectValidatorsInsightsBySessions,
 } from "../features/api/validatorsSlice";
 import { selectPredictionsByValidator } from "../features/api/predictionsSlice";
-// import { PREDICTION_TARGETS } from "./PredictionTargetFilter";
 import { selectChain, selectChainInfo } from "../features/chain/chainSlice";
 import {
   selectIdentityFilter,
@@ -38,7 +37,12 @@ import {
   selectInsightsColumnVisibilityModel,
   insightsColumnVisibilityModelChanged,
 } from "../features/layout/layoutSlice";
-import { stakeDisplay, scoreDisplay, versionDisplay } from "../util/display";
+import {
+  stakeDisplay,
+  scoreDisplay,
+  versionDisplay,
+  initialsDisplay,
+} from "../util/display";
 import {
   isChainSupported,
   getChainName,
@@ -467,8 +471,13 @@ export default function ValidatorsDataGrid({
   skip,
   chartsHidden,
   onToggleCharts,
+  hideToggleCharts,
 }) {
   const theme = useTheme();
+  const isBelowLg = useMediaQuery(theme.breakpoints.down("lg"));
+  const isBelowSm = useMediaQuery(theme.breakpoints.down("sm"));
+  const switchLabel = (text) =>
+    isBelowLg ? initialsDisplay(text) : `Show ${text}`;
   const selectedChain = useSelector(selectChain);
   const identityFilter = useSelector(selectIdentityFilter);
   const subsetFilter = useSelector(selectSubsetFilter);
@@ -587,7 +596,7 @@ export default function ValidatorsDataGrid({
     setOnlyMetanodes(event.target.checked);
   };
 
-  const pageSize = 16;
+  const pageSize = isBelowSm ? 8 : 16;
 
   return (
     <Box
@@ -617,7 +626,8 @@ export default function ValidatorsDataGrid({
                 onChange={handleOnlyPVChange}
               />
             }
-            label="Show active para-validators"
+            label={switchLabel("active para-validators")}
+            title="Show active para-validators"
             sx={{
               "& .MuiFormControlLabel-label": {
                 ...theme.typography.caption,
@@ -636,7 +646,8 @@ export default function ValidatorsDataGrid({
                   onChange={handleOnlyMetanodesChange}
                 />
               }
-              label="Show metanodes"
+              label={switchLabel("metanodes")}
+            title="Show metanodes"
               sx={{
                 "& .MuiFormControlLabel-label": {
                   ...theme.typography.caption,
@@ -653,7 +664,8 @@ export default function ValidatorsDataGrid({
                 onChange={handleOnlyDisputesChange}
               />
             }
-            label="Show disputes"
+            label={switchLabel("disputes")}
+            title="Show disputes"
             sx={{
               "& .MuiFormControlLabel-label": {
                 ...theme.typography.caption,
@@ -669,7 +681,8 @@ export default function ValidatorsDataGrid({
                 onChange={handleOnlyLowGradesChange}
               />
             }
-            label="Show low grades"
+            label={switchLabel("low grades")}
+            title="Show low grades"
             sx={{
               "& .MuiFormControlLabel-label": {
                 ...theme.typography.caption,
@@ -702,7 +715,7 @@ export default function ValidatorsDataGrid({
           >
             <ViewColumnIcon fontSize="small" />
           </IconButton>
-          {onToggleCharts && (
+          {onToggleCharts && !hideToggleCharts && (
             <IconButton
               aria-label={chartsHidden ? "show charts" : "hide charts"}
               title={chartsHidden ? "Show charts" : "Hide charts"}

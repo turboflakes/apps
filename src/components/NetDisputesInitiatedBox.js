@@ -112,8 +112,8 @@ export default function NetDisputesInitiatedBox({sessionIndex, maxSessions}) {
       }}
       >
       <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-        <Box sx={{ display: 'flex', flexDirection: 'column', justifyContent: 'flex-end'}}>
-          <Typography variant="caption" gutterBottom>Total <b>Disputes Initiated</b> by the end of the previous epoch</Typography>
+        <Box sx={{ display: 'flex', flexDirection: 'column', minWidth: 0, justifyContent: 'flex-end'}}>
+          <Typography variant="caption" gutterBottom noWrap>Total <b>Disputes Initiated</b> by the end of the previous epoch</Typography>
           <Typography variant="h4">
             {mainValue.format()}
           </Typography>

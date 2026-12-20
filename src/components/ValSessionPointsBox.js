@@ -39,12 +39,16 @@ export default function ValSessionPointsBox({address}) {
         borderRadius: 3,
         boxShadow: 'rgba(149, 157, 165, 0.2) 0px 8px 24px'
       }}>
-      <Box sx={{ pl: 1, pr: 1, display: 'flex', flexDirection: 'column', alignItems: 'left'}}>
+      <Box sx={{ pl: 1, pr: 1, minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'stretch'}}>
         <Typography variant="caption" sx={{whiteSpace: 'nowrap'}}>session points</Typography>
         <Typography variant="h5">
           {!isUndefined(total) ? total.format() : '-'}
         </Typography>
-        <Typography variant="subtitle2" sx={{ whiteSpace: 'nowrap' }}>
+        <Typography
+          variant="subtitle2"
+          noWrap
+          title={`since session ${currentSession.format()} started`}
+        >
           {`since session ${currentSession.format()} started`}
         </Typography>
       </Box>

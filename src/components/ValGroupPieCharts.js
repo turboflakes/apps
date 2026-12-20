@@ -2,8 +2,8 @@ import * as React from 'react';
 import { useSelector } from 'react-redux';
 import Paper from '@mui/material/Paper';
 import Box from '@mui/material/Box';
+import Grid from '@mui/material/Grid';
 import { Typography } from '@mui/material';
-import BackingPieChart from './BackingPieChart';
 import L2PieChart from './L2PieChart';
 import {
   selectAddress,
@@ -33,8 +33,8 @@ export default function ValGroupPieCharts({sessionIndex, groupId}) {
   filtered.splice(0,0,validators.find(v => v.address === selectedAddress));
 
   const data = filtered.map(v => createPieData(
-    v.para_summary.ev, 
-    v.para_summary.iv, 
+    v.para_summary.ev,
+    v.para_summary.iv,
     v.para_summary.mv,
     v.para?.bitfields.ba,
     v.para?.bitfields.bu,
@@ -45,10 +45,8 @@ export default function ValGroupPieCharts({sessionIndex, groupId}) {
     <Paper sx={{ p: 2,
       display: 'flex',
       flexDirection: 'column',
-      // justifyContent: 'center',
-      // alignItems: 'center',
       width: '100%',
-      height: 200,
+      minHeight: 200,
       borderRadius: 3,
       boxShadow: 'rgba(149, 157, 165, 0.2) 0px 8px 24px' }}>
       <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
@@ -56,9 +54,13 @@ export default function ValGroupPieCharts({sessionIndex, groupId}) {
           <Typography variant="h6">Attestations and Bitfields Availability</Typography>
         </Box>
       </Box>
-      <Box sx={{ display: 'flex', justifyContent: 'space-around'}}>
-        {data.map((o, i) => (<L2PieChart key={i} data={o} showIdentity />))}
-      </Box>
+      <Grid container>
+        {data.map((o, i) => (
+          <Grid item xs key={i} sx={{ display: 'flex', justifyContent: 'center' }}>
+            <L2PieChart data={o} showIdentity />
+          </Grid>
+        ))}
+      </Grid>
     </Paper>
   );
 }

@@ -8,6 +8,7 @@ import Typography from "@mui/material/Typography";
 import Tooltip from "@mui/material/Tooltip";
 import AlertTooltip from "./Tooltip";
 import { useTheme } from "@mui/material/styles";
+import useMediaQuery from "@mui/material/useMediaQuery";
 import { selectSessionCurrent } from "../features/api/sessionsSlice";
 import {
   useGetSlotsQuery,
@@ -46,6 +47,7 @@ const timeDisplay = (seconds) => {
 
 export default function CollatorSlotBox({ address, chainKey, name }) {
   const theme = useTheme();
+  const dotSize = useMediaQuery(theme.breakpoints.down("xl")) ? 6 : 8;
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -199,13 +201,22 @@ export default function CollatorSlotBox({ address, chainKey, name }) {
           }
           arrow
         >
-          <Box sx={{ display: "flex", gap: "4px", alignItems: "center" }}>
+          <Box
+            sx={{
+              display: "flex",
+              gap: `${dotSize / 2 + 1}px`,
+              alignItems: "center",
+              minWidth: 0,
+              overflow: "hidden",
+            }}
+          >
             {Array.from({ length: blocksPerSlot }, (_, i) => (
               <Box
                 key={i}
                 sx={{
-                  width: 8,
-                  height: 8,
+                  width: dotSize,
+                  height: dotSize,
+                  flexShrink: 0,
                   borderRadius: "50%",
                   bgcolor: (theme) =>
                     isOwner
