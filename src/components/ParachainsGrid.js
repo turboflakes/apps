@@ -66,18 +66,18 @@ export default function ParachainsGrid({ sessionIndex: requestedSession }) {
     setPage(page)
   }
 
+  const subtitle = isLiveMode
+    ? 'Attestations of Validity by Parachain'
+    : `Attestations of Validity by Parachain at session ${sessionIndex?.format()}`;
+
   return (
     <Box sx={{ m: 0 }}>
       <Box sx={{ display: 'flex', justifyContent: 'space-between'}}>
-        <Box sx={{ p: 2 }}>
+        <Box sx={{ p: 2, minWidth: 0 }}>
           <Typography variant="h4">Parachains</Typography>
-          {isLiveMode ?
-            <Typography variant="subtitle">
-              Attestations of Validity by Parachain
-            </Typography> :
-            <Typography variant="subtitle">
-              Attestations of Validity by Parachain at session {sessionIndex?.format()}
-            </Typography>}
+          <Typography variant="subtitle" noWrap title={subtitle} sx={{ display: 'block' }}>
+            {subtitle}
+          </Typography>
         </Box>
         <SortToggle
           options={[
@@ -121,7 +121,7 @@ export default function ParachainsGrid({ sessionIndex: requestedSession }) {
             }
           }}
         />
-        <PaginationBox page={page} totalSize={paraIds.length} pageSize={PAGE_SIZE} onChange={handlePageChange} />
+        <PaginationBox page={page} totalSize={paraIds.length} pageSize={PAGE_SIZE} hideLabel={isBelowSm} onChange={handlePageChange} />
       </Box>
       <Grid container spacing={2}>
         {/* placeholders while loading */}

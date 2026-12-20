@@ -9,7 +9,6 @@ import {
   useParams,
 } from "react-router-dom";
 import { ApiPromise, WsProvider } from "@polkadot/api";
-import { useTheme } from "@mui/material/styles";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
@@ -40,7 +39,6 @@ import {
 import { useGetPkgQuery } from "./features/api/apiSlice";
 import { useGetPointsSharesQuery } from "./features/api/pointsSharesSlice";
 import { isNetworkSupported, isCollationAvailable } from "./constants";
-import onetSVG from "./assets/onet.svg";
 import nomiSVG from "./assets/nomi.svg";
 
 function CollatorsRoute() {
@@ -91,22 +89,6 @@ const ValidateChain = () => {
   return <Navigate to="/dashboard" />;
 };
 
-// The keys that zoom the page out in the browser of the visitor (`⌘ −` on
-// macOS, `Ctrl −` on the other desktops), undefined where there are none
-// (phones and tablets)
-const zoomOutKeys = () => {
-  const platform =
-    navigator.userAgentData?.platform ?? navigator.platform ?? "";
-  const agent = navigator.userAgent ?? "";
-  // NOTE: iPads report themselves as a Mac, with a touch screen
-  const isTouch =
-    /Android|iPhone|iPad|iPod|Mobi/i.test(agent) || navigator.maxTouchPoints > 1;
-  if (isTouch) {
-    return undefined;
-  }
-  return /Mac/i.test(platform) ? "⌘ −" : "Ctrl −";
-};
-
 const App = () => {
   useGetPkgQuery();
   useGetPointsSharesQuery();
@@ -114,15 +96,10 @@ const App = () => {
   const selectedChain = useSelector(selectChain);
   const [api] = useWeb3Api(selectedChain);
 
-  const theme = useTheme();
-  // ONE-T works from the `lg` breakpoint of the theme
-  const matches = useMediaQuery(
-    selectedApp === "onet"
-      ? theme.breakpoints.down("lg")
-      : "(max-width: 1024px)",
-  );
+  // NOMI is only available from 1024 pixels wide, ONE-T works on all screens
+  const matches = useMediaQuery("(max-width: 1024px)");
 
-  if (matches) {
+  if (selectedApp === "nomi" && matches) {
     return (
       <Box
         sx={{
@@ -140,34 +117,6 @@ const App = () => {
             alignItems: "center",
           }}
         >
-          {selectedApp === "onet" ? (
-            <React.Fragment>
-              <img
-                src={onetSVG}
-                style={{
-                  margin: "32px",
-                  opacity: 0.2,
-                  width: 128,
-                  height: 128,
-                }}
-                alt={"ONE-T"}
-              />
-              <Typography sx={{
-                color: (theme) => theme.palette.grey[300],
-              }} variant="h6" align="center">
-                Reach a BIGGER screen :)
-              </Typography>
-              <Typography sx={{
-                color: (theme) => theme.palette.grey[300],
-              }} variant="caption" align="center">
-                {`ONE-T works from ${theme.breakpoints.values.lg} pixels wide.${
-                  zoomOutKeys()
-                    ? ` Zooming out with ${zoomOutKeys()} can help.`
-                    : ""
-                }`}
-              </Typography>
-            </React.Fragment>
-          ) : null}
           {/* TODO: Deprecate NOMI */}
           {selectedApp === "nomi" ? (
             <React.Fragment>

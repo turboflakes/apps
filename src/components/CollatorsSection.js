@@ -63,24 +63,46 @@ export default function CollatorsSection() {
     { skip: !isCollationChainAvailable(selectedChain, "bu") },
   );
 
+  const subtitle = isHistoryMode
+    ? `${getCollationChainName(selectedChain, chainKey)} collators ${
+        !historyRange
+          ? ""
+          : historyRange[0] === historyRange[1]
+            ? `in session ${historyRange[0].format()}`
+            : `accumulated in sessions ${historyRange[0].format()} to ${historyRange[1].format()}`
+      }`.trim()
+    : `${getCollationChainName(selectedChain, chainKey)} collators in the current session ${summary?.session?.format() ?? ""}`.trim();
+
   return (
     <Box sx={{ m: 0 }}>
-      <Box sx={{ display: "flex", justifyContent: "space-between" }}>
-        <Box sx={{ p: 2 }}>
+      <Box
+        sx={{
+          display: "flex",
+          // below sm the chain toggle is in the row below the title
+          flexDirection: { xs: "column", sm: "row" },
+          justifyContent: "space-between",
+          alignItems: { xs: "flex-start", sm: "stretch" },
+        }}
+      >
+        <Box sx={{ p: 2, pb: { xs: 0, sm: 2 }, minWidth: 0, maxWidth: "100%" }}>
           <Typography variant="h4">Collators</Typography>
-          <Typography variant="subtitle">
-            {isHistoryMode
-              ? `${getCollationChainName(selectedChain, chainKey)} collators ${
-                  !historyRange
-                    ? ""
-                    : historyRange[0] === historyRange[1]
-                      ? `in session ${historyRange[0].format()}`
-                      : `accumulated in sessions ${historyRange[0].format()} to ${historyRange[1].format()}`
-                }`.trim()
-              : `${getCollationChainName(selectedChain, chainKey)} collators in the current session ${summary?.session?.format() ?? ""}`.trim()}
+          <Typography
+            variant="subtitle"
+            noWrap
+            title={subtitle}
+            sx={{ display: "block" }}
+          >
+            {subtitle}
           </Typography>
         </Box>
-        <ChainToggle />
+        <Box
+          sx={{
+            px: { xs: 2, sm: 0 },
+            pb: { xs: 1, sm: 0 },
+          }}
+        >
+          <ChainToggle />
+        </Box>
       </Box>
       <Grid container spacing={2}>
         <Grid item xs={showCharts ? (isBelowXl ? (isBelowMd ? 12 : 9) : 10) : 12}>

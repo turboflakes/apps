@@ -66,7 +66,7 @@ const renderLegend = (props) => {
 //   );
 // };
 
-export default function L4PieChart({dataL1, dataL2, dataL3, dataL4, showLegend, showIdentity, dark, size}) {
+export default function L4PieChart({dataL1, dataL2, dataL3, dataL4, showLegend, showIdentity, dark, size, scale = 1}) {
   const theme = useTheme();
   const pieL4 = [
     { name: 'Explicit Votes', value: dataL4.e, total: dataL4.e + dataL4.i + dataL4.m, icon: '✓e', label: `${dataL4.e} votes` },
@@ -91,13 +91,13 @@ export default function L4PieChart({dataL1, dataL2, dataL3, dataL4, showLegend, 
           flexDirection: 'column',
           justifyContent: 'center',
           alignItems: 'center',
-          width: size === "md" ? 210 : 160,
+          width: (size === "md" ? 210 : 160) * scale,
           // height: '100%',
           // borderRadius: 3,
           // boxShadow: 'rgba(149, 157, 165, 0.2) 0px 8px 24px'
         }}
         >
-          <ResponsiveContainer width='100%' height={size === "md" ? 180 : 100} >
+          <ResponsiveContainer width='100%' height={(size === "md" ? 180 : 100) * scale} >
             <PieChart>
               <Pie
                 isAnimationActive={false}
@@ -105,8 +105,8 @@ export default function L4PieChart({dataL1, dataL2, dataL3, dataL4, showLegend, 
                 data={pieL1}
                 cx="50%"
                 cy="50%"
-                outerRadius={size === "md" ? 28 : 22}
-                innerRadius={size === "md" ? 12 : 8}
+                outerRadius={(size === "md" ? 28 : 22) * scale}
+                innerRadius={(size === "md" ? 12 : 8) * scale}
                 startAngle={90}
                 endAngle={-360}
                 // label={renderCustomizedLabel}
@@ -123,8 +123,8 @@ export default function L4PieChart({dataL1, dataL2, dataL3, dataL4, showLegend, 
                 data={pieL2}
                 cx="50%"
                 cy="50%"
-                outerRadius={size === "md" ? 48 : 32}
-                innerRadius={size === "md" ? 32 : 16}
+                outerRadius={(size === "md" ? 48 : 32) * scale}
+                innerRadius={(size === "md" ? 32 : 16) * scale}
                 startAngle={90}
                 endAngle={-360}
                 // label={renderCustomizedLabel}
@@ -138,8 +138,8 @@ export default function L4PieChart({dataL1, dataL2, dataL3, dataL4, showLegend, 
                 data={pieL3}
                 cx="50%"
                 cy="50%"
-                outerRadius={size === "md" ? 68 : 52}
-                innerRadius={size === "md" ? 52 : 36}
+                outerRadius={(size === "md" ? 68 : 52) * scale}
+                innerRadius={(size === "md" ? 52 : 36) * scale}
                 startAngle={90}
                 endAngle={-360}
                 // label={renderCustomizedLabel}
@@ -155,8 +155,8 @@ export default function L4PieChart({dataL1, dataL2, dataL3, dataL4, showLegend, 
                 data={pieL4}
                 cx="50%"
                 cy="50%"
-                outerRadius={size === "md" ? 88 : 72}
-                innerRadius={size === "md" ? 72 : 56}
+                outerRadius={(size === "md" ? 88 : 72) * scale}
+                innerRadius={(size === "md" ? 72 : 56) * scale}
                 startAngle={90}
                 endAngle={-360}
                 // label={renderCustomizedLabel}

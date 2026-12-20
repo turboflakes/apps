@@ -1,9 +1,9 @@
 import * as React from "react";
 import { useSelector } from "react-redux";
-// import moment from "moment";
 import { useTheme } from "@mui/material/styles";
 import isUndefined from "lodash/isUndefined";
 import isNull from "lodash/isNull";
+import useMediaQuery from "@mui/material/useMediaQuery";
 import Paper from "@mui/material/Paper";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
@@ -11,6 +11,7 @@ import Divider from "@mui/material/Divider";
 import BackingPieChart from "./BackingPieChart";
 import ValGroupList from "./ValGroupList";
 import OnetWatermarkBox from "./OnetWatermarkBox";
+import { useScreenScale } from "../util/scale";
 import { selectChain } from "../features/chain/chainSlice";
 import {
   selectParachainBySessionAndParaId,
@@ -45,6 +46,8 @@ export default function ParachainCard({ isLoading, ...props }) {
 
 function ParachainCardContent({ sessionIndex, paraId }) {
   const theme = useTheme();
+  const isBelowSm = useMediaQuery(theme.breakpoints.down("sm"));
+  const screenScale = useScreenScale();
   const selectedChain = useSelector(selectChain);
   const parachain = useSelector((state) =>
     selectParachainBySessionAndParaId(state, sessionIndex, paraId),
@@ -87,11 +90,8 @@ function ParachainCardContent({ sessionIndex, paraId }) {
   return (
     <Paper
       sx={{
-        // p: 2,
         display: "flex",
         flexDirection: "column",
-        // justifyContent: 'center',
-        // alignItems: 'center',
         width: "100%",
         height: 408,
         borderRadius: 3,
@@ -159,7 +159,7 @@ function ParachainCardContent({ sessionIndex, paraId }) {
               {validityVotes.format()}
             </Typography>
           </Box>
-          <BackingPieChart data={pieChartsData} size="md" />
+          <BackingPieChart data={pieChartsData} size="md" scale={isBelowSm ? screenScale : 1} />
         </Box>
         <Box
           sx={{

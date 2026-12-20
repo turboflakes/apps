@@ -110,11 +110,12 @@ export default function InsightsGrid() {
       <Box
         sx={{
           display: "flex",
+          flexDirection: { xs: "column", sm: "row" },
           justifyContent: "space-between",
-          alignItems: "center",
+          alignItems: { xs: "flex-start", sm: "center" },
         }}
       >
-        <Box sx={{ p: 2 }}>
+        <Box sx={{ p: 2, pb: { xs: 0, sm: 2 } }}>
           <Typography variant="h4">Validator Insights</Typography>
           <Typography variant="subtitle">
             {isLiveMode
@@ -122,7 +123,11 @@ export default function InsightsGrid() {
               : `Active validators between session ${historySessionRangeIds[0].format()} and ${historySessionRangeIds[historySessionRangeIds.length - 1].format()}`}
           </Typography>
         </Box>
-        {isCollationAvailable(selectedChain) ? <ChainToggle /> : null}
+        {isCollationAvailable(selectedChain) ? (
+          <Box sx={{ px: { xs: 2, sm: 0 }, pb: { xs: 1, sm: 0 } }}>
+            <ChainToggle />
+          </Box>
+        ) : null}
         {/* TODO: Review subset filter */}
         {/* <SubsetFilter />*/}
       </Box>

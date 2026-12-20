@@ -64,7 +64,7 @@ const renderCustomizedLabel = ({ cx, cy, midAngle, innerRadius, outerRadius, per
   );
 };
 
-export default function BackingPieChart({data, showLegend, showIdentity, size}) {
+export default function BackingPieChart({data, showLegend, showIdentity, size, scale = 1}) {
   const theme = useTheme();
   const total = data.e + data.i + data.m;
   const pieData = [
@@ -81,13 +81,13 @@ export default function BackingPieChart({data, showLegend, showIdentity, size}) 
           flexDirection: 'column',
           justifyContent: 'center',
           alignItems: 'center',
-          width: size === "md" ? 210 : 160,
+          width: (size === "md" ? 210 : 160) * scale,
           // height: '100%',
           // borderRadius: 3,
           // boxShadow: 'rgba(149, 157, 165, 0.2) 0px 8px 24px'
         }}
         >
-          <ResponsiveContainer width='100%' height={size === "md" ? 180 : 100} >
+          <ResponsiveContainer width='100%' height={(size === "md" ? 180 : 100) * scale} >
             <PieChart>
             <Pie
                 isAnimationActive={false}
@@ -95,7 +95,7 @@ export default function BackingPieChart({data, showLegend, showIdentity, size}) 
                 data={pieData}
                 cx="50%"
                 cy="50%"
-                outerRadius={size === "md" ? 56 : 32}
+                outerRadius={(size === "md" ? 56 : 32) * scale}
                 innerRadius={2}
                 startAngle={90}
                 endAngle={-360}
