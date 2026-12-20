@@ -126,11 +126,11 @@ export default function ParachainsGrid({ sessionIndex: requestedSession }) {
       <Grid container spacing={2}>
         {/* placeholders while loading */}
         {!hasLoaded.current ? Array.from({ length: LOADING_CARDS }, (_, i) => (
-          <Grid item xs={12} md={3} key={i}>
+          <Grid item xs={12} md={6} lg={4} xl={3} key={i}>
             <ParachainCard isLoading />
           </Grid>
         )) : paraIds.slice(page * PAGE_SIZE, (page * PAGE_SIZE) + PAGE_SIZE).map(paraId => (
-          <Grid item xs={12} md={3} key={paraId}>
+          <Grid item xs={12} md={6} lg={4} xl={3} key={paraId}>
             <ParachainCard sessionIndex={sessionIndex} paraId={paraId} />
           </Grid>
         ))}

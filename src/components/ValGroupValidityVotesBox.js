@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { useSelector } from 'react-redux';
 import { useTheme } from '@mui/material/styles';
+import useMediaQuery from '@mui/material/useMediaQuery';
 import Paper from '@mui/material/Paper';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
@@ -51,6 +52,8 @@ const renderTooltip = (props, theme) => {
 
 export default function ValGroupValidityVotesBox({groupId, sessionIndex}) {
   const theme = useTheme();
+  // the chart is hidden below lg
+  const isBelowLg = useMediaQuery(theme.breakpoints.down('lg'));
   // fetch history summary for all validators in the selected history session
   const {isFetching} = useGetValidatorsQuery({session: sessionIndex, role: "para_authority", summary: true});
   const _validityVotes = useSelector(state => selectValGroupValidityVotesBySessionAndGroupId(state, sessionIndex,  groupId));
@@ -103,7 +106,7 @@ export default function ValGroupValidityVotesBox({groupId, sessionIndex}) {
           </Typography>
         </Tooltip>
       </Box>
-      <ResponsiveContainer width='40%' height='100%'>
+      {!isBelowLg ? <ResponsiveContainer width='40%' height='100%'>
         <BarChart data={data}
           margin={{
             top: 10,
@@ -119,7 +122,7 @@ export default function ValGroupValidityVotesBox({groupId, sessionIndex}) {
                 wrapperStyle={{ zIndex: 100 }}
                 content={props => renderTooltip(props, theme)} />
         </BarChart>
-      </ResponsiveContainer>
+      </ResponsiveContainer> : null}
     </Paper>
   );
 }

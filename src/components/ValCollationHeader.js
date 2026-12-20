@@ -26,7 +26,7 @@ export default function ValCollationHeader({
         {isLiveMode ? (
           <Grid container spacing={2}>
           {chainKeys.map((chainKey) => (
-              <Grid item xs={12} md={12 / chainKeys.length} key={chainKey}>
+            <Grid item xs={12} sm={4} md={12 / chainKeys.length} key={chainKey}>
                 <CollatorSlotBox
                   address={address}
                   chainKey={chainKey}
@@ -46,18 +46,18 @@ export default function ValCollationHeader({
       <Grid item xs={12} md={7}>
         <Grid container spacing={2}>
           {isLiveMode ? (
-            <Grid item xs={12} md={3}>
+            <Grid item xs={4} sm={3}>
               <ValCollationBlocksBox address={address} maxSessions={sessions} />
             </Grid>
           ) : null}
-          <Grid item xs={12} md={3}>
+          <Grid item xs={4} sm={3}>
             <ValCollationMcrBox address={address} maxSessions={sessions} />
           </Grid>
           {!isLiveMode ? (
-            <Grid item xs={12} md={3}>
+            <Grid item xs={4} sm={3}>
                 <ValCollationInclusionBox address={address} maxSessions={maxSessions} />
             </Grid>) : null }
-          <Grid item xs={12} md={3}>
+          <Grid item xs={4} sm={3}>
             {isLiveMode ? (
               <ValCollationPointsBox address={address} />
             ) : (
@@ -67,7 +67,7 @@ export default function ValCollationHeader({
               />
             )}
           </Grid>
-          <Grid item xs={12} md={3}>
+          <Grid item xs={12} sm={3}>
             {isLiveMode ? (
               <ValCollationEraPointsBox address={address} />
             ) : (

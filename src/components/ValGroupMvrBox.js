@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { useSelector } from 'react-redux';
 import { useTheme } from '@mui/material/styles';
+import useMediaQuery from '@mui/material/useMediaQuery';
 import isUndefined from 'lodash/isUndefined'
 import Paper from '@mui/material/Paper';
 import Box from '@mui/material/Box';
@@ -51,6 +52,8 @@ const renderTooltip = (props, theme) => {
 
 export default function ValGroupMvrBox({groupId, sessionIndex}) {
   const theme = useTheme();
+  // the chart is hidden below lg
+  const isBelowLg = useMediaQuery(theme.breakpoints.down('lg'));
   const {isFetching} = useGetValidatorsQuery({session: sessionIndex, role: "para_authority", summary: true});
   const _mvr = useSelector(state => selectValGroupMvrBySessionAndGroupId(state, sessionIndex,  groupId));
   const mvr = Math.round(_mvr * 10000) / 10000;
@@ -100,7 +103,7 @@ export default function ValGroupMvrBox({groupId, sessionIndex}) {
           </Typography>
         </Tooltip>
       </Box>
-      <ResponsiveContainer width='40%' height='100%'>
+      {!isBelowLg ? <ResponsiveContainer width='40%' height='100%'>
         <BarChart data={data}
           margin={{
             top: 10,
@@ -116,7 +119,7 @@ export default function ValGroupMvrBox({groupId, sessionIndex}) {
                 wrapperStyle={{ zIndex: 100 }}
                 content={props => renderTooltip(props, theme)} />
         </BarChart>
-      </ResponsiveContainer>
+      </ResponsiveContainer> : null}
     </Paper>
   );
 }

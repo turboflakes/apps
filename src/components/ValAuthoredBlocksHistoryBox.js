@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { useSelector, shallowEqual } from 'react-redux';
 import { useTheme } from '@mui/material/styles';
+import useMediaQuery from '@mui/material/useMediaQuery';
 import isUndefined from 'lodash/isUndefined'
 import Paper from '@mui/material/Paper';
 import Box from '@mui/material/Box';
@@ -58,6 +59,8 @@ const renderTooltip = (props, theme) => {
 
 export default function ValAuthoredBlocksHistoryBox({address, maxSessions, showDark, noChart}) {
   const theme = useTheme();
+  // the chart is hidden below lg
+  const isBelowLg = useMediaQuery(theme.breakpoints.down('lg'));
   const currentSession = useSelector(selectSessionCurrent);
   const {isSuccess: isSessionSuccess } = useGetSessionsQuery({number_last_sessions: maxSessions, stats: true});
   const {isSuccess} = useGetValidatorsQuery({address: address, number_last_sessions: maxSessions, summary: true, stats: false, fetch_peers: true });
@@ -113,7 +116,7 @@ export default function ValAuthoredBlocksHistoryBox({address, maxSessions, showD
           </Typography>
         </Tooltip>
       </Box>
-      { !noChart ?
+      { !noChart && !isBelowLg ?
         <ResponsiveContainer height='100%' sx={{ display: 'flex', justifyContent: 'flex-end'}}>
           <BarChart data={data}
             margin={{

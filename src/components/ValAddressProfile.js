@@ -375,7 +375,7 @@ export default function ValAddressProfile({
               >
                 <Typography
                   variant="caption"
-                  sx={{ whiteSpace: "nowrap" }}
+                  sx={{ whiteSpace: "nowrap", display: { xs: "none", sm: "block" } }}
                   gutterBottom
                   color={
                     showDark
@@ -385,7 +385,7 @@ export default function ValAddressProfile({
                 >
                   nominators stake
                 </Typography>
-                <Box>
+                <Box sx={{ display: { xs: "none", sm: "block" } }}>
                   <Typography
                     variant="h6"
                     component="span"

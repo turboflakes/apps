@@ -14,7 +14,6 @@ import ValGroupCoreAssignmentBox from './ValGroupCoreAssignmentBox';
 import ValGroupValidityVotesBox from './ValGroupValidityVotesBox';
 import ValGroupMvrBox from './ValGroupMvrBox';
 import ValGroupBackingPointsBox from './ValGroupBackingPointsBox';
-import ChainToggle from "./ChainToggle";
 import {
   selectValidatorBySessionAndAddress
 } from '../features/api/validatorsSlice'
@@ -75,19 +74,19 @@ export default function ValGroupSection({address, sessionIndex}) {
         </Box>
       </Box>
         <Grid container spacing={2}>
-          <Grid item xs={2}>
+          <Grid item xs={4} md={2}>
             <ValGroupCoreAssignmentBox sessionIndex={sessionIndex} groupId={groupId} />
           </Grid>
-          <Grid item xs={2}>
+          <Grid item xs={4} md={2}>
             <ValGroupValidityVotesBox sessionIndex={sessionIndex} groupId={groupId} />
           </Grid>
-          <Grid item xs={2}>
+          <Grid item xs={4} md={2}>
             <ValGroupMvrBox sessionIndex={sessionIndex} groupId={groupId} />
           </Grid>
-          <Grid item xs={2}>
+          <Grid item xs={4} md={2}>
             <ValGroupBackingPointsBox sessionIndex={sessionIndex} groupId={groupId} />
           </Grid>
-          <Grid item xs={4}>
+          <Grid item xs={8} md={4}>
             {isLiveMode ?
               <Paper sx={{
                   p: 2,

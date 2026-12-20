@@ -90,12 +90,13 @@ export default function CollationBlocksBox({ chainKey, name, showAuthor = false 
         sx={{
           px: 1,
           width: "100%",
+          minWidth: 0,
           display: "flex",
           flexDirection: "column",
-          alignItems: "left",
+          alignItems: "stretch",
         }}
       >
-        <Typography variant="caption" sx={{ whiteSpace: "nowrap" }}>
+        <Typography variant="caption" noWrap title={`${name} authored blocks`}>
           {name} authored blocks
         </Typography>
         <Typography variant="h6">

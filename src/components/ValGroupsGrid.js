@@ -124,11 +124,11 @@ export default function ValGroupsGrid({ sessionIndex: requestedSession }) {
       <Grid container spacing={2}>
         {/* placeholders while loading */}
         {!hasLoaded.current ? Array.from({ length: LOADING_CARDS }, (_, i) => (
-          <Grid item xs={12} md={3} key={i}>
+          <Grid item xs={12} md={6} lg={4} xl={3} key={i}>
             <ValGroupCard isLoading />
           </Grid>
         )) : groupIds.slice(page * PAGE_SIZE, (page * PAGE_SIZE) + PAGE_SIZE).map(groupId => (
-          <Grid item xs={12} md={3} key={groupId}>
+          <Grid item xs={12} md={6} lg={4} xl={3} key={groupId}>
             <ValGroupCard sessionIndex={sessionIndex} groupId={groupId} />
           </Grid>
         ))}

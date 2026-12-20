@@ -3,7 +3,6 @@ import { useSelector } from 'react-redux';
 import Paper from '@mui/material/Paper';
 import Box from '@mui/material/Box';
 import { Typography } from '@mui/material';
-import BackingPieChart from './BackingPieChart';
 import L2PieChart from './L2PieChart';
 import {
   selectAddress,
@@ -33,8 +32,8 @@ export default function ValGroupPieCharts({sessionIndex, groupId}) {
   filtered.splice(0,0,validators.find(v => v.address === selectedAddress));
 
   const data = filtered.map(v => createPieData(
-    v.para_summary.ev, 
-    v.para_summary.iv, 
+    v.para_summary.ev,
+    v.para_summary.iv,
     v.para_summary.mv,
     v.para?.bitfields.ba,
     v.para?.bitfields.bu,
@@ -56,7 +55,7 @@ export default function ValGroupPieCharts({sessionIndex, groupId}) {
           <Typography variant="h6">Attestations and Bitfields Availability</Typography>
         </Box>
       </Box>
-      <Box sx={{ display: 'flex', justifyContent: 'space-around'}}>
+      <Box sx={{ display: 'flex', justifyContent: 'space-around' }}>
         {data.map((o, i) => (<L2PieChart key={i} data={o} showIdentity />))}
       </Box>
     </Paper>

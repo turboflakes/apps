@@ -6,6 +6,8 @@ import Paper from "@mui/material/Paper";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import Tooltip from "@mui/material/Tooltip";
+import { useTheme } from "@mui/material/styles";
+import useMediaQuery from "@mui/material/useMediaQuery";
 import { selectSessionCurrent } from "../features/api/sessionsSlice";
 import { useGetSlotCurrentQuery, selectSlotCurrentByChain } from "../features/api/slotsSlice";
 import {
@@ -25,6 +27,8 @@ import { chainAddress } from "../util/crypto";
 import CollationEmptyBox from "./CollationEmptyBox";
 
 export default function CollationSlotBox({ chainKey, name }) {
+  const theme = useTheme();
+  const dotSize = useMediaQuery(theme.breakpoints.down("xl")) ? 6 : 8;
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const selectedChain = useSelector(selectChain);
@@ -130,13 +134,22 @@ export default function CollationSlotBox({ chainKey, name }) {
             title={`${(slot.ab?.length ?? 0).format()} of ${blocksPerSlot} blocks produced · ${slot.pt.format()} points`}
             arrow
           >
-            <Box sx={{ display: "flex", gap: "4px", alignItems: "center", flexShrink: 0 }}>
+            <Box
+              sx={{
+                display: "flex",
+                gap: `${dotSize / 2 + 1}px`,
+                alignItems: "center",
+                minWidth: 0,
+                overflow: "hidden",
+              }}
+            >
               {Array.from({ length: blocksPerSlot }, (_, i) => (
                 <Box
                   key={i}
                   sx={{
-                    width: 8,
-                    height: 8,
+                    width: dotSize,
+                    height: dotSize,
+                    flexShrink: 0,
                     borderRadius: "50%",
                     bgcolor: (theme) => i < (slot.ab?.length ?? 0) ? theme.palette.grey[700] : theme.palette.grey[100],
                   }}

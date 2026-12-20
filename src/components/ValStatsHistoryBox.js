@@ -12,12 +12,13 @@ export default function ValStatsHistoryBox({ maxSessions, maxEras }) {
     }}>
       <Box sx={{
         px: 1,
+        minWidth: 0,
         display: 'flex',
         flexDirection: 'column',
         width: '100%',
       }}>
-        <Typography variant="h5">History Stats</Typography>
-        <Typography variant="subtitle2">{`From last ${maxSessions} sessions (${maxEras} eras)`}</Typography>
+        <Typography variant="h5" noWrap title="History Stats">History Stats</Typography>
+        <Typography variant="subtitle2" noWrap title={`From last ${maxSessions} sessions (${maxEras} eras)`}>{`From last ${maxSessions} sessions (${maxEras} eras)`}</Typography>
       </Box>
     </Box>
   );
