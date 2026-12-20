@@ -14,11 +14,11 @@ let theme = createTheme({
   breakpoints: {
     values: {
       xs: 0,
-      sm: 600,
-      md: 900,
+      sm: 640,
+      md: 1024,
       lg: 1280,
-      xl: 1440,
-      xxl: 1620,
+      xl: 1536,
+      xxl: 1792,
     },
   },
   palette: {
