@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { useSelector } from 'react-redux';
 import { useTheme } from '@mui/material/styles';
+import useMediaQuery from '@mui/material/useMediaQuery';
 import isUndefined from 'lodash/isUndefined'
 import Paper from '@mui/material/Paper';
 import Box from '@mui/material/Box';
@@ -59,6 +60,7 @@ const renderTooltip = (props, theme) => {
 
 export default function ValMvrBox({address}) {
   const theme = useTheme();
+  const isBelowXxl = useMediaQuery(theme.breakpoints.down('xxl'));
   const currentSession = useSelector(selectSessionCurrent);
   useGetValidatorsQuery({session: currentSession, role: "para_authority", summary: true});
   const validator = useSelector(state => selectValidatorBySessionAndAddress(state, currentSession, address));
@@ -130,7 +132,7 @@ export default function ValMvrBox({address}) {
           </Typography>
         </Tooltip>
       </Box>
-      <ResponsiveContainer height='100%' sx={{ display: 'flex', justifyContent: 'flex-end'}}>
+      {!isBelowXxl ? <ResponsiveContainer height='100%' sx={{ display: 'flex', justifyContent: 'flex-end'}}>
         <BarChart data={data}
           margin={{
             top: 4,
@@ -146,7 +148,7 @@ export default function ValMvrBox({address}) {
                 wrapperStyle={{ zIndex: 100 }}
                 content={props => renderTooltip(props, theme)} />
         </BarChart>
-      </ResponsiveContainer>
+      </ResponsiveContainer> : null}
     </Paper>
   );
 }

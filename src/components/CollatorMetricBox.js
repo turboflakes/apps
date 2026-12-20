@@ -36,21 +36,28 @@ export default function CollatorMetricBox({
         sx={{
           px: 1,
           width: "100%",
+          minWidth: 0,
           display: "flex",
           flexDirection: "column",
-          alignItems: "left",
+          alignItems: "stretch",
         }}
       >
-        <Typography variant="caption" sx={{ whiteSpace: "nowrap" }}>
+        <Typography variant="caption" noWrap>
           {caption}
         </Typography>
-        <Typography variant={size === "md" ? "h5" : "h6"} sx={{ width: "fit-content" }}>
+        <Typography
+          variant={size === "md" ? "h5" : "h6"}
+          noWrap
+          sx={{ width: "fit-content", maxWidth: "100%" }}
+        >
           {value}
         </Typography>
         {children ?? (
           <Typography
             variant="subtitle2"
-            sx={{ whiteSpace: "nowrap", lineHeight: 0.875, minHeight: "0.875em" }}
+            noWrap
+            title={typeof subtitle === "string" ? subtitle : undefined}
+            sx={{ lineHeight: 0.875, minHeight: "0.875em" }}
           >
             {subtitle}
           </Typography>

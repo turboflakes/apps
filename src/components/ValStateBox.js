@@ -48,11 +48,12 @@ export default function ValStateBox({address, sessionIndex, dark}) {
         bgcolor: dark ? theme.palette.background.secondary : theme.palette.background.primary
       }}
       >
-      <Box sx={{ pl: 1, pr: 1, display: 'flex', flexDirection: 'column'}}>
+      <Box sx={{ pl: 1, pr: 1, minWidth: 0, display: 'flex', flexDirection: 'column'}}>
         <Typography variant="caption" color={dark ? theme.palette.text.secondary : theme.palette.text.primary}>validator status</Typography>
-        <Typography variant="h5" sx={{ whiteSpace: 'nowrap' }}
+        <Typography variant="h5" noWrap title={status}
           color={dark ? theme.palette.text.secondary : theme.palette.text.primary}>{status}</Typography>
-        <Typography variant="subtitle2"
+        <Typography variant="subtitle2" noWrap
+          title={`At ${ORDER[session.esix-1]} session of era ${session.eix.format()}`}
           color={dark ? theme.palette.text.secondary : theme.palette.text.primary}>{`At ${ORDER[session.esix-1]} session of era ${session.eix.format()}`}</Typography>
       </Box>
     </Paper>
