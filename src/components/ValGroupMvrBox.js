@@ -89,8 +89,8 @@ export default function ValGroupMvrBox({groupId, sessionIndex}) {
         borderRadius: 3,
         boxShadow: 'rgba(149, 157, 165, 0.2) 0px 8px 24px'
       }}>
-      <Box sx={{ pl: 1, pr: 1, display: 'flex', flexDirection: 'column', alignItems: 'left'}}>
-        <Typography variant="caption" sx={{whiteSpace: 'nowrap'}}>missed vote ratio</Typography>
+      <Box sx={{ pl: 1, pr: 1, minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'left'}}>
+        <Typography variant="caption" noWrap title="missed vote ratio">missed vote ratio</Typography>
         <Typography variant="h4">
           {!isUndefined(mvr) ? mvr : '-'}
         </Typography>
