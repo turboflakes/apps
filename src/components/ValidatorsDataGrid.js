@@ -475,6 +475,7 @@ export default function ValidatorsDataGrid({
 }) {
   const theme = useTheme();
   const isBelowLg = useMediaQuery(theme.breakpoints.down("lg"));
+  const isBelowSm = useMediaQuery(theme.breakpoints.down("sm"));
   const switchLabel = (text) =>
     isBelowLg ? initialsDisplay(text) : `Show ${text}`;
   const selectedChain = useSelector(selectChain);
@@ -595,7 +596,7 @@ export default function ValidatorsDataGrid({
     setOnlyMetanodes(event.target.checked);
   };
 
-  const pageSize = 16;
+  const pageSize = isBelowSm ? 8 : 16;
 
   return (
     <Box

@@ -4,6 +4,7 @@ import isUndefined from "lodash/isUndefined";
 import isNull from "lodash/isNull";
 import isNil from "lodash/isNil";
 import { useTheme } from "@mui/material/styles";
+import useMediaQuery from "@mui/material/useMediaQuery";
 import Box from "@mui/material/Box";
 import IconButton from "@mui/material/IconButton";
 import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
@@ -271,6 +272,7 @@ export default function ValidatorsPredictionDataGrid({
   hideToggleCharts,
 }) {
   const theme = useTheme();
+  const isBelowSm = useMediaQuery(theme.breakpoints.down("sm"));
   const selectedChain = useSelector(selectChain);
   const identityFilter = useSelector(selectIdentityFilter);
   const subsetFilter = useSelector(selectSubsetFilter);
@@ -334,7 +336,7 @@ export default function ValidatorsPredictionDataGrid({
     );
   }
 
-  const pageSize = selectedChain === "polkadot" ? 17 : 24;
+  const pageSize = isBelowSm ? 8 : selectedChain === "polkadot" ? 17 : 24;
 
   return (
     <Box

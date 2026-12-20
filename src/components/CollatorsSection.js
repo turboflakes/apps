@@ -32,6 +32,7 @@ export default function CollatorsSection() {
   const [chartsHidden, setChartsHidden] = React.useState(false);
   const [distribution, setDistribution] = React.useState("kind");
   const [cumulative, setCumulative] = React.useState("blocks");
+  const isBelowSm = useMediaQuery(theme.breakpoints.down("sm"));
   const isBelowMd = useMediaQuery(theme.breakpoints.down("md"));
   const isBelowXl = useMediaQuery(theme.breakpoints.down("xl"));
   // below md the charts are always shown, below the grid
@@ -113,7 +114,7 @@ export default function CollatorsSection() {
               display: "flex",
               flexDirection: "column",
               width: "100%",
-              height: "1040px",
+              height: isBelowSm ? "656px" : "1040px",
               borderRadius: 3,
               boxShadow: "rgba(149, 157, 165, 0.2) 0px 8px 24px",
             }}

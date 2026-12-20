@@ -152,6 +152,7 @@ export default function CollatorsDataGrid({ chainKey, chartsHidden, onToggleChar
   const theme = useTheme();
   // below lg the labels of the switches are the initials
   const isBelowLg = useMediaQuery(theme.breakpoints.down("lg"));
+  const isBelowSm = useMediaQuery(theme.breakpoints.down("sm"));
   const switchLabel = (text) =>
     isBelowLg ? initialsDisplay(text) : `Show ${text}`;
   const selectedChain = useSelector(selectChain);
@@ -198,7 +199,7 @@ export default function CollatorsDataGrid({ chainKey, chartsHidden, onToggleChar
     .filter((c) => !onlyLowGrades || c.grade === "F");
 
   const columns = defineColumns(theme, chainInfo, selectedChain);
-  const pageSize = 16;
+  const pageSize = isBelowSm ? 8 : 16;
 
   return (
     <Box sx={{ display: "flex", flexDirection: "column", width: "100%", height: "100%" }}>

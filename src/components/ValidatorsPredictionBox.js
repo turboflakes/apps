@@ -1,5 +1,7 @@
 import * as React from "react";
 import { useSelector } from "react-redux";
+import { useTheme } from "@mui/material/styles";
+import useMediaQuery from "@mui/material/useMediaQuery";
 import Paper from "@mui/material/Paper";
 import ValidatorsPredictionDataGrid from "./ValidatorsPredictionDataGrid";
 import { selectChain } from "../features/chain/chainSlice";
@@ -11,6 +13,8 @@ export default function ValidatorsPredictionBox({
   onToggleCharts,
   hideToggleCharts,
 }) {
+  const theme = useTheme();
+  const isBelowSm = useMediaQuery(theme.breakpoints.down("sm"));
   const selectedChain = useSelector(selectChain);
   return (
     <Paper
@@ -20,7 +24,7 @@ export default function ValidatorsPredictionBox({
         display: "flex",
         flexDirection: "column",
         width: "100%",
-        height: selectedChain === "polkadot" ? "1104px" : "1474px",
+        height: isBelowSm ? "656px" : selectedChain === "polkadot" ? "1104px" : "1474px",
         borderRadius: 3,
         boxShadow: "rgba(149, 157, 165, 0.2) 0px 8px 24px",
       }}
