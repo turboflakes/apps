@@ -1,13 +1,21 @@
 import * as React from 'react';
-// import { useTheme } from '@mui/material/styles';
+import { useTheme } from '@mui/material/styles';
+import useMediaQuery from '@mui/material/useMediaQuery';
 import isNull from 'lodash/isNull';
 import Box from '@mui/material/Box';
 import ToggleButton from '@mui/material/ToggleButton';
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
+import { initialsDisplay } from '../util/display';
 
+const OPTIONS = [
+  { value: "members", label: "members" },
+  { value: "staked", label: "staked" },
+  { value: "reward", label: "rewards" },
+];
 
 export default function PoolHistoryToggle({onChange}) {
-  // const theme = useTheme();
+  const theme = useTheme();
+  const isBelowMd = useMediaQuery(theme.breakpoints.down('md'));
   const [value, setValue] = React.useState("members");
 
   const handleChange = (event, newValue) => {
@@ -26,35 +34,44 @@ export default function PoolHistoryToggle({onChange}) {
         value={value}
         exclusive
         onChange={handleChange}
-        aria-label="text alignment"
+        aria-label="pool history"
       >
-        <ToggleButton value="members" aria-label="left aligned" 
-          disableRipple
-          disableFocusRipple
-          sx={{ minWidth: 48, mr: 1, border: 0, 
-            fontSize: "0.625rem",
-            '&.Mui-selected' : {borderRadius: 16, pr: 2}, 
-            '&.MuiToggleButtonGroup-grouped:not(:last-of-type)': {borderRadius: 16}}}>
-          members
-        </ToggleButton>
-        <ToggleButton value="staked" aria-label="justified" 
-          disableRipple
-          disableFocusRipple
-          sx={{ minWidth: 48, mr: 1, border: 0, 
-            fontSize: "0.625rem",
-            '&.Mui-selected' : {borderRadius: 16, pr: 2}, 
-            '&.MuiToggleButtonGroup-grouped:not(:last-of-type)': {borderRadius: 16}}}>
-          staked
-        </ToggleButton>
-        <ToggleButton value="reward" aria-label="centered" 
-          disableRipple
-          disableFocusRipple
-          sx={{ minWidth: 48, mr: 0, border: 0, 
-            fontSize: "0.625rem",
-            '&.Mui-selected' : {borderRadius: 16, pr: 2}, 
-            '&.MuiToggleButtonGroup-grouped:not(:first-of-type)': {borderRadius: 16}}}>
-          rewards
-        </ToggleButton>
+        {OPTIONS.map(({ value: optionValue, label }, i) => {
+          const isLast = i === OPTIONS.length - 1;
+          const groupedSelector = isLast
+            ? '&.MuiToggleButtonGroup-grouped:not(:first-of-type)'
+            : '&.MuiToggleButtonGroup-grouped:not(:last-of-type)';
+          return (
+            <ToggleButton
+              key={optionValue}
+              value={optionValue}
+              aria-label={label}
+              title={label}
+              disableRipple
+              disableFocusRipple
+              sx={isBelowMd ? {
+                width: 40,
+                minWidth: 40,
+                height: 40,
+                p: 0,
+                mr: isLast ? 0 : 1,
+                border: 0,
+                fontSize: "0.625rem",
+                borderRadius: "50%",
+                '&.Mui-selected': { borderRadius: "50%" },
+                [groupedSelector]: { borderRadius: "50%" },
+              } : {
+                minWidth: 48,
+                mr: isLast ? 0 : 1,
+                border: 0,
+                fontSize: "0.625rem",
+                '&.Mui-selected': { borderRadius: 16, pr: 2 },
+                [groupedSelector]: { borderRadius: 16 },
+              }}>
+              {isBelowMd ? initialsDisplay(label) : label}
+            </ToggleButton>
+          );
+        })}
       </ToggleButtonGroup>
     </Box>
   );

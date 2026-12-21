@@ -1,5 +1,6 @@
 import * as React from "react";
 import { useSelector } from "react-redux";
+import { useMediaQuery } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import isUndefined from "lodash/isUndefined";
 import Paper from "@mui/material/Paper";
@@ -89,6 +90,7 @@ const renderTooltip = (props, theme, selectedKey, selectedChainInfo) => {
 
 export default function NetPoolHistoryBox({ sessionIndex, skip }) {
   const theme = useTheme();
+  const isBelowSm = useMediaQuery(theme.breakpoints.down("sm"));
   const [key, setKey] = React.useState("members");
   const selectedChainInfo = useSelector(selectChainInfo);
   const maxSessions = useSelector(selectMaxHistorySessions);
@@ -186,7 +188,7 @@ export default function NetPoolHistoryBox({ sessionIndex, skip }) {
           <Typography variant="caption" gutterBottom>
             Total {LABEL[key]}
           </Typography>
-          <Typography variant="h4">
+          <Typography variant={isBelowSm ? "h6" : "h4"}>
             {!isUndefined(mainValueFormatted) ? mainValueFormatted : 0}
           </Typography>
         </Box>

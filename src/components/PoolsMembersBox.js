@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { useSelector } from 'react-redux';
 import { useTheme } from '@mui/material/styles';
+import { useMediaQuery } from '@mui/material';
 import isUndefined from 'lodash/isUndefined';
 import Paper from '@mui/material/Paper';
 import Box from '@mui/material/Box';
@@ -11,15 +12,16 @@ import Tooltip from './Tooltip';
 import {
   selectChain,
 } from '../features/chain/chainSlice';
-import { 
+import {
   selectTotalMembersBySession
  } from '../features/api/poolsSlice';
-import { 
-  getSessionsPerDayTarget 
+import {
+  getSessionsPerDayTarget
 } from '../constants'
 
 export default function PoolMembersBox({sessionIndex, isFetching, dark}) {
   const theme = useTheme();
+  const isBelowSm = useMediaQuery(theme.breakpoints.down("sm"));
   const selectedChain = useSelector(selectChain);
   const nSessionsTarget = getSessionsPerDayTarget(selectedChain);
   const currentValue = useSelector(state => selectTotalMembersBySession(state, sessionIndex));
@@ -53,12 +55,12 @@ export default function PoolMembersBox({sessionIndex, isFetching, dark}) {
       <Box sx={{ px: 1, display: 'flex', flexDirection: 'column', alignItems: 'left'}}>
         <Typography variant="caption" sx={{whiteSpace: 'nowrap'}}
           color={dark ? theme.palette.text.secondary : 'default'}>total members</Typography>
-        <Typography variant="h5" color={dark ? theme.palette.text.secondary : 'default'}>
-          {currentValue}
+        <Typography variant={isBelowSm ? "h6" : "h5"} color={dark ? theme.palette.text.secondary : 'default'}>
+          {currentValue}afdfd
         </Typography>
-        {diff !== 0 ? 
+        {diff !== 0 ?
           <Tooltip title={`${Math.abs(diff)} member ${Math.sign(diff) > 0 ? 'more' : 'less'} than ${nSessionsTarget} sessions ago.`} arrow>
-            <Typography variant="subtitle2" sx={{ whiteSpace: 'nowrap', 
+            <Typography variant="subtitle2" sx={{ whiteSpace: 'nowrap',
               lineHeight: 0.875,
               color: Math.sign(diff) > 0 ? theme.palette.semantics.green : theme.palette.semantics.red }}>
               <b style={{whiteSpace: 'pre'}}>{diff !== 0 ? (Math.sign(diff) > 0 ? `+${diff}` : `-${Math.abs(diff)}`) : ' '}</b>
