@@ -4,6 +4,8 @@ import { useSelector, useDispatch, useStore, shallowEqual } from "react-redux";
 import { useTheme } from "@mui/material/styles";
 import isUndefined from "lodash/isUndefined";
 import Box from "@mui/material/Box";
+import TurnLeftIcon from "@mui/icons-material/TurnLeft";
+import TurnRightIcon from "@mui/icons-material/TurnRight";
 import Typography from "@mui/material/Typography";
 import { selectAllSlotsAH } from "../features/api/slotsAHSlice";
 import { useGetSlotsQuery, useGetSlotCurrentQuery, selectSlotCurrentByChain } from "../features/api/slotsSlice";
@@ -213,12 +215,14 @@ export default function CollationSlotsLane({ chainKey, numberSlots = 16, hideTit
         >
           <span>
             {isLeftHalf ? (
-              <Box
-                component="span"
-                sx={{ display: "inline-block", transform: "scaleX(-1)", mr: 0.5 }}
-              >
-                ⤴
-              </Box>
+              <TurnRightIcon
+                sx={{
+                  fontSize: "inherit",
+                  verticalAlign: "middle",
+                  mr: 0.5,
+                  transform: "rotate(-90deg)",
+                }}
+              />
             ) : null}
             <OwnerName
               address={shown.address}
@@ -229,7 +233,16 @@ export default function CollationSlotsLane({ chainKey, numberSlots = 16, hideTit
             {shown.is_short
               ? ` (${shown.ab.length} blocks)`
               : ` (${shown.ab.length}/${total} blocks)`}
-            {isLeftHalf ? null : " ⤴"}
+            {isLeftHalf ? null : (
+              <TurnLeftIcon
+                sx={{
+                  fontSize: "inherit",
+                  verticalAlign: "middle",
+                  ml: 0.5,
+                  transform: "rotate(90deg)",
+                }}
+              />
+            )}
           </span>
         </Typography>) : null}
       </Box>
