@@ -1,6 +1,7 @@
 import * as React from "react";
 import { useSelector, shallowEqual } from "react-redux";
 import { useTheme } from "@mui/material/styles";
+import useMediaQuery from "@mui/material/useMediaQuery";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import IconButton from "@mui/material/IconButton";
@@ -30,6 +31,7 @@ export default function CollatorAddressProfile({
   maxSessions,
 }) {
   const theme = useTheme();
+  const isBelowSm = useMediaQuery(theme.breakpoints.down("sm"));
   useGetCollatorProfileByAddressQuery(address);
   const collatorProfile = useSelector((state) =>
     selectCollatorProfileByAddress(state, address),
@@ -119,7 +121,7 @@ export default function CollatorAddressProfile({
                     : stashDisplay(display)}
                 </Typography>
                 <Typography variant="caption" color={theme.palette.grey[700]}>
-                  {display}
+                  {isBelowSm ? stashDisplay(display, 12) : display}
                   <IconButton
                     size="small"
                     aria-label="copy address to clipboard"
@@ -136,64 +138,73 @@ export default function CollatorAddressProfile({
             </Box>
             <SectionDivider sx={{ my: 2 }} />
             <Box sx={{ display: "flex", width: "100%" }}>
-              {grades.map(({ label, collator }, index) => (
-                <Box
-                  key={label}
-                  sx={{
-                    width: index === 0 ? 64 : 48,
-                    mr: theme.spacing(2),
-                    display: "flex",
-                    flexDirection: "column",
-                    justifyContent: index === 0 ? "flex-start" : "flex-end",
-                    alignItems: "center",
-                  }}
-                >
-                  <GradeIcon
-                    address={address}
-                    maxSessions={maxSessions}
-                    collator={collator}
-                    size={index === 0 ? 64 : 32}
-                  />
-                  <Typography
-                    sx={{ mt: 1 }}
-                    variant="caption"
-                    color={theme.palette.grey[800]}
+              <Box sx={{ display: "flex", alignSelf: "flex-start" }}>
+                {grades.map(({ label, collator }, index) => (
+                  <Box
+                    key={label}
+                    sx={{
+                      width: index === 0 ? 64 : 48,
+                      mr: theme.spacing(2),
+                      display: "flex",
+                      flexDirection: "column",
+                      justifyContent: index === 0 ? "flex-start" : "flex-end",
+                      alignItems: "center",
+                    }}
                   >
-                    {index === 0 ? <b>{label}</b> : label}
-                  </Typography>
-                </Box>
-              ))}
-              {candidacy.map(({ pid, deposit }) => (
-                <Box
-                  key={pid}
-                  sx={{
-                    mr: theme.spacing(2),
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: "left",
-                  }}
-                >
-                  <Typography
-                    variant="caption"
-                    sx={{ whiteSpace: "nowrap" }}
-                    gutterBottom
-                    color={theme.palette.grey[700]}
-                  >
-                    {`deposit on ${getCollationChainNameByParaId(selectedChain, pid) ?? pid}`}
-                  </Typography>
-                  <Box>
+                    <GradeIcon
+                      address={address}
+                      maxSessions={maxSessions}
+                      collator={collator}
+                      size={index === 0 ? 64 : 32}
+                    />
                     <Typography
-                      variant="h6"
-                      component="span"
-                      color={theme.palette.text.primary}
+                      sx={{ mt: 1 }}
+                      variant="caption"
+                      color={theme.palette.grey[800]}
                     >
-                      {stakeDisplay(deposit, chainInfo, 4, true, true, true, {
-                        ...theme.typography.h6,
-                      })}
+                      {index === 0 ? <b>{label}</b> : label}
                     </Typography>
                   </Box>
-                </Box>
-              ))}
+                ))}
+              </Box>
+              <Box
+                sx={{
+                  display: "flex",
+                  flexDirection: { xs: "column", sm: "row" },
+                }}
+              >
+                {candidacy.map(({ pid, deposit }) => (
+                  <Box
+                    key={pid}
+                    sx={{
+                      mr: theme.spacing(2),
+                      display: "flex",
+                      flexDirection: "column",
+                      alignItems: "left",
+                    }}
+                  >
+                    <Typography
+                      variant="caption"
+                      sx={{ whiteSpace: "nowrap" }}
+                      gutterBottom
+                      color={theme.palette.grey[700]}
+                    >
+                      {`deposit on ${getCollationChainNameByParaId(selectedChain, pid) ?? pid}`}
+                    </Typography>
+                    <Box>
+                      <Typography
+                        variant="h6"
+                        component="span"
+                        color={theme.palette.text.primary}
+                      >
+                        {stakeDisplay(deposit, chainInfo, 4, true, true, true, {
+                          ...theme.typography["h6"],
+                        })}
+                      </Typography>
+                    </Box>
+                  </Box>
+                ))}
+              </Box>
             </Box>
           </Box>
         </Box>

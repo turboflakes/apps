@@ -2,6 +2,7 @@ import * as React from "react";
 import { useSelector } from "react-redux";
 import isUndefined from "lodash/isUndefined";
 import { useTheme } from "@mui/material/styles";
+import useMediaQuery from "@mui/material/useMediaQuery";
 import { Typography } from "@mui/material";
 import Box from "@mui/material/Box";
 import SectionDivider from "./SectionDivider";
@@ -38,6 +39,7 @@ export default function ValAddressProfile({
   showDark,
 }) {
   const theme = useTheme();
+  const isBelowSm = useMediaQuery(theme.breakpoints.down("sm"));
   const { isSuccess, isFetching } =
     useGetValidatorProfileByAddressQuery(address);
   const selectedChain = useSelector(selectChain);
@@ -120,7 +122,7 @@ export default function ValAddressProfile({
         width: "100%",
         maxWidth: 664,
         // metanodes have an additional row with the collation
-        height: isMetanode ? "auto" : 212,
+        height: isMetanode || isBelowSm ? "auto" : 212,
         minHeight: 212,
         // borderRadius: 3,
         // boxShadow: 'rgba(149, 157, 165, 0.2) 0px 8px 24px',
@@ -170,12 +172,15 @@ export default function ValAddressProfile({
                 <Typography
                   variant="caption"
                   color={
-                    showDark
-                      ? theme.palette.grey[300]
-                      : theme.palette.grey[700]
+                    showDark ? theme.palette.grey[300] : theme.palette.grey[700]
                   }
                 >
-                  {chainAddress(address, chainInfo.ss58Format)}
+                  {isBelowSm
+                    ? stashDisplay(
+                        chainAddress(address, chainInfo.ss58Format),
+                        12,
+                      )
+                    : chainAddress(address, chainInfo.ss58Format)}
                   <IconButton
                     size="small"
                     aria-label="copy address to clipboard"
@@ -223,38 +228,81 @@ export default function ValAddressProfile({
                 </Box>
               ) : null}
               {showGrade ? (
-                grades.map(({ label, current }, index) => (
-                  <Box
-                    key={label}
-                    sx={{
-                      width: 64,
-                      mr: theme.spacing(2),
-                      display: "flex",
-                      flexDirection: "column",
-                      justifyContent: index === 0 ? "flex-start" : "flex-end",
-                      alignItems: "center",
-                    }}
-                  >
-                    <GradeIcon
-                      sessionIndex={sessionIndex}
-                      maxSessions={maxSessions}
-                      address={address}
-                      current={current}
-                      size={index === 0 ? 64 : 32}
-                    />
-                    <Typography
-                      sx={{ mt: 1 }}
-                      variant="caption"
-                      color={theme.palette.grey[800]}
+                <Box sx={{ display: "flex", alignSelf: "flex-start" }}>
+                  {grades.map(({ label, current }, index) => (
+                    <Box
+                      key={label}
+                      sx={{
+                        width: 64,
+                        mr: theme.spacing(2),
+                        display: "flex",
+                        flexDirection: "column",
+                        justifyContent: index === 0 ? "flex-start" : "flex-end",
+                        alignItems: "center",
+                      }}
                     >
-                      {index === 0 ? <b>{label}</b> : label}
-                    </Typography>
-                  </Box>
-                ))
+                      <GradeIcon
+                        sessionIndex={sessionIndex}
+                        maxSessions={maxSessions}
+                        address={address}
+                        current={current}
+                        size={index === 0 ? 64 : 32}
+                      />
+                      <Typography
+                        sx={{ mt: 1 }}
+                        variant="caption"
+                        color={theme.palette.grey[800]}
+                      >
+                        {index === 0 ? <b>{label}</b> : label}
+                      </Typography>
+                    </Box>
+                  ))}
+                </Box>
               ) : (
                 <Box sx={{ mr: theme.spacing(2) }} />
               )}
-              {selectedChain !== "polkadot" ? (
+              <Box
+                sx={{
+                  display: "flex",
+                  flexDirection: { xs: "column", sm: "row" },
+                }}
+              >
+                {selectedChain !== "polkadot" ? (
+                  <Box
+                    sx={{
+                      mr: theme.spacing(2),
+                      display: "flex",
+                      flexDirection: "column",
+                      alignItems: "left",
+                    }}
+                  >
+                    <Typography
+                      variant="caption"
+                      sx={{ whiteSpace: "nowrap" }}
+                      gutterBottom
+                      color={
+                        showDark
+                          ? theme.palette.grey[300]
+                          : theme.palette.grey[700]
+                      }
+                    >
+                      commission
+                    </Typography>
+                    <Box>
+                      <Typography
+                        variant="h6"
+                        component="span"
+                        color={
+                          showDark
+                            ? theme.palette.text.secondary
+                            : theme.palette.text.primary
+                        }
+                      >
+                        {valProfile._commission}
+                      </Typography>
+                    </Box>
+                  </Box>
+                ) : null}
                 <Box
                   sx={{
                     mr: theme.spacing(2),
@@ -273,7 +321,7 @@ export default function ValAddressProfile({
                         : theme.palette.grey[700]
                     }
                   >
-                    commission
+                    bonded
                   </Typography>
                   <Box>
                     <Typography
@@ -285,126 +333,95 @@ export default function ValAddressProfile({
                           : theme.palette.text.primary
                       }
                     >
-                      {valProfile._commission}
+                      {stakeDisplay(
+                        valProfile.own_stake,
+                        chainInfo,
+                        4,
+                        true,
+                        true,
+                        true,
+                        { ...theme.typography["h6"] },
+                      )}
                     </Typography>
                   </Box>
                 </Box>
-              ) : null}
-              <Box
-                sx={{
-                  mr: theme.spacing(2),
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "left",
-                }}
-              >
-                <Typography
-                  variant="caption"
-                  sx={{ whiteSpace: "nowrap" }}
-                  gutterBottom
-                  color={
-                    showDark
-                      ? theme.palette.grey[300]
-                      : theme.palette.grey[700]
-                  }
+                <Box
+                  sx={{
+                    mr: theme.spacing(2),
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "left",
+                  }}
                 >
-                  bonded
-                </Typography>
-                <Box>
                   <Typography
-                    variant="h6"
-                    component="span"
+                    variant="caption"
+                    sx={{ whiteSpace: "nowrap" }}
+                    gutterBottom
                     color={
                       showDark
-                        ? theme.palette.text.secondary
-                        : theme.palette.text.primary
+                        ? theme.palette.grey[300]
+                        : theme.palette.grey[700]
                     }
                   >
-                    {stakeDisplay(
-                      valProfile.own_stake,
-                      chainInfo,
-                      4,
-                      true,
-                      true,
-                      true,
-                      { ...theme.typography.h6 },
-                    )}
+                    nominators
                   </Typography>
+                  <Box>
+                    <Typography
+                      variant="h6"
+                      component="span"
+                      color={
+                        showDark
+                          ? theme.palette.text.secondary
+                          : theme.palette.text.primary
+                      }
+                    >
+                      {valProfile.nominators_counter}
+                    </Typography>
+                  </Box>
                 </Box>
-              </Box>
-              <Box
-                sx={{
-                  mr: theme.spacing(2),
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "left",
-                }}
-              >
-                <Typography
-                  variant="caption"
-                  sx={{ whiteSpace: "nowrap" }}
-                  gutterBottom
-                  color={
-                    showDark
-                      ? theme.palette.grey[300]
-                      : theme.palette.grey[700]
-                  }
+                <Box
+                  sx={{
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "left",
+                  }}
                 >
-                  nominators
-                </Typography>
-                <Box>
                   <Typography
-                    variant="h6"
-                    component="span"
+                    variant="caption"
+                    sx={{
+                      whiteSpace: "nowrap",
+                      display: { xs: "none", sm: "block" },
+                    }}
+                    gutterBottom
                     color={
                       showDark
-                        ? theme.palette.text.secondary
-                        : theme.palette.text.primary
+                        ? theme.palette.grey[300]
+                        : theme.palette.grey[700]
                     }
                   >
-                    {valProfile.nominators_counter}
+                    nominators stake
                   </Typography>
-                </Box>
-              </Box>
-              <Box
-                sx={{
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "left",
-                }}
-              >
-                <Typography
-                  variant="caption"
-                  sx={{ whiteSpace: "nowrap", display: { xs: "none", sm: "block" } }}
-                  gutterBottom
-                  color={
-                    showDark
-                      ? theme.palette.grey[300]
-                      : theme.palette.grey[700]
-                  }
-                >
-                  nominators stake
-                </Typography>
-                <Box sx={{ display: { xs: "none", sm: "block" } }}>
-                  <Typography
-                    variant="h6"
-                    component="span"
-                    color={
-                      showDark
-                        ? theme.palette.text.secondary
-                        : theme.palette.text.primary
-                    }
-                  >
-                    {stakeDisplay(
-                      valProfile.nominators_stake,
-                      chainInfo,
-                      4,
-                      true,
-                      true,
-                      true,
-                      { ...theme.typography.h6 },
-                    )}
-                  </Typography>
+                  <Box sx={{ display: { xs: "none", sm: "block" } }}>
+                    <Typography
+                      variant="h6"
+                      component="span"
+                      color={
+                        showDark
+                          ? theme.palette.text.secondary
+                          : theme.palette.text.primary
+                      }
+                    >
+                      {stakeDisplay(
+                        valProfile.nominators_stake,
+                        chainInfo,
+                        4,
+                        true,
+                        true,
+                        true,
+                        { ...theme.typography["h6"] },
+                      )}
+                    </Typography>
+                  </Box>
                 </Box>
               </Box>
             </Box>
