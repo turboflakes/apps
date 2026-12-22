@@ -83,6 +83,11 @@ const layoutSlice = createSlice({
         bu: action.payload,
       };
     },
+    // hides (true) or shows (false) the collation details of a single chain
+    collationChainHiddenChanged: (state, action) => {
+      const { chainKey, hidden } = action.payload;
+      state.collationHidden[chainKey] = hidden;
+    },
   },
 });
 
@@ -115,7 +120,8 @@ export const {
   perRelaySessionChanged,
   collatorsHistoryRangeChanged,
   collationSessionHistoryChanged,
-  collationHiddenChanged
+  collationHiddenChanged,
+  collationChainHiddenChanged
  } = layoutSlice.actions;
 
 export default layoutSlice;

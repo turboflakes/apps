@@ -35,6 +35,7 @@ import {
   selectChainKey,
   selectCollationHidden,
   collationHiddenChanged,
+  collationChainHiddenChanged,
 } from '../features/layout/layoutSlice'
 import {
   selectIsSocketConnected,
@@ -71,17 +72,21 @@ export default function OverviewPage({ tab }) {
   const isBelowXl = useMediaQuery(theme.breakpoints.down("xl"));
   const isBelowXxl = useMediaQuery(theme.breakpoints.down("xxl"));
 
-  // hides or shows the details of the chains
-  const hideButton = (
-    <IconButton
-      size="medium"
-      sx={{ alignSelf: 'flex-start' }}
-      onClick={() => dispatch(collationHiddenChanged(!isAllHidden))}
-      aria-label={isAllHidden ? 'show details' : 'hide details'}
-    >
-      {isAllHidden ? <ExpandMoreIcon fontSize="small" /> : <ExpandLessIcon fontSize="small" />}
-    </IconButton>
-  );
+  const renderDetailsToggle = (chainKey) => {
+    const isHidden = isBelowMd ? collationHidden[chainKey] : isAllHidden;
+    return (
+      <IconButton
+        size="medium"
+        sx={{ alignSelf: 'flex-start' }}
+        onClick={() => dispatch(isBelowMd
+          ? collationChainHiddenChanged({ chainKey, hidden: !isHidden })
+          : collationHiddenChanged(!isHidden))}
+        aria-label={isHidden ? 'show details' : 'hide details'}
+      >
+        {isHidden ? <ExpandMoreIcon fontSize="small" /> : <ExpandLessIcon fontSize="small" />}
+      </IconButton>
+    );
+  };
 
   const sessionIndex = isLiveMode ? currentSession : (!!historySession ? historySession : currentSession);
 
@@ -209,7 +214,7 @@ export default function OverviewPage({ tab }) {
                         <Box sx={{ flexGrow: 1 }}>
                           <CollationHeader chainKey={chainKey} name={name} isCollatorsTab={isCollatorsTab} />
                         </Box>
-                        {buttonChain === chainKey && hideButton}
+                        {(isBelowMd || buttonChain === chainKey) && renderDetailsToggle(chainKey)}
                       </Box>
                     </Grid>
                     {mainBoxes.map(([key, md, box]) => (
