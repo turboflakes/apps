@@ -119,9 +119,15 @@ export default function ValidatorPage() {
           <ValHeaderBox address={selectedAddress} sessionIndex={shownSession} isLoading={!hasData && !isStale} />
         </Grid>
         <Grid item xs={12}>
-          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <Box sx={{
+            display: 'flex',
+            flexDirection: { xs: 'column', sm: 'row' },
+            justifyContent: 'space-between',
+            alignItems: { xs: 'flex-start', sm: 'center' },
+            gap: { xs: 1, sm: 0 },
+          }}>
             <OverviewNavTabs tab={6} isProfile />
-            <Box sx={{ display: "flex", alignItems: "center" }}>
+            <Box sx={{ display: "flex", alignItems: "center", alignSelf: { xs: "flex-end", sm: "auto" } }}>
               {isHistoryMode ? <HistoryErasToggle /> : null}
               <LiveHistoryToggle />
             </Box>

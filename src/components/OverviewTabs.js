@@ -55,15 +55,25 @@ export default function OverviewTabs({ sessionIndex, tab }) {
         sx={{
           mb: 2,
           display: "flex",
+          flexDirection: { xs: "column", sm: "row" },
           justifyContent: "space-between",
-          alignItems: "center",
+          alignItems: { xs: "flex-start", sm: "center" },
+          gap: { xs: 1, sm: 0 },
         }}
       >
         <OverviewNavTabs tab={tab} />
-        <Box sx={{ display: "flex", alignItems: "center" }}>
-          {isHistoryMode && tab >= 0 && tab <= 3 ? <HistoryErasToggle /> : null}
-          {tab !== 4 && tab !== 5 ? <LiveHistoryToggle /> : null}
-        </Box>
+        {tab !== 4 && tab !== 5 ? (
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              alignSelf: { xs: "flex-end", sm: "auto" },
+            }}
+          >
+            {isHistoryMode && tab >= 0 && tab <= 3 ? <HistoryErasToggle /> : null}
+            <LiveHistoryToggle />
+          </Box>
+        ) : null}
       </Box>
 
       {isHistoryMode && (tab === 0 || tab === 2 || tab === 3) ? (
