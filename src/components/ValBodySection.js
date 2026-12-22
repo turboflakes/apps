@@ -67,14 +67,21 @@ export default function ValBodySection({address, sessionIndex}) {
 
   return (
     <Box sx={{ m: 0}}>
-      <Box sx={{ display: "flex", justifyContent: "space-between" }}>
-        <Box sx={{ p: 2 }}>
+      <Box
+        sx={{
+          display: "flex",
+          flexDirection: { xs: "column", sm: "row" },
+          justifyContent: "space-between",
+          alignItems: { xs: "flex-start", sm: "center" },
+        }}
+      >
+        <Box sx={{ p: 2, pb: { xs: 0, sm: 2 } }}>
           <Typography variant="h4">Validation</Typography>
           <Typography variant="subtitle">
             At session {sessionIndex?.format()}
           </Typography>
         </Box>
-        <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+        <Box sx={{ px: { xs: 2, sm: 0 }, pb: { xs: 1, sm: 0 } }}>
           <ChainToggle />
         </Box>
       </Box>
