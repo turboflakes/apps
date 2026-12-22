@@ -134,6 +134,9 @@ let theme = createTheme({
       fontFamily: "'Inter', sans-serif",
       fontSize: "1rem",
       fontWeight: 700,
+      [breakpoints.down("sm")]: {
+        fontSize: "0.875rem",
+      },
     },
     body1: {
       fontFamily: "'Inter', sans-serif",

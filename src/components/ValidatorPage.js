@@ -98,8 +98,8 @@ export default function ValidatorPage() {
   if (!isValid || isError || isProfileError || (hasData && isUndefined(validator))) {
     return (
       <PageMessage>
-        <Typography variant="h6" sx={{color: theme.palette.grey[300]}}>The stash address was not found.</Typography>
-        <Typography variant="h6" sx={{color: theme.palette.grey[300]}}>{document.location.href}</Typography>
+        <Typography variant="h6" sx={{color: theme.palette.grey[300]}} noWrap>The stash address was not found.</Typography>
+        <Typography variant="h6" sx={{color: theme.palette.grey[300]}} noWrap>{document.location.href}</Typography>
       </PageMessage>
     )
   }
