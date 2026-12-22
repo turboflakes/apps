@@ -1,16 +1,7 @@
 import { createTheme, responsiveFontSizes, alpha } from "@mui/material/styles";
 import { greys } from "./greys";
 
-// https://material-ui.com/customization/default-theme/?expend-path=$.palette
-let theme = createTheme({
-  container: {
-    maxWidth: "1140px",
-    margin: "0 auto",
-  },
-  // the only source of the screen widths, from the window width:
-  // xs phones, sm phones in landscape and small tablets, md tablets,
-  // lg laptops (the minimum of ONE-T for now), xl laptops and desktops,
-  // xxl wide screens
+const { breakpoints } = createTheme({
   breakpoints: {
     values: {
       xs: 0,
@@ -21,6 +12,15 @@ let theme = createTheme({
       xxl: 1792,
     },
   },
+});
+
+// https://material-ui.com/customization/default-theme/?expend-path=$.palette
+let theme = createTheme({
+  container: {
+    maxWidth: "1140px",
+    margin: "0 auto",
+  },
+  breakpoints,
   palette: {
     primary: {
       main: greys[900],
@@ -100,7 +100,7 @@ let theme = createTheme({
       fontFamily: "'Gilroy', 'Helvetica Neue', 'Arial', sans-serif",
       fontSize: "6rem",
       fontWeight: 800,
-      "@media screen and (max-width: 900px)": {
+      [breakpoints.down("md")]: {
         fontSize: "3.125rem",
       },
     },
@@ -108,13 +108,12 @@ let theme = createTheme({
       fontFamily: "'Gilroy', 'Helvetica Neue', 'Arial', sans-serif",
       fontSize: "3.75rem",
       fontWeight: 800,
-      "@media screen and (max-width: 900px)": {},
     },
     h3: {
       fontFamily: "'Gilroy', 'Helvetica Neue', 'Arial', sans-serif",
       fontSize: "3rem",
       fontWeight: 800,
-      "@media screen and (max-width: 900px)": {
+      [breakpoints.down("md")]: {
         fontSize: "2.5rem",
       },
     },
@@ -127,7 +126,7 @@ let theme = createTheme({
       fontFamily: "'Gilroy', 'Helvetica Neue', 'Arial', sans-serif",
       fontWeight: 800,
       fontSize: "1.5rem",
-      "@media screen and (max-width: 900px)": {
+      [breakpoints.down("md")]: {
         fontSize: "1.125rem",
       },
     },
@@ -139,7 +138,7 @@ let theme = createTheme({
     body1: {
       fontFamily: "'Inter', sans-serif",
       fontSize: "1.1rem",
-      "@media screen and (max-width: 900px)": {
+      [breakpoints.down("md")]: {
         fontSize: "1rem",
       },
     },
@@ -163,14 +162,17 @@ let theme = createTheme({
     subtitle: {
       fontFamily: "'Inter', sans-serif",
       fontSize: "1.1rem",
-      "@media screen and (max-width: 900px)": {
+      [breakpoints.down("md")]: {
         fontSize: "1rem",
+      },
+      [breakpoints.down("sm")]: {
+        fontSize: "0.825rem",
       },
     },
     subtitle1: {
       fontFamily: "'Inter', sans-serif",
       fontSize: "1.5rem",
-      "@media screen and (max-width: 900px)": {
+      [breakpoints.down("md")]: {
         fontSize: "1.2rem",
       },
     },
