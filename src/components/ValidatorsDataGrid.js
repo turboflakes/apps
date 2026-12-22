@@ -700,7 +700,7 @@ export default function ValidatorsDataGrid({
               }
             }}/> */}
         </FormGroup>
-        <Box
+        {!isBelowSm && (<Box
           sx={{
             position: "absolute",
             top: 0,
@@ -709,6 +709,7 @@ export default function ValidatorsDataGrid({
             alignItems: "center",
           }}
         >
+
           <IconButton
             size="medium"
             onClick={(e) => setColumnsAnchor(e.currentTarget)}
@@ -728,7 +729,7 @@ export default function ValidatorsDataGrid({
               )}
             </IconButton>
           )}
-        </Box>
+        </Box>)}
         <Menu
           anchorEl={columnsAnchor}
           open={Boolean(columnsAnchor)}
