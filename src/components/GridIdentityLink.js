@@ -43,8 +43,10 @@ export default function GridIdentityLink({address, page = 'validator'}) {
   };
 
   return (
-    <Link color="inherit" underline="none" onClick={handleOnClick} sx={{
+    <Link color="inherit" underline="none" noWrap onClick={handleOnClick} sx={{
       cursor: 'pointer',
+      display: 'block',
+      maxWidth: '100%',
       '&:hover': {
         textDecoration: 'underline'
       }

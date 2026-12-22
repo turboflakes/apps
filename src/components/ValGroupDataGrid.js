@@ -27,9 +27,9 @@ import {
 
 const defineColumns = (theme, chainInfo) => {
   return [
-  // { 
-  //   field: 'id', 
-  //   headerName: '#', 
+  // {
+  //   field: 'id',
+  //   headerName: '#',
   //   width: 48,
   //   sortable: false,
   //   disableColumnMenu: true,
@@ -37,9 +37,9 @@ const defineColumns = (theme, chainInfo) => {
   //     return codes[params.row.id-1]
   //   },
   // },
-  { 
-    field: 'id', 
-    headerName: '', 
+  {
+    field: 'id',
+    headerName: '',
     width: 48,
     sortable: false,
     disableColumnMenu: true,
@@ -52,19 +52,19 @@ const defineColumns = (theme, chainInfo) => {
               theme={'polkadot'} />
           )
       }
-      return (<div>-</div>)  
+      return (<div>-</div>)
     }
   },
   {
     field: 'identity',
     headerName: 'Identity',
-    width: 240,
+    width: 192,
     disableColumnMenu: true,
     sortable: false,
     renderCell: (params) => {
       if (!params.row.address) {
         return null
-      } 
+      }
       return (
         <GridIdentityLink address={params.row.address} />
       )
@@ -84,8 +84,8 @@ const defineColumns = (theme, chainInfo) => {
       const gradeValue = gradeByRatios(mvr, bur);
       return (
         <Box>
-          <Box sx={{ width: '8px', height: '8px', borderRadius: '50%', 
-                      bgcolor: theme.palette.grade[gradeValue], 
+          <Box sx={{ width: '8px', height: '8px', borderRadius: '50%',
+                      bgcolor: theme.palette.grade[gradeValue],
                       display: "inline-block" }}>
           </Box>
           <Box sx={{ml: 1,  display: "inline-block"}}>{gradeValue}</Box>
@@ -103,7 +103,7 @@ const defineColumns = (theme, chainInfo) => {
       if (!isNull(params.row.nv)) {
         const version = versionDisplay(params.row.nv);
         return (<Box title={params.row.nv}>{version}</Box>)
-      } 
+      }
       return ('-')
     }
   },
@@ -199,7 +199,7 @@ const defineColumns = (theme, chainInfo) => {
   },
   {
     field: 'options',
-    headerName: '', 
+    headerName: '',
     width: 64,
     align: 'center',
     sortable: false,
@@ -207,7 +207,7 @@ const defineColumns = (theme, chainInfo) => {
     renderCell: (params) => {
       if (!params.row.address) {
         return null
-      } 
+      }
       return (
         <DetailsIcon address={params.row.address} />
       )
@@ -235,17 +235,17 @@ export default function ValGroupDataGrid({sessionIndex, groupId}) {
       const authored_blocks = v.auth.ab.length;
       const total_points = v.auth.ep - v.auth.sp;
       const node_version = v.discovery ? v.discovery.nv : "";
-      
-      return createDataGridRows(i+1, 
-        nameDisplay(!!v.profile ? v.profile._identity : stashDisplay(v.address, 6), 36, selectedAddress === v.address ? '★ ' : ''), 
-        v.address, 
-        authored_blocks, 
+
+      return createDataGridRows(i+1,
+        nameDisplay(!!v.profile ? v.profile._identity : stashDisplay(v.address, 6), 36, selectedAddress === v.address ? '★ ' : ''),
+        v.address,
+        authored_blocks,
         !isUndefined(v.para.disputes) ? v.para.disputes.length : 0,
-        v.para_summary.iv, 
-        v.para_summary.ev, 
-        v.para_summary.mv, 
-        v.para.bitfields?.ba, 
-        v.para.bitfields?.bu, 
+        v.para_summary.iv,
+        v.para_summary.ev,
+        v.para_summary.mv,
+        v.para.bitfields?.ba,
+        v.para.bitfields?.bu,
         total_points,
         node_version)
     } else {

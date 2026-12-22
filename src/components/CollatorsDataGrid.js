@@ -49,7 +49,7 @@ const defineColumns = (theme, chainInfo, selectedChain) => [
   {
     field: "identity",
     headerName: "Identity",
-    width: 288,
+    width: 192,
     disableColumnMenu: true,
     sortable: false,
     renderCell: (params) =>
