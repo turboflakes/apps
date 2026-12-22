@@ -82,7 +82,7 @@ export default function CollatorsGradesBox({ chainKey }) {
           sx={{ display: "flex", justifyContent: "center", alignItems: "center" }}
         >
           {showPie ? (
-            <GradesPieChart data={gradesData} size="md" />
+            <GradesPieChart data={gradesData} size="md" unit="collators" />
           ) : (
             <Box sx={{ display: "flex", flexDirection: "column", width: "256px" }}>
               <List dense>

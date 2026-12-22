@@ -61,7 +61,7 @@ export default function CollationGradesBoxHeader({ dark, chain_key }) {
 
   return (
     <Box sx={{ mx: 2, display: "flex", alignItems: "center" }}>
-      <GradesPieChart data={gradesData} size="xs" dark={dark} />
+      <GradesPieChart data={gradesData} size="xs" dark={dark} unit="collators" />
       <Box sx={{ mx: 2, display: "flex", flexDirection: "column" }}>
         <Typography
           variant="caption1"

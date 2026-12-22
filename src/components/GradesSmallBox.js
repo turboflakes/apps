@@ -29,10 +29,9 @@ const emptyBox = ({theme, dark, height = 96}) => {
   )
 }
 
-// NOTE: `grades` overrides the grades of the session (e.g. collators only)
 export default function GradesSmallBox({
   sessionIndex, dark, grades: gradesProp, label = 'top grade',
-  unit = 'para-authorities', variant = 'h5', height = 96, pieSize = 'sm' }) {
+  unit = 'validators', variant = 'h5', height = 96, pieSize = 'sm' }) {
   const theme = useTheme();
   const sessionGrades = useSelector(state => selectGradesBySession(state, sessionIndex));
   const rawGrades = gradesProp ?? sessionGrades;
@@ -71,17 +70,17 @@ export default function GradesSmallBox({
         boxShadow: 'rgba(149, 157, 165, 0.2) 0px 8px 24px',
         bgcolor: 'default'
       }}>
-      <Box sx={{ px: 1, width: '50%', display: 'flex', justifyContent: 'space-between', whiteSpace: 'nowrap'  }}>
-        <Box sx={{ display: 'flex', flexDirection: 'column', justifyContent: 'flex-end'}}>
+      <Box sx={{ px: 1, width: '50%', display: 'flex', justifyContent: 'space-between', whiteSpace: 'nowrap', minWidth: 0 }}>
+        <Box sx={{ display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', minWidth: 0 }}>
           <Typography variant="caption" color={dark ? theme.palette.text.secondary : 'default'}>{label}</Typography>
           <Typography variant={variant} color={dark ? theme.palette.text.secondary : 'default'}>{`${topGrade.name}`}</Typography>
-          <Typography variant="subtitle2" color={dark ? theme.palette.text.secondary : 'default'}>
-            {`${topGrade.quantity} ${unit === 'para-authorities' ? 'para..' : unit}`}
+          <Typography variant="subtitle2" noWrap color={dark ? theme.palette.text.secondary : 'default'}>
+            {`${topGrade.quantity} ${unit}`}
           </Typography>
         </Box>
       </Box>
-      <Box sx={{ px: 1, width: '100%', display: 'flex', justifyContent: 'flex-end'}}>
-        <GradesPieChart data={gradesData} size={pieSize} dark={dark} />
+      <Box sx={{ px: 1, flexGrow: 1, display: 'flex', justifyContent: 'flex-end'}}>
+        <GradesPieChart data={gradesData} size={pieSize} dark={dark} unit={unit} />
       </Box>
     </Paper>
   );
