@@ -211,7 +211,13 @@ export default function ValAddressProfile({
               ) : null}
             </Box>
             <SectionDivider dark={showDark} sx={{ my: 2 }} />
-            <Box sx={{ display: "flex", width: "100%" }}>
+            <Box
+              sx={{
+                display: "flex",
+                width: "100%",
+                flexWrap: { xs: "wrap", sm: "nowrap" },
+              }}
+            >
               {isMetanode ? (
                 <Box
                   sx={{
@@ -264,7 +270,11 @@ export default function ValAddressProfile({
               <Box
                 sx={{
                   display: "flex",
-                  flexDirection: { xs: "column", sm: "row" },
+                  flexDirection: "row",
+                  flexWrap: "wrap",
+                  rowGap: 1,
+                  flexBasis: { xs: "100%", sm: "auto" },
+                  mt: { xs: 2, sm: 0 },
                 }}
               >
                 {selectedChain !== "polkadot" ? (
@@ -389,10 +399,7 @@ export default function ValAddressProfile({
                 >
                   <Typography
                     variant="caption"
-                    sx={{
-                      whiteSpace: "nowrap",
-                      display: { xs: "none", sm: "block" },
-                    }}
+                    sx={{ whiteSpace: "nowrap" }}
                     gutterBottom
                     color={
                       showDark
@@ -402,7 +409,7 @@ export default function ValAddressProfile({
                   >
                     nominators stake
                   </Typography>
-                  <Box sx={{ display: { xs: "none", sm: "block" } }}>
+                  <Box>
                     <Typography
                       variant="h6"
                       component="span"

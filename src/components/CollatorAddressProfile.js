@@ -137,7 +137,13 @@ export default function CollatorAddressProfile({
               </Box>
             </Box>
             <SectionDivider sx={{ my: 2 }} />
-            <Box sx={{ display: "flex", width: "100%" }}>
+            <Box
+              sx={{
+                display: "flex",
+                width: "100%",
+                flexWrap: { xs: "wrap", sm: "nowrap" },
+              }}
+            >
               <Box sx={{ display: "flex", alignSelf: "flex-start" }}>
                 {grades.map(({ label, collator }, index) => (
                   <Box
@@ -170,7 +176,11 @@ export default function CollatorAddressProfile({
               <Box
                 sx={{
                   display: "flex",
-                  flexDirection: { xs: "column", sm: "row" },
+                  flexDirection: "row",
+                  flexWrap: "wrap",
+                  rowGap: 1,
+                  flexBasis: { xs: "100%", sm: "auto" },
+                  mt: { xs: 2, sm: 0 },
                 }}
               >
                 {candidacy.map(({ pid, deposit }) => (
