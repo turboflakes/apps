@@ -178,7 +178,7 @@ export default function ValAddressProfile({
                   {isBelowSm
                     ? stashDisplay(
                         chainAddress(address, chainInfo.ss58Format),
-                        12,
+                        8,
                       )
                     : chainAddress(address, chainInfo.ss58Format)}
                   <IconButton
@@ -327,6 +327,7 @@ export default function ValAddressProfile({
                     <Typography
                       variant="h6"
                       component="span"
+                      sx={{ whiteSpace: "nowrap" }}
                       color={
                         showDark
                           ? theme.palette.text.secondary
