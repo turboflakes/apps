@@ -109,7 +109,7 @@ export default function CollationSlotsLane({ chainKey, numberSlots = 16, hideTit
           cursor: slot?.address ? "pointer" : undefined,
           height: 16,
           minWidth: 0,
-          borderRadius: "1px",
+          borderRadius: "2px",
           bgcolor: slot ? colorOf(slot) : theme.palette.grey[100],
           borderLeft:
             ix === start ? `2px solid ${theme.palette.grey[700]}` : undefined,

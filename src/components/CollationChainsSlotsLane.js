@@ -151,7 +151,7 @@ function ChainLane({ chainKey }) {
   const theme = useTheme();
   const isBelowSm = useMediaQuery(theme.breakpoints.down("sm"));
   const isBelowLg = useMediaQuery(theme.breakpoints.down("lg"));
-  const numberSlots = isBelowLg ? (isBelowSm ? 32 : 64) : 92;
+  const numberSlots = isBelowLg ? (isBelowSm ? 32 : 64) : 96;
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();

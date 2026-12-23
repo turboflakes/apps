@@ -86,7 +86,7 @@ export default function CollationHeader({ chainKey, name, isCollatorsTab }) {
     : Math.min(
         maximumSlots,
         Math.floor(
-          (isBelowXxl ? 96 : 144) / getCollationChainKeys(selectedChain).length,
+          96 / getCollationChainKeys(selectedChain).length,
         ),
     );
 
