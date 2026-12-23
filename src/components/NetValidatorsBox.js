@@ -22,6 +22,11 @@ import UpdatedAtBlockNumber, {
 
 import { useGetSessionsQuery } from "../features/api/sessionsSlice";
 
+const seriesItems = (theme) => [
+  { label: "Active", color: theme.palette.grey[500] },
+  { label: "Total", color: theme.palette.grey[200] },
+];
+
 const renderTooltip = (props, theme) => {
   const { active, payload } = props;
   if (active && payload && payload.length) {
@@ -39,54 +44,23 @@ const renderTooltip = (props, theme) => {
       >
         <Box sx={{ mb: 2 }}>
           <Typography component="div" variant="caption" color="inherit">
-            <b>Total Validators</b>
+            <b>Validators</b>
           </Typography>
           <Typography component="div" variant="caption" color="inherit">
             <i>{`session #${data.session.format()}`}</i>
           </Typography>
         </Box>
         <Box sx={{ minWidth: "192px" }}>
-          <Typography component="div" variant="caption">
-            <span
-              style={{
-                marginRight: "8px",
-                color: theme.palette.grey[300],
-              }}
-            >
-              ●
-            </span>
-            ALL: <b>{data.total}</b> (
-            {Math.round((data.total * 100) / data.total)}%)
-          </Typography>
-          {/* <Typography component="div" variant="caption">
-            <span
-              style={{
-                marginRight: "8px",
-                color: theme.palette.semantics.blue,
-              }}
-            >
-              ●
-            </span>
-            DN: <b>{data.tvp}</b> ({Math.round((data.tvp * 100) / data.total)}%)
-          </Typography>
-          <Typography component="div" variant="caption">
-            <span
-              style={{ marginRight: "8px", color: theme.palette.grey[900] }}
-            >
-              ●
-            </span>
-            100% Com.: <b>{data.c100}</b> (
-            {Math.round((data.c100 * 100) / data.total)}%)
-          </Typography>
-          <Typography component="div" variant="caption">
-            <span
-              style={{ marginRight: "8px", color: theme.palette.grey[200] }}
-            >
-              ●
-            </span>
-            Others: <b>{data.others}</b> (
-            {Math.round((data.others * 100) / data.total)}%)
-          </Typography>*/}
+          {[
+            { ...seriesItems(theme)[0], value: data.active },
+            { ...seriesItems(theme)[1], value: data.total },
+          ].map(({ label, color, value }) => (
+            <Typography component="div" variant="caption" key={label}>
+              <span style={{ marginRight: "8px", color }}>●</span>
+              {label}: <b>{value}</b> ({Math.round((value * 100) / data.total)}
+              %)
+            </Typography>
+          ))}
         </Box>
       </Box>
     );
@@ -95,7 +69,7 @@ const renderTooltip = (props, theme) => {
   return null;
 };
 
-export default function NetTotalValidatorsBox({ sessionIndex, maxSessions }) {
+export default function NetValidatorsBox({ sessionIndex, maxSessions }) {
   const theme = useTheme();
   const { data, isSuccess, isFetching } = useGetSessionsQuery(
     {
@@ -127,32 +101,30 @@ export default function NetTotalValidatorsBox({ sessionIndex, maxSessions }) {
     return null;
   }
 
-  // NOTE: the total validators are 0 while netstats are not yet available for the
+  // NOTE: the validators are 0 while netstats are not yet available for the
   // latest session, in that case fall back to the most recent previous session that has it
-  const totalValidators = (s) =>
+  const sumOf = (s, field) =>
     !isUndefined(s.netstats)
-      ? s.netstats.subsets.map((m) => m.vals_total).reduce((a, b) => a + b, 0)
+      ? s.netstats.subsets.map((m) => m[field]).reduce((a, b) => a + b, 0)
       : 0;
+  const activeValidators = (s) => sumOf(s, "vals_active");
+  const totalValidators = (s) => sumOf(s, "vals_total");
 
   const latest = data
     .filter((s) => s.six <= sessionIndex - 1 && totalValidators(s) > 0)
     .sort((a, b) => b.six - a.six)[0];
 
-  const mainValue = !isUndefined(latest) ? totalValidators(latest) : 0;
+  const activeValue = !isUndefined(latest) ? activeValidators(latest) : 0;
+  const totalValue = !isUndefined(latest) ? totalValidators(latest) : 0;
 
   // sessions without values yet are not included in the timeline
   const timelineData = data
     .filter((s) => totalValidators(s) > 0)
-    .map((s, i) => ({
+    .map((s) => ({
       session: s.six,
+      active: activeValidators(s),
       total: totalValidators(s),
-    // c100: !isUndefined(s.netstats) ?
-    //   (s.netstats.subsets.filter(f => f.subset === "C100").length > 0 ? s.netstats.subsets.filter(f => f.subset === "C100")[0].vals_total : 0) : 0,
-    // tvp: !isUndefined(s.netstats) ?
-    //   (s.netstats.subsets.filter(f => f.subset === "TVP").length > 0 ? s.netstats.subsets.filter(f => f.subset === "TVP")[0].vals_total : 0) : 0,
-    // others: !isUndefined(s.netstats) ?
-    //   (s.netstats.subsets.filter(f => f.subset === "NONTVP").length > 0 ? s.netstats.subsets.filter(f => f.subset === "NONTVP")[0].vals_total : 0) : 0,
-  }));
+    }));
 
   return (
     <Paper
@@ -160,14 +132,10 @@ export default function NetTotalValidatorsBox({ sessionIndex, maxSessions }) {
         pt: 2,
         pl: 2,
         display: "flex",
-        // justifyContent: 'space-between',
         flexDirection: "column",
-        // alignItems: 'center',
         width: "100%",
         height: "100%",
         borderRadius: 3,
-        // borderTopLeftRadius: '24px',
-        // borderTopRightRadius: '24px',
         boxShadow: "rgba(149, 157, 165, 0.2) 0px 8px 24px",
       }}
     >
@@ -175,23 +143,26 @@ export default function NetTotalValidatorsBox({ sessionIndex, maxSessions }) {
         <Box
           sx={{
             display: "flex",
-            flexDirection: "column", minWidth: 0,
+            flexDirection: "column",
+            minWidth: 0,
             justifyContent: "flex-end",
           }}
         >
           <Typography variant="caption" gutterBottom noWrap>
-            <b>Total Validators</b> by the end of the previous epoch
+            <b>Active</b> and <b>Total Validators</b> by the end of the previous
+            epoch
           </Typography>
-          <Typography variant="h4">
-            {!isUndefined(mainValue) ? mainValue.format() : 0}
-          </Typography>
+          <Box sx={{ display: "flex", alignItems: "baseline", columnGap: 1 }}>
+            <Typography variant="h4">{activeValue.format()}</Typography>
+            <Typography variant="caption" color={theme.palette.grey[700]}>
+              of {totalValue.format()}
+            </Typography>
+          </Box>
         </Box>
       </Box>
       <Box sx={{ height: "100%" }}>
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart
-            // width="100%"
-            // height="100"
             data={timelineData}
             margin={{
               top: 8,
@@ -205,10 +176,21 @@ export default function NetTotalValidatorsBox({ sessionIndex, maxSessions }) {
               vertical={false}
               horizontal={true}
             />
-
             <XAxis
               dataKey="session"
-              angle={-30}
+              // only the first, the middle and the last session
+              ticks={
+                timelineData.length
+                  ? [
+                      ...new Set([
+                        timelineData[0].session,
+                        timelineData[Math.floor((timelineData.length - 1) / 2)]
+                          .session,
+                        timelineData[timelineData.length - 1].session,
+                      ]),
+                    ]
+                  : undefined
+              }
               tickMargin={8}
               style={{ fontSize: "0.75rem", whiteSpace: "nowrap" }}
               axisLine={{ stroke: theme.palette.grey[300], strokeWidth: 1 }}
@@ -216,7 +198,6 @@ export default function NetTotalValidatorsBox({ sessionIndex, maxSessions }) {
             />
             <YAxis
               type="number"
-              // domain={['dataMin', 'dataMax']}
               style={{ fontSize: "0.75rem", whiteSpace: "nowrap" }}
               axisLine={{ stroke: theme.palette.grey[300], strokeWidth: 1 }}
               tickLine={{ stroke: theme.palette.grey[300], strokeWidth: 1 }}
@@ -227,48 +208,32 @@ export default function NetTotalValidatorsBox({ sessionIndex, maxSessions }) {
               wrapperStyle={{ zIndex: 100 }}
               content={(props) => renderTooltip(props, theme)}
             />
-            {/* <Area
-              type="monotone"
-              stackId="1"
-              dataKey="c100"
-              strokeWidth={0}
-              fill={theme.palette.grey[900]}
-            />
+            {/* total first, the active ones are drawn on top */}
             <Area
               type="monotone"
-              stackId="1"
-              dataKey="others"
-              strokeWidth={0}
+              dataKey="total"
+              strokeWidth={2}
+              stroke={theme.palette.text.primary}
               fill={theme.palette.grey[200]}
             />
             <Area
               type="monotone"
-              stackId="1"
-              dataKey="tvp"
-              strokeWidth={0}
-              fill={theme.palette.semantics.blue}
-            />*/}
-
-            <Area
-              type="monotone"
-              stackId="1"
-              dataKey="total"
+              dataKey="active"
               strokeWidth={2}
               stroke={theme.palette.text.primary}
-              fill={theme.palette.grey[300]}
+              fill={theme.palette.grey[500]}
             />
-
             <Legend
               verticalAlign="top"
-              content={() => NetValChartLegend({ theme })}
+              content={() =>
+                NetValChartLegend({ theme, items: seriesItems(theme) })
+              }
               height={24}
             />
           </AreaChart>
         </ResponsiveContainer>
       </Box>
-      <UpdatedAtBlockNumber
-        blockNumber={latestNetstatsBlock(data)}
-      />
+      <UpdatedAtBlockNumber blockNumber={latestNetstatsBlock(data)} />
     </Paper>
   );
 }

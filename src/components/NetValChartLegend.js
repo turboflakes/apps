@@ -2,24 +2,23 @@ import * as React from "react";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 
-export default function NetValChartLegend({ theme }) {
+export default function NetValChartLegend({
+  theme,
+  items = [{ label: "ALL", color: theme.palette.grey[300] }],
+}) {
   return (
     <Box sx={{ display: "flex", justifyContent: "flex-end" }}>
-      <Typography variant="caption" color="inherit" sx={{ mr: 1 }}>
-        <span style={{ marginRight: "8px", color: theme.palette.grey[300] }}>
-          ●
-        </span>
-        ALL
-      </Typography>
-      {/* <Typography variant="caption" color="inherit" sx={{mr: 1}}>
-        <span style={{ marginRight: '8px', color: theme.palette.semantics.blue }}>●</span>DN
-      </Typography>
-      <Typography variant="caption" color="inherit" sx={{mr: 1}}>
-        <span style={{ marginRight: '8px', color: theme.palette.grey[900] }}>●</span>100% Com.
-      </Typography>
-      <Typography variant="caption" color="inherit">
-        <span style={{ marginRight: '8px', color: theme.palette.grey[200] }}>●</span>All Others
-      </Typography>*/}
+      {items.map(({ label, color }) => (
+        <Typography
+          key={label}
+          variant="caption"
+          color="inherit"
+          sx={{ mr: 1 }}
+        >
+          <span style={{ marginRight: "8px", color }}>●</span>
+          {label}
+        </Typography>
+      ))}
     </Box>
   );
 }

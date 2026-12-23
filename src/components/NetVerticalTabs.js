@@ -4,8 +4,7 @@ import useMediaQuery from '@mui/material/useMediaQuery';
 import Tabs from '@mui/material/Tabs';
 import Tab from '@mui/material/Tab';
 import Box from '@mui/material/Box';
-import NetTotalValidatorsBox from './NetTotalValidatorsBox';
-import NetActiveValidatorsBox from './NetActiveValidatorsBox';
+import NetValidatorsBox from './NetValidatorsBox';
 import NetPointsValidatorsBox from './NetPointsValidatorsBox';
 import NetOwnStakeValidatorsBox from './NetOwnStakeValidatorsBox';
 import NetChilledValidatorsBox from './NetChilledValidatorsBox';
@@ -13,8 +12,7 @@ import NetDisputesInitiatedBox from './NetDisputesInitiatedBox';
 
 
 const TABS = [
-  { label: 'Active Val.', initials: 'AV' },
-  { label: 'Total Val.', initials: 'TV' },
+  { label: 'Validators', initials: 'VA' },
   { label: 'Own Stake', initials: 'OS' },
   { label: 'Era Points', initials: 'EP' },
   { label: 'Chilled Val.', initials: 'CV' },
@@ -85,13 +83,11 @@ export default function NetVerticalTabs({sessionIndex, maxSessions, onChange}) {
 
       {/* the chart takes the width left by the tabs, whichever is selected */}
       <Box sx={{ flex: 1, minWidth: 0, height: '100%' }}>
-        { value === 0 ? <NetActiveValidatorsBox sessionIndex={sessionIndex} maxSessions={maxSessions} /> : null }
-        { value === 1 ? <NetTotalValidatorsBox sessionIndex={sessionIndex} maxSessions={maxSessions} /> : null }
-        {/* { value === 2 ? <NetOversubscribedValidatorsBox sessionIndex={sessionIndex} maxSessions={maxSessions} /> : null } */}
-        { value === 2 ? <NetOwnStakeValidatorsBox sessionIndex={sessionIndex} maxSessions={maxSessions} /> : null }
-        { value === 3 ? <NetPointsValidatorsBox sessionIndex={sessionIndex} maxSessions={maxSessions} /> : null }
-        { value === 4 ? <NetChilledValidatorsBox sessionIndex={sessionIndex} maxSessions={maxSessions} /> : null }
-        { value === 5 ? <NetDisputesInitiatedBox sessionIndex={sessionIndex} maxSessions={maxSessions} /> : null }
+        { value === 0 ? <NetValidatorsBox sessionIndex={sessionIndex} maxSessions={maxSessions} /> : null }
+        { value === 1 ? <NetOwnStakeValidatorsBox sessionIndex={sessionIndex} maxSessions={maxSessions} /> : null }
+        { value === 2 ? <NetPointsValidatorsBox sessionIndex={sessionIndex} maxSessions={maxSessions} /> : null }
+        { value === 3 ? <NetChilledValidatorsBox sessionIndex={sessionIndex} maxSessions={maxSessions} /> : null }
+        { value === 4 ? <NetDisputesInitiatedBox sessionIndex={sessionIndex} maxSessions={maxSessions} /> : null }
       </Box>
 
     </Box>

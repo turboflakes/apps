@@ -29,7 +29,7 @@ import {
 import { selectPoolBySessionAndPoolId } from "../features/api/poolsSlice";
 import { selectMaxHistorySessions } from "../features/layout/layoutSlice";
 import { selectChain, selectChainInfo } from "../features/chain/chainSlice";
-import { stakeDisplay } from "../util/display";
+import { stakeDisplay, convertToIU } from "../util/display";
 import { getSessionsPerDayTarget } from "../constants";
 
 const LABEL = {
@@ -190,12 +190,6 @@ export default function NetPoolHistoryBox({ sessionIndex, skip }) {
     staked: poolStats[key][i],
   }));
 
-  const yMax = Math.max(
-    0,
-    ...timelineData.map((d) => d[key]).filter((v) => Number.isFinite(v)),
-  );
-  const yTicks = yMax > 0 ? [0, yMax / 2, yMax] : undefined;
-
   const handleStatChanged = (newValue) => {
     setKey(newValue);
   };
@@ -300,21 +294,17 @@ export default function NetPoolHistoryBox({ sessionIndex, skip }) {
               axisLine={{ stroke: theme.palette.grey[300], strokeWidth: 1 }}
               tickLine={{ stroke: theme.palette.grey[300], strokeWidth: 1 }}
             />
-
             <YAxis
               type="number"
-              angle={-30}
               yAxisId="axis_id"
               dataKey={key}
-              domain={[0, "auto"]}
-              ticks={yTicks}
               style={{ fontSize: "0.75rem", whiteSpace: "nowrap" }}
               axisLine={{ stroke: theme.palette.grey[300], strokeWidth: 1 }}
               tickLine={{ stroke: theme.palette.grey[300], strokeWidth: 1 }}
               tickFormatter={(a) =>
                 ["reward", "staked"].includes(key)
                   ? stakeDisplay(a, selectedChainInfo, 0, true, false, true)
-                  : a
+                  : convertToIU(a, 0).replace(" ", "")
               }
             />
             <Area
