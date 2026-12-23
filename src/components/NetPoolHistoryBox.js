@@ -28,8 +28,9 @@ import {
 } from "../features/api/sessionsSlice";
 import { selectPoolBySessionAndPoolId } from "../features/api/poolsSlice";
 import { selectMaxHistorySessions } from "../features/layout/layoutSlice";
-import { selectChainInfo } from "../features/chain/chainSlice";
+import { selectChain, selectChainInfo } from "../features/chain/chainSlice";
 import { stakeDisplay } from "../util/display";
+import { getSessionsPerDayTarget } from "../constants";
 
 const LABEL = {
   members: "Members",
@@ -88,10 +89,46 @@ const renderTooltip = (props, theme, selectedKey, selectedChainInfo) => {
   return null;
 };
 
+const buildChangeCaption = (values, key, chainInfo, sessionsPerDay) => {
+  const firstValue = values[0];
+  const lastValue = values[values.length - 1];
+  const sessionsCount = values.length - 1;
+  if (
+    !Number.isFinite(firstValue) ||
+    !Number.isFinite(lastValue) ||
+    sessionsCount <= 0
+  ) {
+    return null;
+  }
+  const diff = lastValue - firstValue;
+  const percentage = firstValue !== 0 ? (Math.abs(diff) / firstValue) * 100 : 0;
+  const diffFormatted = ["reward", "staked"].includes(key)
+    ? stakeDisplay(Math.abs(diff), chainInfo, 2, true, true, true)
+    : Math.abs(diff).format();
+  const hours = (sessionsCount * 24) / sessionsPerDay;
+  const days = Math.round(hours / 24);
+  const hoursRounded = Math.max(Math.round(hours), 1);
+  const span =
+    days >= 1
+      ? `${days} day${days > 1 ? "s" : ""}`
+      : `${hoursRounded} hour${hoursRounded > 1 ? "s" : ""}`;
+  return {
+    text:
+      diff === 0
+        ? `No change in the last ${span}`
+        : `${diff > 0 ? "↑" : "↓"} ${diffFormatted}${
+            firstValue !== 0 ? ` (${parseFloat(percentage.toFixed(1))}%)` : ""
+          } in the last ${span}`,
+    title: `${sessionsCount} session${sessionsCount > 1 ? "s" : ""}`,
+  };
+};
+
 export default function NetPoolHistoryBox({ sessionIndex, skip }) {
   const theme = useTheme();
   const isBelowSm = useMediaQuery(theme.breakpoints.down("sm"));
+  const isBelowMd = useMediaQuery(theme.breakpoints.down("md"));
   const [key, setKey] = React.useState("members");
+  const selectedChain = useSelector(selectChain);
   const selectedChainInfo = useSelector(selectChainInfo);
   const maxSessions = useSelector(selectMaxHistorySessions);
   const { isFetching, isSuccess } = useGetPoolsQuery(
@@ -153,6 +190,12 @@ export default function NetPoolHistoryBox({ sessionIndex, skip }) {
     staked: poolStats[key][i],
   }));
 
+  const yMax = Math.max(
+    0,
+    ...timelineData.map((d) => d[key]).filter((v) => Number.isFinite(v)),
+  );
+  const yTicks = yMax > 0 ? [0, yMax / 2, yMax] : undefined;
+
   const handleStatChanged = (newValue) => {
     setKey(newValue);
   };
@@ -163,6 +206,13 @@ export default function NetPoolHistoryBox({ sessionIndex, skip }) {
       ? stakeDisplay(mainValue, selectedChainInfo, 4, true, true, true)
       : mainValue.format()
     : 0;
+
+  const changeCaption = buildChangeCaption(
+    timelineData.map((d) => d[key]),
+    key,
+    selectedChainInfo,
+    getSessionsPerDayTarget(selectedChain),
+  );
 
   return (
     <Paper
@@ -188,15 +238,33 @@ export default function NetPoolHistoryBox({ sessionIndex, skip }) {
           <Typography variant="caption" gutterBottom>
             Total {LABEL[key]}
           </Typography>
-          <Typography variant={isBelowSm ? "h6" : "h4"}>
-            {!isUndefined(mainValueFormatted) ? mainValueFormatted : 0}
-          </Typography>
+          <Box
+            sx={{
+              display: "flex",
+              flexDirection: isBelowMd ? "column" : "row",
+              alignItems: isBelowMd ? "flex-start" : "baseline",
+              columnGap: 1,
+            }}
+          >
+            <Typography variant={isBelowSm ? "h6" : "h4"}>
+              {!isUndefined(mainValueFormatted) ? mainValueFormatted : 0}
+            </Typography>
+            {changeCaption ? (
+              <Typography
+                variant="caption"
+                title={changeCaption.title}
+                color={theme.palette.grey[700]}
+              >
+                {changeCaption.text}
+              </Typography>
+            ) : null}
+          </Box>
         </Box>
         <Box sx={{ display: "flex", justifyContent: "flex-end" }}>
           <PoolHistoryToggle onChange={handleStatChanged} />
         </Box>
       </Box>
-      <Box sx={{ height: "100%" }}>
+      <Box sx={{ flex: 1, minHeight: 0 }}>
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart
             data={timelineData}
@@ -215,7 +283,18 @@ export default function NetPoolHistoryBox({ sessionIndex, skip }) {
 
             <XAxis
               dataKey="session"
-              angle={-30}
+              ticks={
+                timelineData.length
+                  ? [
+                      ...new Set([
+                        timelineData[0].session,
+                        timelineData[Math.floor((timelineData.length - 1) / 2)]
+                          .session,
+                        timelineData[timelineData.length - 1].session,
+                      ]),
+                    ]
+                  : undefined
+              }
               tickMargin={8}
               style={{ fontSize: "0.75rem", whiteSpace: "nowrap" }}
               axisLine={{ stroke: theme.palette.grey[300], strokeWidth: 1 }}
@@ -227,7 +306,8 @@ export default function NetPoolHistoryBox({ sessionIndex, skip }) {
               angle={-30}
               yAxisId="axis_id"
               dataKey={key}
-              domain={["dataMin", "dataMax"]}
+              domain={[0, "auto"]}
+              ticks={yTicks}
               style={{ fontSize: "0.75rem", whiteSpace: "nowrap" }}
               axisLine={{ stroke: theme.palette.grey[300], strokeWidth: 1 }}
               tickLine={{ stroke: theme.palette.grey[300], strokeWidth: 1 }}
@@ -236,13 +316,7 @@ export default function NetPoolHistoryBox({ sessionIndex, skip }) {
                   ? stakeDisplay(a, selectedChainInfo, 0, true, false, true)
                   : a
               }
-              // tickCount={5}
-              // tick={false}
-              // tickLine={false}
-              // axisLine={false}
             />
-            {/* <Line yAxisId="axis_id" isAnimationActive={false} type="monotone" dataKey={key}
-              strokeWidth={2} stroke={theme.palette.text.primary} dot={false} /> */}
             <Area
               yAxisId="axis_id"
               type="monotone"
